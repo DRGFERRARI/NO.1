@@ -209,7 +209,7 @@
      faixas: doses fixas por peso [{ate: kg (exclusivo), txt}]
      fn(peso, idadeMeses, med): cálculo próprio — devolve linhas [rótulo, valor]
      aps: apresentações alternativas; cada uma pode trocar qualquer campo acima
-     rx: dados da receita — nome, alvo (dose escolhida), int (intervalo), durs (durações), gotas, maxGotas, txt()
+     rx: dados da receita — nome, alvo (dose escolhida) ou alvos (opções de dose), int (intervalo), durs (durações), gotas, maxGotas, txt()
      fonte: de onde veio a dose      nv: o que NÃO foi confirmado em fonte lida
    ==================================================================== */
 
@@ -338,9 +338,10 @@ const MEDS = [
     ] },
   { cat: "Antibióticos VO", nome: "Sulfametoxazol + trimetoprima", via: "VO", un: "mg de TMP",
     modo: "dia", min: 6, max: 8, div: 2, maxDose: 160, freq: "12/12 h", idadeMin: 2,
-    obs: "Dose pela trimetoprima. Bula brasileira: 6 mg/kg/dia (até 9 nas graves); FDA: 8 mg/kg/dia. Regra prática com a suspensão comum: 0,5 mL/kg/dose = 8 mg/kg/dia. Contraindicado em < 2 meses.",
+    obs: "Dose pela trimetoprima. Bula brasileira: 6 mg/kg/dia (até 9 nas graves), que é o padrão da receita. O rótulo americano (FDA) usa 8 mg/kg/dia na infecção urinária e na otite, por 10 dias. Com a suspensão comum: 0,375 mL/kg/dose = 6 mg/kg/dia; 0,5 mL/kg/dose = 8 mg/kg/dia. Contraindicado em < 2 meses.",
     fonte: "Bula Bactrim (profissional, cópia); label FDA 2025; RENAME 2024.",
-    rx: { alvo: 8, int: "de 12 em 12 horas", durs: [[7, "7 dias"], [10, "10 dias"], [5, "5 dias"], [3, "3 dias"]] },
+    rx: { alvos: [[6, "6 mg/kg/dia — bula brasileira"], [8, "8 mg/kg/dia — infecção urinária (FDA)"]], int: "de 12 em 12 horas",
+          durs: [[10, "10 dias"], [14, "14 dias"], [7, "7 dias"], [5, "5 dias"], [3, "3 dias"]] },
     aps: [
       { rot: "Suspensão 200 + 40 mg/5 mL (8 mg de TMP/mL)", conc: 8, rx: { nome: "Sulfametoxazol + trimetoprima 200 mg + 40 mg/5 mL, suspensão oral" } },
       { rot: "Suspensão F 400 + 80 mg/5 mL (16 mg de TMP/mL)", conc: 16, idadeMin: 6,
@@ -794,14 +795,21 @@ function idadeTxt(meses) {
 /* ---------- Cálculo ---------- */
 const apSel = {};    // nome do medicamento -> índice da apresentação escolhida
 const durSel = {};   // nome do medicamento -> índice da duração escolhida
+const alvoSel = {};  // nome do medicamento -> índice da dose escolhida para a receita
+
+/* Aplica a dose escolhida para a receita, quando o medicamento oferece mais de uma. */
+function comAlvo(nome, rx) {
+  if (rx && rx.alvos) rx = Object.assign({}, rx, { alvo: (rx.alvos[alvoSel[nome] || 0] || rx.alvos[0])[0] });
+  return rx;
+}
 
 /* Funde o medicamento com a apresentação escolhida. */
 function efetivo(m) {
-  if (!m.aps) return m;
+  if (!m.aps) return m.rx && m.rx.alvos ? Object.assign({}, m, { rx: comAlvo(m.nome, m.rx) }) : m;
   const ap = m.aps[apSel[m.nome] || 0];
   const e = Object.assign({}, m, ap);
   e.apres = ap.rot;
-  if (m.rx) e.rx = Object.assign({}, m.rx, ap.rx);
+  if (m.rx) e.rx = comAlvo(m.nome, Object.assign({}, m.rx, ap.rx));
   return e;
 }
 
@@ -881,6 +889,16 @@ function duracao(m) {
   return { txt: rx.dur || "", dias: rx.dias || null };
 }
 
+/* Volume da receita: arredonda para a seringa sem nunca passar do máximo da faixa.
+   Se meio mL para baixo tirar mais de 10% da dose, usa passos de 0,1 mL. */
+function volumeReceita(alvo, max) {
+  let v = arred(alvo);
+  if (v <= max * 1.0001) return v;
+  v = Math.floor(max * 2 + 1e-9) / 2;
+  if (alvo < 2 || v < alvo * 0.9) v = Math.floor(max * 10 + 1e-9) / 10;
+  return Math.max(v, 0.1);
+}
+
 function itemReceita(m, w, i) {
   const rx = m.rx;
   if (!w) return { titulo: rx.nome, texto: "[informe o peso para calcular]" };
@@ -898,12 +916,13 @@ function itemReceita(m, w, i) {
   }
   const conc = m.conc || 1;
   if (rx.gotas) {
-    let g = Math.max(1, Math.round(dose / conc * m.gotas));
+    let g = Math.round(dose / conc * m.gotas);
+    if (g / m.gotas * conc > f.b * 1.0001) g = Math.floor(f.b / conc * m.gotas + 1e-9);
+    g = Math.max(1, g);
     if (rx.maxGotas) g = Math.min(g, rx.maxGotas);
     return { titulo: rx.nome, texto: "Dar " + g + (g === 1 ? " gota" : " gotas") + cauda };
   }
-  let v = arred(dose / conc);
-  if (v * conc > f.cap) v = Math.floor(f.cap / conc * 2) / 2;
+  const v = volumeReceita(dose / conc, f.b / conc);
   const total = dur.dias && vezes ? Math.ceil(v * vezes * dur.dias) : null;
   return { titulo: rx.nome + (total ? " — " + fmt(total) + " mL no total" : ""), texto: "Dar " + fmt(v) + " mL" + cauda };
 }
@@ -1015,6 +1034,8 @@ function cartao(m0, w, i, pesoOk) {
   if (m.obs || m.obsAp) card.appendChild(el("div", "obs", [m.obs, m.obsAp].filter(Boolean).join(" ")));
   if (m.fonte || m.nv) card.appendChild(el("div", "fonte", (m.fonte ? "Fonte: " + m.fonte : "") + (m.nv ? " Não verificado em fonte: " + m.nv : "")));
   if (m.rx) {
+    if (m.rx.alvos)
+      card.appendChild(seletor(m.rx.alvos.map(d => "Receita: " + d[1]), alvoSel[m.nome] || 0, "Dose na receita", k => { alvoSel[m.nome] = k; render(); }));
     if (m.rx.durs && m.rx.durs.length > 1)
       card.appendChild(seletor(m.rx.durs.map(d => "Receita: " + d[1]), durSel[m.nome] || 0, "Duração na receita", k => { durSel[m.nome] = k; render(); }));
     card.appendChild(botaoRx(m.nome, pesoOk));
