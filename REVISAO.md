@@ -63,3 +63,66 @@ Estes valores foram mantidos por serem de uso corrente, mas nenhuma fonte aberta
 ## Apresentações
 
 A calculadora tem 64 medicamentos e 124 apresentações. Nas formas sólidas, o cálculo só propõe comprimidos ou cápsulas quando a dose fecha com unidades inteiras; caso contrário, indica a forma líquida.
+
+# Seção de adulto — urgência e emergência (08/12/2026)
+
+A seção tem 83 medicamentos e 99 apresentações ou diluições, em dez categorias. Cada item foi conferido por um revisor contra diretrizes e bulas; um revisor adicional conferiu a disponibilidade de todos na RENAME 2024.
+
+## Fontes
+
+- Diretrizes: algoritmos ACLS da AHA 2025; SBC (RCP 2019, IAM com supra 2015, SCA sem supra 2021, insuficiência cardíaca 2018, hipertensão 2020); Surviving Sepsis Campaign 2021; AHA/ASA 2026 e PCDT do AVC isquêmico (Ministério da Saúde, 2023); ESC 2019 (TEP); AES 2016 (estado de mal); GINA 2025; GOLD 2026; WAO 2020; ADA/EASD 2024 e Sociedade Brasileira de Diabetes 2026; UK Kidney Association 2026 (hipercalemia); diretriz europeia de hiponatremia 2014; Manual de Gestação de Alto Risco (Ministério da Saúde, 2022) e protocolo RBEHG 2023; diretrizes brasileiras de intoxicação por agrotóxicos (2018); Baveno VII.
+- Bulas profissionais de fabricantes (Cristália, Blau, Fresenius Kabi, Zambon, Pfizer, Cellera) e, quando o site do fabricante não abriu, cópias em agregadores. Cada cartão diz qual foi usada.
+- Não puderam ser abertos: o texto integral das diretrizes da AHA de RCP, ESC 2023 de SCA, PADIS 2018/2025, BNF, KDIGO, documentos da AMIB e da ABRAMEDE e a tabela SIGTAP.
+
+## Correções feitas sobre o rascunho inicial
+
+| Medicamento | Problema encontrado | Correção |
+|---|---|---|
+| Heparina não fracionada | SCA e tromboembolismo numa faixa só, sem teto (até 6.400 U e 1.440 U/h aos 80 kg) | Duas opções: SCA com teto de 4.000 U e 1.000 U/h; TEP/TVP com 80 U/kg e 18 U/kg/h |
+| Noradrenalina | Rótulo de "2 mg/mL" refere-se ao sal; risco de dobrar a dose | Apresentação e preparo explicitados em norepinefrina base (4 mg por ampola) |
+| Succinilcolina | Só o frasco de 100 mg; o de 500 mg daria volume 5 vezes maior | Seletor de frasco (10 mg/mL ou 50 mg/mL) |
+| Furosemida | Dose por kg sem fonte | 20–40 mg sem uso prévio; 1 a 2,5 vezes a dose oral no usuário crônico |
+| Fenobarbital | Velocidade de até 100 mg/min | No máximo 50–60 mg/min |
+| Omeprazol IV | Infusão de 8 mg/h, inviável com o frasco de diluente próprio | 80 mg em bólus e 40 mg a cada 12 h |
+| Vitamina K | Um só produto, por via IV | Kanakion MM (IV) separado de Kavit e genéricos (IM) |
+| Bromoprida injetável | Teto de 60 mg/dia (é o da via oral) | 10–20 mg/dia, conforme a bula |
+| Midazolam | Sem redução para idosos | Alerta de 0,05–0,15 mg/kg em 60 anos ou mais e críticos |
+| Dipirona injetável | Faltava a contraindicação em hipotensão | Contraindicações completas; teto de 5 g/dia |
+| Escopolamina composta | Sem aviso sobre a dipirona da ampola | Alerta de 2,5 g de dipirona por ampola; máximo de 2 ampolas/dia |
+| Dexmedetomidina | "Não deprime a respiração" | Monitorar; acima de 0,7 mcg/kg/h marcado como fora de bula |
+| Dopamina | Indicação da diretriz de sepse antiga | Só se não houver noradrenalina; bradicardia instável |
+| Nitroprussiato | "Evitar na gestação" | Reservado para edema agudo de pulmão ou crise refratária |
+| Alteplase no AVC | Lista de contraindicações incompleta | Lista conforme o PCDT 2023 e a AHA/ASA 2026 |
+| Alteplase no TEP | Sem ajuste para menos de 65 kg; dose na PCR como regra | Máximo de 1,5 mg/kg abaixo de 65 kg; PCR sem esquema padronizado |
+| Enoxaparina | Faltavam tetos em idosos e a restrição renal | 75 mg nas duas primeiras doses em 75 anos ou mais; não usar com depuração abaixo de 15 mL/min |
+| Haloperidol | Repetição em 30 min; sem tetos por indicação | Repetir após 60 min; 10 mg/dia no delirium; 5 mg/dia em idosos |
+| Insulina na cetoacidose | Faixa até 0,14 U/kg/h; mesma dose no estado hiperosmolar | 0,05–0,1 U/kg/h; 0,05 no hiperosmolar; potássio acima de 3,5 |
+| Insulina na hipercalemia | Glicose condicionada à glicemia; controle horário | 25 g sempre; glicose 10% se glicemia prévia abaixo de 126; glicemia a cada 30 min nas 2 primeiras horas |
+| Salbutamol | Mesmo esquema para asma e DPOC | Esquema próprio para DPOC, sem doses altas |
+| Hidrocortisona e metilprednisolona | Doses acima das diretrizes na asma | 200 mg/dia de hidrocortisona; 40 mg/dia de metilprednisolona |
+| Poliestirenossulfonato de cálcio | 15–30 g por via oral | 15 g por via oral; 30 g só por via retal; não trata a hipercalemia aguda |
+| Bicarbonato de sódio | Indicações amplas | pH ≤ 7,2 com lesão renal; tricíclicos; PCR por hipercalemia; não rotineiro na hipercalemia |
+| Sulfato de magnésio | Faltavam Pritchard, ajuste renal e critérios de suspensão | Incluídos |
+| Ácido tranexâmico | Só a velocidade dos ensaios | Anotado o limite de bula de 50 mg/min |
+| Terlipressina | Contraindicações imprecisas; uma apresentação | Contraindicações de bula; duas apresentações; dose por faixa de peso |
+| Acetilcisteína IV | Volumes fixos | Volumes menores abaixo de 40 kg; número de ampolas |
+
+A aritmética de todos os preparos e concentrações foi conferida e estava correta.
+
+## Disponibilidade no SUS
+
+A RENAME 2024 não tem relação de uso hospitalar: a ausência nela não significa que o hospital não disponha do medicamento. Dos 83 itens, 43 têm alguma apresentação na RENAME. Ficam fora, entre outros, fentanil, etomidato, cetamina, propofol, midazolam injetável, succinilcolina, rocurônio, vasopressina, nitroglicerina, nitroprussiato, adenosina, manitol, gluconato de cálcio e os injetáveis de ácido tranexâmico, omeprazol e ondansetrona.
+
+Trombolíticos: alteplase e tenecteplase são custeadas por procedimento hospitalar; a tenecteplase também no pré-hospitalar (SAMU). No AVC isquêmico, o PCDT de 2023 prevê só alteplase, até 4,5 h. A CONITEC registrou em 2018 a descontinuação da estreptoquinase pelo fabricante.
+
+## Não verificado em fonte lida
+
+Trinta e dois itens trazem a linha "Não verificado em fonte" no cartão. Os principais:
+
+- Tetos e faixas: noradrenalina 1 mcg/kg/min; fenitoína 1.500 mg; potássio 20 mEq/h em acesso central; bicarbonato 1–2 mEq/kg em bólus.
+- Doses: dexametasona na meningite, no edema tumoral e na COVID-19; manitol 0,5–1 g/kg; salina 3% na hipertensão intracraniana; alteplase na PCR por TEP; magnésio no torsades pela AHA; hidrocortisona na anafilaxia; complexo protrombínico e plasma na reversão de varfarina.
+- Outros: adenosina 3 mg no transplantado; amiodarona na FA pré-excitada; duração e janela de risco da succinilcolina; associação de haloperidol com prometazina; janelas de tempo da protamina; disponibilidade atual da estreptoquinase.
+
+## Fora desta etapa
+
+Antibióticos empíricos de sepse, soros antiveneno, hidroxocobalamina, glucagon como item próprio, levetiracetam e valproato IV, ticagrelor, prasugrel e fondaparinux não foram incluídos como cartões; alguns aparecem citados nas observações.
