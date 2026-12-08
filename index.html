@@ -1414,6 +1414,87 @@ const ADULTO = [
 ];
 ADULTO.forEach(m => { m.chave = "A:" + m.nome; });
 
+/* ====================================================================
+   LINHAS DE PRESCRIÇÃO NA UNIDADE (conduta da ficha), no formato:
+   NOME DOSE (N AMP) + DILUENTE VOLUME VIA VELOCIDADE
+   Chave: nome do item; "nome|n" = só para a apresentação de índice n.
+   Cada linha é um texto ou uma função (peso) => texto.
+   PS_INF traz o preparo das infusões; a vazão é acrescentada pelo cálculo.
+   Itens com a dose não verificada (NV_DOSE) não geram linha.
+   ==================================================================== */
+const PS_ADULTO = {
+  "Adrenalina — PCR": ["Adrenalina 1 mg (1 amp) EV em bólus + flush de SF 20 mL, a cada 3–5 min"],
+  "Amiodarona — PCR": ["Amiodarona 300 mg (2 amp) EV em bólus", "Amiodarona 150 mg (1 amp) EV em bólus"],
+  "Amiodarona — taquiarritmia com pulso": ["Amiodarona 150 mg (1 amp) + SG 5% 100 mL EV em 10 min"],
+  "Adenosina": ["Adenosina 6 mg (1 amp) EV em bólus rápido + flush de SF 20 mL", "Adenosina 12 mg (2 amp) EV em bólus rápido + flush de SF 20 mL"],
+  "Atropina — bradicardia|0": ["Atropina 1 mg (4 amp de 0,25 mg) EV em bólus"],
+  "Atropina — bradicardia|1": ["Atropina 1 mg (2 amp de 0,5 mg) EV em bólus"],
+  "Metoprolol injetável": ["Metoprolol 5 mg (1 amp) EV lento, a 1–2 mg/min"],
+  "Tramadol": ["Tramadol 100 mg (1 amp de 2 mL) + SF 0,9% 100 mL EV em 20–30 min", "Tramadol 50 mg (1 amp de 1 mL) + SF 0,9% 100 mL EV em 20–30 min"],
+  "Ondansetrona": ["Ondansetrona 8 mg (1 amp de 4 mL) EV lento", "Ondansetrona 4 mg (1 amp de 2 mL) EV lento"],
+  "Metoclopramida": ["Metoclopramida 10 mg (1 amp) EV lento", "Metoclopramida 10 mg (1 amp) IM"],
+  "Bromoprida": ["Bromoprida 10 mg (1 amp) EV lento", "Bromoprida 10 mg (1 amp) IM"],
+  "Dimenidrinato injetável (DL)": ["Dimenidrinato 30 mg (1 amp de 10 mL) + SF 0,9% 10 mL EV lento"],
+  "AAS": ["AAS 300 mg (3 cp de 100 mg) VO, mastigados", "AAS 200 mg (2 cp de 100 mg) VO, mastigados"],
+  "Clopidogrel": ["Clopidogrel 300 mg (4 cp de 75 mg) VO", "Clopidogrel 600 mg (8 cp de 75 mg) VO", "Clopidogrel 75 mg (1 cp) VO"],
+  "Furosemida": ["Furosemida 40 mg (2 amp) EV em bólus", "Furosemida 20 mg (1 amp) EV em bólus"],
+  "Dinitrato de isossorbida sublingual": ["Dinitrato de isossorbida 5 mg (1 cp) SL"],
+  "Captopril": ["Captopril 25 mg (1 cp) VO", "Captopril 50 mg (2 cp de 25 mg) VO"],
+  "Diazepam — crise convulsiva": ["Diazepam 10 mg (1 amp) EV lento, sem diluir"],
+  "Midazolam IM — crise convulsiva": ["Midazolam 10 mg (2 mL da amp de 5 mg/mL) IM", "Midazolam 5 mg (1 mL da amp de 5 mg/mL) IM"],
+  "Haloperidol": ["Haloperidol 5 mg (1 amp) IM", "Haloperidol 2,5 mg (1/2 amp) IM"],
+  "Adrenalina — anafilaxia": ["Adrenalina 0,5 mg (0,5 mL) IM no vasto lateral da coxa", "Adrenalina 0,3 mg (0,3 mL) IM no vasto lateral da coxa"],
+  "Salbutamol|0": ["Salbutamol spray 100 mcg, 4 jatos com espaçador a cada 20 min, 3 vezes"],
+  "Salbutamol|1": ["Salbutamol 2,5 mg (0,5 mL) + SF 0,9% 3 mL em nebulização a cada 20 min, 3 vezes", "Salbutamol 5 mg (1 mL) + SF 0,9% 3 mL em nebulização a cada 20 min, 3 vezes"],
+  "Ipratrópio": ["Ipratrópio 0,5 mg (40 gotas) na nebulização, junto do salbutamol"],
+  "Hidrocortisona": ["Hidrocortisona 100 mg (1 fr-amp) EV", "Hidrocortisona 50 mg (1/2 fr-amp de 100 mg) EV de 6/6 h"],
+  "Prometazina": ["Prometazina 25 mg (1/2 amp) IM profunda", "Prometazina 50 mg (1 amp) IM profunda"],
+  "Glicose hipertônica — hipoglicemia|0": ["Glicose 50% 50 mL (5 amp) EV em bólus lento"],
+  "Glicose hipertônica — hipoglicemia|1": ["Glicose 25% 100 mL (10 amp) EV em bólus lento"],
+  "Insulina regular — hipercalemia": ["Insulina regular 10 U + glicose 50% 50 mL EV"],
+  "Gluconato de cálcio 10%": ["Gluconato de cálcio 10% 10 mL (1 amp) EV em 2–5 min", "Gluconato de cálcio 10% 20 mL (2 amp) + SG 5% 100 mL EV em 10 min"],
+  "Tiamina": ["Tiamina 100 mg (1 amp) EV lento", "Tiamina 100 mg (1 amp) IM", "Tiamina 500 mg (5 amp) + SF 0,9% 100 mL EV em 30 min"],
+  "Naloxona": ["Naloxona 0,4 mg (1 amp) EV", "Naloxona 0,04 mg EV (1 amp + SF 9 mL; aplicar 1 mL)"],
+  "Flumazenil": ["Flumazenil 0,2 mg (2 mL) EV em 15 s"],
+  "Biperideno": ["Biperideno 5 mg (1 amp) IM", "Biperideno 5 mg (1 amp) EV lento"],
+  "Omeprazol injetável": ["Omeprazol 40 mg (1 fr) EV lento", "Omeprazol 80 mg (2 fr) EV lento"],
+  "Octreotida": ["Octreotida 50 mcg EV em bólus"],
+};
+const PS_INF = {
+  "Amiodarona — taquiarritmia com pulso": "Amiodarona 900 mg (6 amp) + SG 5% 482 mL",
+  "Noradrenalina|0": "Noradrenalina 16 mg (4 amp) + SG 5% 234 mL",
+  "Noradrenalina|1": "Noradrenalina 32 mg (8 amp) + SG 5% 218 mL",
+  "Adrenalina — infusão|0": "Adrenalina 6 mg (6 amp) + SG 5% 94 mL",
+  "Adrenalina — infusão|1": "Adrenalina 2 mg (2 amp) + SG 5% 248 mL",
+  "Vasopressina": "Vasopressina 20 U (1 amp) + SF 0,9% 99 mL",
+  "Dopamina": "Dopamina 250 mg (5 amp) + SG 5% 200 mL",
+  "Dobutamina|0": "Dobutamina 250 mg (1 amp) + SG 5% 230 mL",
+  "Dobutamina|1": "Dobutamina 1.000 mg (4 amp) + SG 5% 170 mL",
+  "Nitroglicerina": "Nitroglicerina 50 mg (10 mL) + SG 5% 240 mL",
+  "Nitroprussiato de sódio": "Nitroprussiato de sódio 50 mg (1 fr-amp) + SG 5% 248 mL, protegido da luz,",
+  "Esmolol": "Esmolol 2.500 mg (1 amp concentrada) + SG 5% 240 mL",
+  "Fentanil|0": "Fentanil 1.000 mcg (20 mL) + SF 0,9% 80 mL",
+  "Fentanil|1": "Fentanil puro (50 mcg/mL)",
+  "Propofol": "Propofol 1% puro",
+  "Midazolam": "Midazolam 100 mg (20 mL) + SF 0,9% 80 mL",
+  "Dexmedetomidina": "Dexmedetomidina 200 mcg (1 fr) + SF 0,9% 48 mL",
+  "Heparina não fracionada|0": "Heparina 25.000 U (5 mL) + SF 0,9% 245 mL",
+  "Heparina não fracionada|1": "Heparina 25.000 U (5 mL) + SF 0,9% 245 mL",
+  "Insulina regular — cetoacidose e estado hiperosmolar|0": "Insulina regular 100 U (1 mL) + SF 0,9% 99 mL",
+  "Insulina regular — cetoacidose e estado hiperosmolar|1": "Insulina regular 50 U (0,5 mL) + SF 0,9% 250 mL",
+  "Octreotida": "Octreotida 500 mcg (5 amp de 0,1 mg) + SF 0,9% 245 mL",
+};
+const NV_DOSE = ["Dexametasona injetável", "Manitol 20%", "Bicarbonato de sódio 8,4%"];
+ADULTO.forEach(m => {
+  if (NV_DOSE.indexOf(m.nome) >= 0) m.nvDose = true;
+  if (PS_ADULTO[m.nome]) m.ps = PS_ADULTO[m.nome];
+  if (PS_INF[m.nome] && m.inf) m.inf.ps = PS_INF[m.nome];
+  (m.aps || []).forEach((ap, k) => {
+    if (PS_ADULTO[m.nome + "|" + k]) ap.ps = PS_ADULTO[m.nome + "|" + k];
+    if (PS_INF[m.nome + "|" + k] && ap.inf) ap.inf.ps = PS_INF[m.nome + "|" + k];
+  });
+});
+
 const DOMI = "Uso domiciliar";
 let modoApp = "ped";                       // "ped" = pediatria | "adu" = adulto
 const listaAtual = () => modoApp === "ped" ? MEDS : ADULTO;
@@ -1549,6 +1630,24 @@ function vazao(inf, dose, w) { return dose * fatorInf(inf, w) / inf.sol; }
 const precisaPesoInf = inf => inf.un.indexOf("/kg") >= 0;
 /* O bólus deste medicamento depende do peso? */
 const precisaPeso = m => !!(m.kg || m.faixas || (m.modo === "dose" && m.min != null));
+
+/* Linhas prontas de prescrição na unidade para o item (já fundido por `efetivo`), em maiúsculas. */
+function linhasPS(m, w) {
+  if (m.nvDose) return [];
+  const out = [];
+  (m.ps || []).forEach(l => { const t = typeof l === "function" ? (w ? l(w) : null) : l; if (t) out.push(t); });
+  if (m.inf && m.inf.ps && (w || !precisaPesoInf(m.inf))) {
+    const d = num(infSel[chave(m)] || ""), teto = m.inf.tetoH ? m.inf.tetoH / m.inf.sol : Infinity;
+    out.push(m.inf.ps + " EV em BIC a " + (d == null ? "___" : fmt(Math.min(vazao(m.inf, d, w), teto))) + " mL/h");
+  }
+  return out.map(t => t.toLocaleUpperCase("pt-BR"));
+}
+/* O item tem alguma linha de prescrição, em qualquer apresentação? */
+function temPS(m0) {
+  if (m0.nvDose) return false;
+  const tem = x => !!(x.ps || (x.inf && x.inf.ps));
+  return tem(m0) || (m0.aps || []).some(tem);
+}
 
 /* ---------- Receita ---------- */
 function duracao(m) {

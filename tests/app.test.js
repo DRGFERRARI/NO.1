@@ -54,7 +54,37 @@ async function testeBase(browser) {
   await page.close();
 }
 
-const testes = [testeBase];
+/* ---------- Linhas de prescrição na unidade ---------- */
+async function testePS(browser) {
+  const { page } = await abrir(browser);
+  const r = await page.evaluate(() => {
+    const ef = (nome, ap) => { const m0 = ADULTO.filter(x => x.nome === nome)[0]; apSel[chave(m0)] = ap || 0; const m = efetivo(m0); apSel[chave(m0)] = 0; return m; };
+    const ruins = [];
+    ADULTO.forEach(m0 => { for (let k = 0; k < (m0.aps ? m0.aps.length : 1); k++) { apSel[chave(m0)] = k; const m = efetivo(m0);
+      [null, 70].forEach(w => linhasPS(m, w).forEach(t => { if (t !== t.toLocaleUpperCase("pt-BR") || /UNDEFINED|NAN|NULL/.test(t)) ruins.push(m0.nome + ": " + t); }));
+      apSel[chave(m0)] = 0; } });
+    infSel["A:Noradrenalina"] = "0,2";
+    const nora = linhasPS(ef("Noradrenalina"), 70);
+    infSel["A:Noradrenalina"] = "";
+    return {
+      onda: linhasPS(ef("Ondansetrona"), 70), ruins: ruins,
+      dexa: linhasPS(ef("Dexametasona injetável"), 70), dexaTem: temPS(ADULTO.filter(x => x.nome === "Dexametasona injetável")[0]),
+      noraSemPeso: linhasPS(ef("Noradrenalina"), null), nora: nora, noraSemDose: linhasPS(ef("Noradrenalina"), 70),
+      vaso: linhasPS(ef("Vasopressina"), null), comPS: ADULTO.filter(temPS).length,
+    };
+  });
+  checa("ondansetrona tem a linha de 8 mg", r.onda.indexOf("ONDANSETRONA 8 MG (1 AMP DE 4 ML) EV LENTO") >= 0, JSON.stringify(r.onda));
+  checa("toda linha em maiúsculas e sem lixo", r.ruins.length === 0, r.ruins.slice(0, 3).join(" | "));
+  checa("item com dose não verificada não tem linha", r.dexa.length === 0 && r.dexaTem === false, JSON.stringify(r.dexa));
+  checa("infusão por kg sem peso é omitida", r.noraSemPeso.length === 0, JSON.stringify(r.noraSemPeso));
+  checa("infusão com dose usa a vazão calculada", r.nora.length === 1 && /NORADRENALINA 16 MG \(4 AMP\) \+ SG 5% 234 ML EV EM BIC A 13,1 ML\/H$/.test(r.nora[0]), JSON.stringify(r.nora));
+  checa("infusão sem dose sai com a vazão em branco", r.noraSemDose.length === 1 && /A ___ ML\/H$/.test(r.noraSemDose[0]), JSON.stringify(r.noraSemDose));
+  checa("infusão que não depende do peso aparece sem peso", r.vaso.length === 1, JSON.stringify(r.vaso));
+  checa("pelo menos 40 itens de emergência com linha", r.comPS >= 40, String(r.comPS));
+  await page.close();
+}
+
+const testes = [testeBase, testePS];
 
 (async () => {
   const browser = await chromium.launch();
