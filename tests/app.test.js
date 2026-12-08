@@ -113,7 +113,46 @@ async function testeConduta(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta];
+/* ---------- Marcar medicamentos para a conduta ---------- */
+async function testeMarcar(browser) {
+  const { page, erros } = await abrir(browser);
+  const b = await page.evaluate(() => ({
+    sem: buscarPS("nausea", 70).map(x => x.nome), com: buscarPS("náusea", 70).map(x => x.nome),
+    nora: buscarPS("noradrenalina", null).filter(x => x.nome.indexOf("Noradrenalina") === 0), vazio: buscarPS("a", 70).length, muitos: buscarPS("am", 70).length,
+  }));
+  checa("busca ignora acentos", JSON.stringify(b.sem) === JSON.stringify(b.com) && b.sem.length > 0, JSON.stringify(b));
+  checa("busca por indicação acha ondansetrona", b.sem.some(n => n.indexOf("Ondansetrona") === 0), JSON.stringify(b.sem));
+  checa("item por kg sem peso vem sem linha", b.nora.length > 0 && b.nora.every(x => x.linha === null), JSON.stringify(b.nora));
+  checa("busca exige 2 letras e devolve no máximo 12", b.vazio === 0 && b.muitos <= 12, b.vazio + " / " + b.muitos);
+
+  await page.click("#modoFicha");
+  await page.fill("#f-busca-med", "ondans");
+  await page.locator("#f-res .btn").first().click();
+  const cd1 = await page.evaluate(() => ficha.cd);
+  checa("clique no resultado acrescenta a linha", cd1 === "ANAMNESE + EXAME FÍSICO\nONDANSETRONA 8 MG (1 AMP DE 4 ML) EV LENTO", JSON.stringify(cd1));
+  await page.fill("#f-busca-med", "noradrenalina");
+  checa("na ficha, item por kg sem peso pede o peso", /informe o peso/i.test(await page.locator("#f-res").innerText()));
+  await page.fill("#peso", "70");
+  checa("com o peso, a linha por kg aparece na ficha", /NORADRENALINA 16 MG/.test(await page.locator("#f-res").innerText()));
+
+  await page.click("#modoAdu");
+  await page.fill("#busca", "tramadol");
+  const card = page.locator(".card", { has: page.locator("h3", { hasText: "Tramadol" }) });
+  checa("cartão tem seletor de linha e botão", (await card.locator("select.ps option").count()) === 2 && (await card.locator(".btn", { hasText: "+ Conduta" }).count()) === 1);
+  await card.locator("select.ps").selectOption("1");
+  await card.locator(".btn", { hasText: "+ Conduta" }).click();
+  const cd2 = await page.evaluate(() => ({ cd: ficha.cd, classe: document.body.className, aba: document.getElementById("modoFicha").textContent }));
+  checa("botão do cartão acrescenta a linha escolhida", /\nTRAMADOL 50 MG \(1 AMP DE 1 ML\) \+ SF 0,9% 100 ML EV EM 20–30 MIN$/.test(cd2.cd), JSON.stringify(cd2.cd));
+  checa("marcar no modo Adulto não troca de aba", cd2.classe.indexOf("fichamodo") < 0, cd2.classe);
+  checa("aba Ficha mostra quantos itens foram marcados", cd2.aba === "Ficha (3)", cd2.aba);
+  await page.fill("#peso", ""); await page.fill("#busca", "noradrenalina");
+  const nora = page.locator(".card", { has: page.locator("h3", { hasText: "Noradrenalina" }) });
+  checa("item por kg sem peso tem o botão desabilitado", await nora.locator(".btn", { hasText: "+ Conduta" }).isDisabled());
+  checa("marcação sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar];
 
 (async () => {
   const browser = await chromium.launch();

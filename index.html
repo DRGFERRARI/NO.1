@@ -42,7 +42,8 @@
   .modo .btn:first-child { border-radius: 10px 0 0 10px; }
   .modo .btn:last-child { border-radius: 0 10px 10px 0; }
   .modo .btn + .btn { border-left: 0; }
-  body.fichamodo .inputs, body.fichamodo .chips { display: none; }
+  body.fichamodo #campoIdade, body.fichamodo .field.busca, body.fichamodo .chips { display: none; }
+  #f-res .btn { display: block; text-align: left; white-space: normal; }
   .fcampo { margin-bottom: 12px; }
   .fcampo .grupo { margin: 10px 0 0; }
   .fcampo label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
@@ -1623,6 +1624,7 @@ function regra(m, i) {
 
 /* ---------- Infusão contínua (seção adulto) ---------- */
 const infSel = {};   // chave do medicamento -> dose desejada digitada
+const psSel = {};    // chave do medicamento -> índice da linha de conduta escolhida
 
 function fmt3(n) { return n.toLocaleString("pt-BR", { maximumSignificantDigits: 3 }); }
 /* Fator que converte dose (na unidade de `un`) em unidade de massa por hora. */
@@ -1798,7 +1800,32 @@ function addConduta(texto) {
   ficha.cd = (atual ? atual + "\n" : "") + texto;
   const campo = $("f-cd");
   if (campo) { campo.value = ficha.cd; campo.scrollTop = campo.scrollHeight; }
-  atualizarFicha();
+  if (modoApp === "ficha") atualizarFicha(); else rotuloFicha();
+}
+/* Mostra na aba Ficha quantos itens a conduta já tem. */
+function rotuloFicha() {
+  const n = itensConduta().length;
+  $("modoFicha").textContent = n > 1 ? "Ficha (" + n + ")" : "Ficha";
+}
+/* Procura medicamentos de adulto com linha de prescrição. Devolve [{ nome, linha }]; linha nula = falta o peso. */
+function buscarPS(texto, w) {
+  const q = semAcento((texto || "").trim()), out = [];
+  if (q.length < 2) return out;
+  ADULTO.forEach(m0 => {
+    if (out.length >= 12 || !temPS(m0)) return;
+    if (semAcento(m0.nome + " " + (m0.apres || "") + " " + (m0.ind || "") + " " + (m0.aps || []).map(x => x.rot).join(" ")).indexOf(q) < 0) return;
+    const guarda = apSel[chave(m0)];
+    for (let k = 0; k < (m0.aps ? m0.aps.length : 1) && out.length < 12; k++) {
+      apSel[chave(m0)] = k;
+      const m = efetivo(m0), nome = m0.nome + (m0.aps && m0.aps.length > 1 ? " — " + m.apres : "");
+      if (!(m.ps || (m.inf && m.inf.ps))) continue;
+      const ls = linhasPS(m, w);
+      if (!ls.length) out.push({ nome: nome, linha: null });
+      ls.forEach(l => { if (out.length < 12) out.push({ nome: nome, linha: l }); });
+    }
+    apSel[chave(m0)] = guarda;
+  });
+  return out;
 }
 
 function textoFicha() {
@@ -1833,6 +1860,20 @@ function atualizarFicha() {
   $("rxTexto").value = t;
   $("rxInfo").textContent = "Só entra na ficha o que você preencher. Edite este texto por último: ele é refeito quando você muda um campo.";
   $("copiarRx").textContent = "Copiar";
+  rotuloFicha();
+  if ($("f-busca-med")) resultadosPS();
+}
+
+/* Desenha os resultados da busca de medicamento dentro da aba Ficha. */
+function resultadosPS() {
+  const box = $("f-res"), w = lerEntradas().w;
+  box.textContent = "";
+  buscarPS($("f-busca-med").value, w).forEach(r => {
+    if (r.linha === null) { box.appendChild(el("div", "apres", r.nome + ": informe o peso no topo da página para calcular.")); return; }
+    const b = el("button", "btn", r.linha); b.type = "button"; b.title = r.nome;
+    b.onclick = () => { addConduta(r.linha); };
+    box.appendChild(b);
+  });
 }
 
 function campoFicha(c) {
@@ -1878,6 +1919,10 @@ function montarFicha() {
   const dc = el("div", "fcampo"), rc = el("label", null, "Conduta — um item por linha (a numeração é automática)"), tc = el("textarea");
   tc.rows = 6; tc.id = "f-cd"; rc.htmlFor = tc.id; tc.value = ficha.cd || "";
   tc.addEventListener("input", () => { ficha.cd = tc.value; atualizarFicha(); });
+  const db = el("div", "fcampo"), rb = el("label", null, "Adicionar medicamento à conduta"), ib = el("input"), res = el("div");
+  ib.type = "search"; ib.id = "f-busca-med"; rb.htmlFor = ib.id; ib.placeholder = "ex.: ondansetrona, náusea, noradrenalina"; ib.setAttribute("autocomplete", "off");
+  res.id = "f-res"; ib.addEventListener("input", resultadosPS);
+  db.appendChild(rb); db.appendChild(ib); db.appendChild(res); c3.appendChild(db);
   dc.appendChild(rc); dc.appendChild(tc);
   const grupo = (titulo, lista, aoClicar) => {
     dc.appendChild(el("div", "apres grupo", titulo));
@@ -2024,6 +2069,15 @@ function cartao(m0, w, i, pesoOk) {
   (m.tags || []).forEach(t => card.appendChild(el("span", "tag warn", t)));
   if (m.obs || m.obsAp) card.appendChild(el("div", "obs", [m.obs, m.obsAp].filter(Boolean).join(" ")));
   if (m.sus || m.fonte || m.nv) card.appendChild(el("div", "fonte", [m.sus ? "SUS: " + m.sus : "", m.fonte ? "Fonte: " + m.fonte : "", m.nv ? "Não verificado em fonte: " + m.nv : ""].filter(Boolean).join(" ")));
+  if (temPS(m0)) {
+    const ls = linhasPS(m, pesoOk ? w : null), k = chave(m);
+    if (ls.length > 1) { const sp = seletor(ls, Math.min(psSel[k] || 0, ls.length - 1), "Linha para a conduta", n => { psSel[k] = n; }); sp.className = "ps"; card.appendChild(sp); }
+    const bc = el("button", "btn", "+ Conduta"); bc.type = "button"; bc.disabled = !ls.length;
+    bc.onclick = () => { const agora = linhasPS(efetivo(m0), lerEntradas().w), l = agora[Math.min(psSel[k] || 0, agora.length - 1)];
+      if (!l) return; addConduta(l); bc.textContent = "Adicionado à conduta ✓"; setTimeout(() => { bc.textContent = "+ Conduta"; }, 2000); };
+    card.appendChild(bc);
+    if (!ls.length) card.appendChild(el("span", "tag warn", "Digite o peso para gerar a linha da conduta"));
+  }
   if (m.rx) {
     if (m.rx.alvos)
       card.appendChild(seletor(m.rx.alvos.map(d => "Receita: " + d[1]), alvoSel[m.nome] || 0, "Dose na receita", k => { alvoSel[m.nome] = k; render(); }));
