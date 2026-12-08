@@ -65,19 +65,27 @@ async function testePS(browser) {
       apSel[chave(m0)] = 0; } });
     infSel["A:Noradrenalina"] = "0,2";
     const nora = linhasPS(ef("Noradrenalina"), 70);
+    infSel["A:Noradrenalina"] = "5";
+    const noraFora = linhasPS(ef("Noradrenalina"), 70);
     infSel["A:Noradrenalina"] = "";
     return {
+      dzp40: linhasPS(ef("Diazepam — crise convulsiva"), 40), dzp80: linhasPS(ef("Diazepam — crise convulsiva"), 80), dzpSem: linhasPS(ef("Diazepam — crise convulsiva"), null),
+      nalo: linhasPS(ef("Naloxona"), 70), ome: linhasPS(ef("Omeprazol injetável"), 70), noraFora: noraFora,
       onda: linhasPS(ef("Ondansetrona"), 70), ruins: ruins,
       dexa: linhasPS(ef("Dexametasona injetável"), 70), dexaTem: temPS(ADULTO.filter(x => x.nome === "Dexametasona injetável")[0]),
       noraSemPeso: linhasPS(ef("Noradrenalina"), null), nora: nora, noraSemDose: linhasPS(ef("Noradrenalina"), 70),
       vaso: linhasPS(ef("Vasopressina"), null), comPS: ADULTO.filter(temPS).length,
     };
   });
-  checa("ondansetrona tem a linha de 8 mg", r.onda.indexOf("ONDANSETRONA 8 MG (1 AMP DE 4 ML) EV LENTO") >= 0, JSON.stringify(r.onda));
+  checa("ondansetrona: menor dose primeiro e tempo do cartão", r.onda[0] === "ONDANSETRONA 4 MG (1 AMP DE 2 ML) EV EM 2–5 MIN" && r.onda[1] === "ONDANSETRONA 8 MG (1 AMP DE 4 ML) EV EM 2–5 MIN", JSON.stringify(r.onda));
+  checa("diazepam segue o peso (40 kg = 8 mg) com teto de 10 mg", /^DIAZEPAM 8 MG \(1,6 ML\)/.test(r.dzp40[0] || "") && /^DIAZEPAM 10 MG \(2 ML\)/.test(r.dzp80[0] || "") && r.dzpSem.length === 0, JSON.stringify([r.dzp40, r.dzp80, r.dzpSem]));
+  checa("naloxona sem diluição fora do cartão", r.nalo.length === 1 && r.nalo[0] === "NALOXONA 0,4 MG (1 AMP) EV", JSON.stringify(r.nalo));
+  checa("omeprazol cita o diluente próprio", r.ome.every(t => /DILUENTE/.test(t)), JSON.stringify(r.ome));
+  checa("infusão fora da faixa do cartão sai sem vazão", /A ___ ML\/H$/.test(r.noraFora[0] || ""), JSON.stringify(r.noraFora));
   checa("toda linha em maiúsculas e sem lixo", r.ruins.length === 0, r.ruins.slice(0, 3).join(" | "));
   checa("item com dose não verificada não tem linha", r.dexa.length === 0 && r.dexaTem === false, JSON.stringify(r.dexa));
   checa("infusão por kg sem peso é omitida", r.noraSemPeso.length === 0, JSON.stringify(r.noraSemPeso));
-  checa("infusão com dose usa a vazão calculada", r.nora.length === 1 && /NORADRENALINA 16 MG \(4 AMP\) \+ SG 5% 234 ML EV EM BIC A 13,1 ML\/H$/.test(r.nora[0]), JSON.stringify(r.nora));
+  checa("infusão com dose usa a vazão calculada", r.nora.length === 1 && r.nora[0] === "NORADRENALINA 16 MG DE BASE (4 AMP = 16 ML) + SG 5% 234 ML EV EM BIC A 13,1 ML/H (0,2 MCG/KG/MIN)", JSON.stringify(r.nora));
   checa("infusão sem dose sai com a vazão em branco", r.noraSemDose.length === 1 && /A ___ ML\/H$/.test(r.noraSemDose[0]), JSON.stringify(r.noraSemDose));
   checa("infusão que não depende do peso aparece sem peso", r.vaso.length === 1, JSON.stringify(r.vaso));
   checa("pelo menos 40 itens de emergência com linha", r.comPS >= 40, String(r.comPS));
@@ -135,11 +143,11 @@ async function testeMarcar(browser) {
   await page.fill("#f-busca-med", "ondans");
   await page.locator("#f-res .btn").first().click();
   const cd1 = await page.evaluate(() => ficha.cd);
-  checa("clique no resultado acrescenta a linha", cd1 === "ANAMNESE + EXAME FÍSICO\nONDANSETRONA 8 MG (1 AMP DE 4 ML) EV LENTO", JSON.stringify(cd1));
+  checa("clique no resultado acrescenta a linha", cd1 === "ANAMNESE + EXAME FÍSICO\nONDANSETRONA 4 MG (1 AMP DE 2 ML) EV EM 2–5 MIN", JSON.stringify(cd1));
   await page.fill("#f-busca-med", "noradrenalina");
   checa("na ficha, item por kg sem peso pede o peso", /informe o peso/i.test(await page.locator("#f-res").innerText()));
   await page.fill("#peso", "70");
-  checa("com o peso, a linha por kg aparece na ficha", /NORADRENALINA 16 MG/.test(await page.locator("#f-res").innerText()));
+  checa("com o peso, a linha por kg aparece na ficha", /NORADRENALINA 16 MG DE BASE/.test(await page.locator("#f-res").innerText()));
 
   await page.click("#modoAdu");
   await page.fill("#busca", "tramadol"); await page.waitForTimeout(300);
@@ -148,7 +156,7 @@ async function testeMarcar(browser) {
   await card.locator("select.ps").selectOption("1");
   await card.locator(".btn", { hasText: "+ Conduta" }).click();
   const cd2 = await page.evaluate(() => ({ cd: ficha.cd, classe: document.body.className, aba: document.getElementById("modoFicha").textContent }));
-  checa("botão do cartão acrescenta a linha escolhida", /\nTRAMADOL 50 MG \(1 AMP DE 1 ML\) \+ SF 0,9% 100 ML EV EM 20–30 MIN$/.test(cd2.cd), JSON.stringify(cd2.cd));
+  checa("botão do cartão acrescenta a linha escolhida", /\nTRAMADOL 100 MG \(1 AMP DE 2 ML\) \+ SF 0,9% 100 ML EV EM 20–30 MIN$/.test(cd2.cd), JSON.stringify(cd2.cd));
   checa("marcar no modo Adulto não troca de aba", cd2.classe.indexOf("fichamodo") < 0, cd2.classe);
   checa("aba Ficha mostra quantos itens foram marcados", cd2.aba === "Ficha (3)", cd2.aba);
   await page.fill("#peso", ""); await page.fill("#busca", "noradrenalina"); await page.waitForTimeout(300);
@@ -174,7 +182,7 @@ async function testeReceitaAdulto(browser) {
   await card.locator(".btn", { hasText: "+ Receita" }).click();
   checa("painel de receita visível no modo Adulto", await page.locator("#painel").isVisible());
   const r1 = await page.inputValue("#rxTexto");
-  checa("receita de adulto com texto fixo", r1 === "USO ORAL\n\n1) Prednisona 20 mg, comprimido\n   Tomar 2 comprimidos (40 mg) por via oral 1 vez ao dia, pela manhã, por 5 dias.", JSON.stringify(r1));
+  checa("receita de adulto com texto fixo", r1 === "USO ORAL\n\n1) Prednisona 20 mg, comprimido\n   Tomar 2 comprimidos (40 mg) por via oral 1 vez ao dia por 5 dias.", JSON.stringify(r1));
   await card.locator("select").first().selectOption("1");
   const r2 = await page.inputValue("#rxTexto");
   checa("receita acompanha a apresentação escolhida", r2.indexOf("1) Prednisona 5 mg, comprimido\n   Tomar 8 comprimidos (40 mg)") >= 0, JSON.stringify(r2));
