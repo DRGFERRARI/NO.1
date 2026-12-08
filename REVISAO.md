@@ -132,7 +132,7 @@ Antibióticos empíricos de sepse, soros antiveneno, hidroxocobalamina, glucagon
 Esta fase traz o mecanismo de prescrição, sem medicamentos novos.
 
 - **Conduta da ficha em lista numerada.** O item 1 ("ANAMNESE + EXAME FÍSICO") é fixo; os demais entram por clique (medicamentos, exames, linhas padrão) ou por digitação, e a numeração é automática.
-- **Linhas de prescrição prontas** para 49 itens de emergência, no formato "NOME DOSE (N AMP) + DILUENTE VOLUME VIA VELOCIDADE". Cada linha foi escrita só com dados que já estavam no cartão conferido (dose, via, preparo). Nas infusões contínuas, a linha usa o preparo do cartão e a vazão calculada.
+- **Linhas de prescrição prontas** para 47 itens de emergência, no formato "NOME DOSE (N AMP) + DILUENTE VOLUME VIA VELOCIDADE". Cada linha foi escrita só com dados que já estavam no cartão conferido (dose, via, preparo). Nas infusões contínuas, a linha usa o preparo do cartão e a vazão calculada.
 - **Sem linha por enquanto:** itens cuja dose ou cuja diluição usual ainda depende de conferência (dexametasona, manitol, bicarbonato, dipirona injetável, cetoprofeno, escopolamina, drogas de intubação por kg, entre outros). Entram na fase 2.
 - **Receita de alta no modo Adulto**, por ora só para AAS, clopidogrel e prednisona. Antimicrobianos e controlados sairão em blocos separados; os cabeçalhos desses blocos serão conferidos na fase 2.
 - **Testes automáticos** em `tests/app.test.js` (48 verificações).
