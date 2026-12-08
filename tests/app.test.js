@@ -125,6 +125,12 @@ async function testeMarcar(browser) {
   checa("item por kg sem peso vem sem linha", b.nora.length > 0 && b.nora.every(x => x.linha === null), JSON.stringify(b.nora));
   checa("busca exige 2 letras e devolve no máximo 12", b.vazio === 0 && b.muitos <= 12, b.vazio + " / " + b.muitos);
 
+  const ordem = await page.evaluate(() => ["sal", "dor", "nor", "cal"].map(q => {
+    const nq = semAcento(q), r = buscarPS(q, 70).map(x => semAcento(x.item).indexOf(nq) >= 0);
+    return { q: q, ok: r.every((porNome, k) => porNome || r.slice(k).every(v => !v)), n: r.length };
+  }));
+  checa("resultados por nome vêm antes dos achados só pela indicação", ordem.every(o => o.ok), JSON.stringify(ordem));
+
   await page.click("#modoFicha");
   await page.fill("#f-busca-med", "ondans");
   await page.locator("#f-res .btn").first().click();
@@ -136,7 +142,7 @@ async function testeMarcar(browser) {
   checa("com o peso, a linha por kg aparece na ficha", /NORADRENALINA 16 MG/.test(await page.locator("#f-res").innerText()));
 
   await page.click("#modoAdu");
-  await page.fill("#busca", "tramadol");
+  await page.fill("#busca", "tramadol"); await page.waitForTimeout(300);
   const card = page.locator(".card", { has: page.locator("h3", { hasText: "Tramadol" }) });
   checa("cartão tem seletor de linha e botão", (await card.locator("select.ps option").count()) === 2 && (await card.locator(".btn", { hasText: "+ Conduta" }).count()) === 1);
   await card.locator("select.ps").selectOption("1");
@@ -145,7 +151,7 @@ async function testeMarcar(browser) {
   checa("botão do cartão acrescenta a linha escolhida", /\nTRAMADOL 50 MG \(1 AMP DE 1 ML\) \+ SF 0,9% 100 ML EV EM 20–30 MIN$/.test(cd2.cd), JSON.stringify(cd2.cd));
   checa("marcar no modo Adulto não troca de aba", cd2.classe.indexOf("fichamodo") < 0, cd2.classe);
   checa("aba Ficha mostra quantos itens foram marcados", cd2.aba === "Ficha (3)", cd2.aba);
-  await page.fill("#peso", ""); await page.fill("#busca", "noradrenalina");
+  await page.fill("#peso", ""); await page.fill("#busca", "noradrenalina"); await page.waitForTimeout(300);
   const nora = page.locator(".card", { has: page.locator("h3", { hasText: "Noradrenalina" }) });
   checa("item por kg sem peso tem o botão desabilitado", await nora.locator(".btn", { hasText: "+ Conduta" }).isDisabled());
   checa("marcação sem erro de JavaScript", erros.length === 0, erros.join(" | "));
@@ -163,7 +169,7 @@ async function testeReceitaAdulto(browser) {
 
   await page.click("#modoAdu"); await page.fill("#peso", "");
   checa("sem itens marcados, o painel fica oculto no modo Adulto", !(await page.locator("#painel").isVisible()));
-  await page.fill("#busca", "prednisona");
+  await page.fill("#busca", "prednisona"); await page.waitForTimeout(300);
   const card = page.locator(".card", { has: page.locator("h3", { hasText: /^Prednisona/ }) });
   await card.locator(".btn", { hasText: "+ Receita" }).click();
   checa("painel de receita visível no modo Adulto", await page.locator("#painel").isVisible());
@@ -183,7 +189,29 @@ async function testeReceitaAdulto(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto];
+/* ---------- Desempenho com a lista grande ---------- */
+async function testeDesempenho(browser) {
+  const { page, erros } = await abrir(browser);
+  await page.click("#modoAdu");
+  const nCats = await page.evaluate(() => catsMed().length);
+  checa("modo Adulto em 'Todos' não desenha cartões", (await page.locator("#lista .card.med").count()) === 0);
+  checa("mostra um botão por categoria", (await page.locator("#lista .abrecat").count()) === nCats, String(nCats));
+  await page.locator("#lista .abrecat").first().click();
+  checa("abrir a categoria desenha os cartões dela", (await page.locator("#lista .card.med").count()) > 0);
+  checa("o filtro ativo acompanha a categoria aberta", (await page.locator(".chip.on").innerText()) === (await page.evaluate(() => catsMed()[0])));
+  await page.locator(".chip", { hasText: /^Todos$/ }).click();
+  await page.evaluate(() => { window.nDesenhos = 0; const original = window.render; window.render = function () { window.nDesenhos++; return original.apply(this, arguments); }; });
+  await page.type("#busca", "noradre", { delay: 15 });
+  await page.waitForTimeout(400);
+  checa("digitar na busca redesenha uma vez só", (await page.evaluate(() => window.nDesenhos)) === 1, String(await page.evaluate(() => window.nDesenhos)));
+  checa("a busca desenha os cartões encontrados", (await page.locator("#lista .card.med").count()) > 0);
+  await page.click("#modoPed");
+  checa("a pediatria continua desenhando tudo em 'Todos'", (await page.locator("#lista .card.med").count()) > 50);
+  checa("desempenho sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho];
 
 (async () => {
   const browser = await chromium.launch();

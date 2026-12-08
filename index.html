@@ -123,6 +123,7 @@
   @media (prefers-color-scheme: dark) { .btn.on, .btn.solid, .chip.on { color: #06121f; } }
   .btn:disabled { opacity: .45; cursor: default; }
   .card .btn { margin-top: 10px; display: block; }
+  .card .btn.abrecat { display: inline-block; margin: 8px 8px 0 0; }
   ul.ref .btn { font-size: 12px; padding: 3px 8px; margin: 4px 0 0; display: block; }
   footer { font-size: 12px; color: var(--muted); margin-top: 22px; }
   #impressao { display: none; }
@@ -1830,21 +1831,23 @@ function rotuloFicha() {
   const n = itensConduta().length;
   $("modoFicha").textContent = n > 1 ? "Ficha (" + n + ")" : "Ficha";
 }
-/* Procura medicamentos de adulto com linha de prescrição. Devolve [{ nome, linha }]; linha nula = falta o peso. */
+/* Procura medicamentos de adulto com linha de prescrição. Devolve [{ item, nome, linha }]; linha nula = falta o peso. */
 function buscarPS(texto, w) {
   const q = semAcento((texto || "").trim()), out = [];
   if (q.length < 2) return out;
-  ADULTO.forEach(m0 => {
-    if (out.length >= 12 || !temPS(m0)) return;
-    if (semAcento(m0.nome + " " + (m0.apres || "") + " " + (m0.ind || "") + " " + (m0.aps || []).map(x => x.rot).join(" ")).indexOf(q) < 0) return;
+  /* Primeiro os que casam pelo nome; depois os achados pela apresentação ou pela indicação. */
+  const porNome = m0 => semAcento(m0.nome).indexOf(q) >= 0;
+  const achados = ADULTO.filter(m0 => temPS(m0) && semAcento(m0.nome + " " + (m0.apres || "") + " " + (m0.ind || "") + " " + (m0.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0);
+  achados.filter(porNome).concat(achados.filter(m0 => !porNome(m0))).forEach(m0 => {
+    if (out.length >= 12) return;
     const guarda = apSel[chave(m0)];
     for (let k = 0; k < (m0.aps ? m0.aps.length : 1) && out.length < 12; k++) {
       apSel[chave(m0)] = k;
       const m = efetivo(m0), nome = m0.nome + (m0.aps && m0.aps.length > 1 ? " — " + m.apres : "");
       if (!(m.ps || (m.inf && m.inf.ps))) continue;
       const ls = linhasPS(m, w);
-      if (!ls.length) out.push({ nome: nome, linha: null });
-      ls.forEach(l => { if (out.length < 12) out.push({ nome: nome, linha: l }); });
+      if (!ls.length) out.push({ item: m0.nome, nome: nome, linha: null });
+      ls.forEach(l => { if (out.length < 12) out.push({ item: m0.nome, nome: nome, linha: l }); });
     }
     apSel[chave(m0)] = guarda;
   });
@@ -1992,17 +1995,19 @@ function lerEntradas() {
   return { w: w, i: v == null ? null : ($("idadeUn").value === "a" ? v * 12 : v) };
 }
 
+function escolherCat(c) {
+  catAtual = c;
+  Array.prototype.forEach.call($("chips").children, x => { x.className = "chip" + (x.textContent === c ? " on" : ""); });
+  render();
+}
+
 function montarChips() {
   const box = $("chips");
   box.textContent = "";
   cats().forEach(c => {
     const b = el("button", "chip" + (c === catAtual ? " on" : ""), c);
     b.type = "button";
-    b.onclick = () => {
-      catAtual = c;
-      Array.prototype.forEach.call(box.children, x => { x.className = "chip" + (x.textContent === c ? " on" : ""); });
-      render();
-    };
+    b.onclick = () => escolherCat(c);
     box.appendChild(b);
   });
 }
@@ -2051,7 +2056,7 @@ function blocoInfusao(m, w, pesoOk) {
 
 function cartao(m0, w, i, pesoOk) {
   const m = efetivo(m0);
-  const card = el("div", "card");
+  const card = el("div", "card med");
   const h = el("h3", null, m.nome);
   h.appendChild(el("span", "via", m.via));
   card.appendChild(h);
@@ -2133,7 +2138,19 @@ function render() {
   lista.textContent = "";
   let total = 0;
 
+  const soCategorias = !ped && catAtual === "Todos" && !q;   // lista grande: abre uma categoria por vez
+  if (soCategorias) {
+    lista.appendChild(el("h2", null, "Categorias"));
+    const card = el("div", "card");
+    card.appendChild(el("div", "apres", "Escolha uma categoria ou digite na busca o nome do medicamento ou a indicação."));
+    catsMed().forEach(cat => {
+      const n = listaAtual().filter(m => m.cat === cat).length, bt = el("button", "btn abrecat", cat + " (" + n + ")");
+      bt.type = "button"; bt.onclick = () => escolherCat(cat); card.appendChild(bt); total += n;
+    });
+    lista.appendChild(card);
+  }
   catsMed().forEach(cat => {
+    if (soCategorias) return;
     if (catAtual !== "Todos" && catAtual !== DOMI && catAtual !== cat) return;
     const itens = listaAtual().filter(m => m.cat === cat && (catAtual !== DOMI || m.rx) &&
       (!q || semAcento(m.nome + " " + (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0));
@@ -2198,7 +2215,7 @@ function medirCabecalho() { document.documentElement.style.setProperty("--hh", d
 window.addEventListener("resize", medirCabecalho);
 
 function trocarModo(novo) {
-  modoApp = novo; catAtual = "Todos";
+  modoApp = novo; catAtual = "Todos"; $("busca").value = "";
   $("modoPed").className = "btn" + (novo === "ped" ? " on" : "");
   $("modoAdu").className = "btn" + (novo === "adu" ? " on" : "");
   $("modoFicha").className = "btn" + (novo === "ficha" ? " on" : "");
@@ -2211,7 +2228,9 @@ $("modoAdu").onclick = () => trocarModo("adu");
 $("modoFicha").onclick = () => trocarModo("ficha");
 
 montarChips();
-["peso", "idade", "busca"].forEach(id => $(id).addEventListener("input", render));
+["peso", "idade"].forEach(id => $(id).addEventListener("input", () => render()));
+let esperaBusca = null;
+$("busca").addEventListener("input", () => { clearTimeout(esperaBusca); esperaBusca = setTimeout(() => render(), 150); });
 $("idadeUn").addEventListener("change", render);
 render();
 medirCabecalho();
