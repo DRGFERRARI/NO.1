@@ -44,6 +44,7 @@
   .modo .btn + .btn { border-left: 0; }
   body.fichamodo .inputs, body.fichamodo .chips { display: none; }
   .fcampo { margin-bottom: 12px; }
+  .fcampo .grupo { margin: 10px 0 0; }
   .fcampo label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
   .fcampo textarea { resize: vertical; min-height: 44px; }
   .card .fcampo .btn { font-size: 12px; padding: 3px 9px; margin: 4px 6px 0 0; display: inline-block; }
@@ -1741,8 +1742,12 @@ const FICHA_EXAME = [
 ];
 const FICHA_FIM = [
   { id: "hd", sig: "HD", rot: "Hipótese diagnóstica (opcional)" },
-  { id: "cd", sig: "CONDUTA", rot: "Conduta (opcional)", area: 4, semCaixa: true },   // doses e unidades ficam como digitadas
 ];
+/* Conduta: lista numerada só com o que é feito na unidade. O item 1 é fixo. */
+const FICHA_ITEM1 = "ANAMNESE + EXAME FÍSICO";
+const FICHA_EXAMES = ["RAIO X DE TÓRAX", "RAIO X", "HEMOGRAMA", "URINA 1", "ELETRÓLITOS + FUNÇÃO RENAL", "ECG", "GLICEMIA CAPILAR", "TROPONINA", "TOMOGRAFIA", "ULTRASSOM", "HIDRATAÇÃO VENOSA", "OXIGÊNIO SUPLEMENTAR", "OBSERVAÇÃO"];
+const FICHA_PADRAO = ["RECEITA DOMICILIAR", "ORIENTO SOBRE SINAIS DE ALARME E RETORNO S/N"];
+const FICHA_CONCLUSOES = ["ALTA", "REAVALIAÇÃO APÓS MEDIDAS", "INTERNAÇÃO", "TRANSFERÊNCIA", "OBSERVAÇÃO"];
 const PROMPT_FICHA = `Você vai organizar anotações soltas de um atendimento de pronto-socorro em uma ficha de atendimento. As anotações chegam abreviadas, fora de ordem e com erros de digitação.
 
 REGRAS
@@ -1780,7 +1785,21 @@ Devolva a ficha dentro de um bloco de código, pronta para copiar. Depois do blo
 ANOTAÇÕES:
 `;
 
-let ficha = { caixa: true };   // o que foi digitado na ficha
+const fichaNova = caixa => ({ caixa: caixa, cd: FICHA_ITEM1 });
+let ficha = fichaNova(true);   // o que foi digitado na ficha
+
+/* Itens da conduta: uma linha cada, sem a numeração que o médico tenha digitado e sem linhas vazias. */
+function itensConduta() {
+  return (ficha.cd || "").split("\n").map(l => l.replace(/^\s*(\d+\s*[.)]|[-•])\s*/, "").trim()).filter(Boolean);
+}
+/* Acrescenta um item ao fim da conduta. */
+function addConduta(texto) {
+  const atual = (ficha.cd || "").replace(/\s+$/, "");
+  ficha.cd = (atual ? atual + "\n" : "") + texto;
+  const campo = $("f-cd");
+  if (campo) { campo.value = ficha.cd; campo.scrollTop = campo.scrollHeight; }
+  atualizarFicha();
+}
 
 function textoFicha() {
   const cx = t => ficha.caixa ? t.toLocaleUpperCase("pt-BR") : t;
@@ -1797,6 +1816,11 @@ function textoFicha() {
   });
   if (ex.length) out.push(ex.join(" "));
   FICHA_FIM.forEach(item);
+  const itens = itensConduta(), conc = v("conc");
+  if (conc || itens.length > 1 || (itens.length === 1 && itens[0] !== FICHA_ITEM1)) {
+    if (itens.length) out.push("CONDUTA:\n" + itens.map((t, k) => (k + 1) + ". " + cx(t)).join("\n"));
+    if (conc) out.push("CONCLUSÃO: " + cx(conc));
+  }
   return out.join("\n");
 }
 
@@ -1851,10 +1875,22 @@ function montarFicha() {
 
   const c3 = el("div", "card"); c3.appendChild(el("h3", null, "Conclusão"));
   FICHA_FIM.forEach(c => c3.appendChild(campoFicha(c)));
-  const n = contaSel(), br = el("button", "btn", "Inserir na conduta os medicamentos marcados na receita (" + n + ")");
-  br.type = "button"; br.disabled = !n;
-  br.onclick = () => { const e = lerEntradas(), t = gerarReceita(e.w, e.i), cd = $("f-cd"); cd.value = (cd.value.trim() ? cd.value.trim() + "\n" : "") + t; ficha.cd = cd.value; atualizarFicha(); };
-  c3.appendChild(br);
+  const dc = el("div", "fcampo"), rc = el("label", null, "Conduta — um item por linha (a numeração é automática)"), tc = el("textarea");
+  tc.rows = 6; tc.id = "f-cd"; rc.htmlFor = tc.id; tc.value = ficha.cd || "";
+  tc.addEventListener("input", () => { ficha.cd = tc.value; atualizarFicha(); });
+  dc.appendChild(rc); dc.appendChild(tc);
+  const grupo = (titulo, lista, aoClicar) => {
+    dc.appendChild(el("div", "apres grupo", titulo));
+    lista.forEach(t => { const bt = el("button", "btn", t); bt.type = "button"; bt.onclick = () => aoClicar(t); dc.appendChild(bt); });
+  };
+  grupo("Exames e medidas", FICHA_EXAMES, addConduta);
+  grupo("Linhas padrão", FICHA_PADRAO, addConduta);
+  c3.appendChild(dc);
+  const dk = campoFicha({ id: "conc", rot: "Conclusão", ph: "ex.: ALTA" });
+  FICHA_CONCLUSOES.forEach(t => { const bt = el("button", "btn", t); bt.type = "button";
+    bt.onclick = () => { const e = $("f-conc"), atual = e.value.trim(); e.value = atual ? atual + " + " + t : t; ficha.conc = e.value; atualizarFicha(); };
+    dk.appendChild(bt); });
+  c3.appendChild(dk);
   const cxl = el("label", "caixa"), cxi = el("input"); cxi.type = "checkbox"; cxi.checked = !!ficha.caixa;
   cxi.onchange = () => { ficha.caixa = cxi.checked; atualizarFicha(); };
   cxl.appendChild(cxi); cxl.appendChild(document.createTextNode("Texto em MAIÚSCULAS")); cxl.style.marginTop = "12px";
@@ -2070,7 +2106,7 @@ $("fecharRx").onclick = () => { $("painel").className = ""; };
 $("painel").onclick = ev => { if (ev.target.id === "painel") $("painel").className = ""; };
 $("limparRx").onclick = () => {
   $("painel").className = "";
-  if (modoApp === "ficha") { ficha = { caixa: ficha.caixa }; montarFicha(); atualizarFicha(); return; }
+  if (modoApp === "ficha") { ficha = fichaNova(ficha.caixa); montarFicha(); atualizarFicha(); return; }
   Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); render();
 };
 $("copiarRx").onclick = () => {

@@ -84,7 +84,36 @@ async function testePS(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS];
+/* ---------- Conduta da ficha em lista numerada ---------- */
+async function testeConduta(browser) {
+  const { page, erros } = await abrir(browser);
+  await page.click("#modoFicha");
+  const ini = await page.evaluate(() => ({ cd: ficha.cd, texto: textoFicha() }));
+  checa("conduta começa com o item fixo", ini.cd === "ANAMNESE + EXAME FÍSICO", JSON.stringify(ini.cd));
+  checa("ficha intocada não gera texto", ini.texto === "", JSON.stringify(ini.texto));
+  await page.evaluate(() => addConduta("RAIO X DE TÓRAX"));
+  await page.fill("#f-conc", "alta");
+  const t1 = await page.inputValue("#rxTexto");
+  checa("formato da conduta numerada", t1 === "CONDUTA:\n1. ANAMNESE + EXAME FÍSICO\n2. RAIO X DE TÓRAX\nCONCLUSÃO: ALTA", JSON.stringify(t1));
+  checa("campo da conduta mostra o item acrescentado", (await page.inputValue("#f-cd")) === "ANAMNESE + EXAME FÍSICO\nRAIO X DE TÓRAX");
+  await page.fill("#f-cd", "1. ANAMNESE + EXAME FÍSICO\n\n3) raio x de tórax\n   \n- hemograma");
+  await page.evaluate(() => addConduta("URINA 1"));
+  const t2 = await page.inputValue("#rxTexto");
+  checa("renumera após edição manual, sem linhas vazias", t2.indexOf("1. ANAMNESE + EXAME FÍSICO\n2. RAIO X DE TÓRAX\n3. HEMOGRAMA\n4. URINA 1\n") >= 0, JSON.stringify(t2));
+  await page.click("text=RECEITA DOMICILIAR");
+  await page.locator(".fcampo .btn", { hasText: /^ECG$/ }).click();
+  await page.locator(".fcampo .btn", { hasText: /^REAVALIAÇÃO APÓS MEDIDAS$/ }).click();
+  const t3 = await page.inputValue("#rxTexto");
+  checa("botões rápidos acrescentam itens", /5\. RECEITA DOMICILIAR\n6\. ECG\n/.test(t3), JSON.stringify(t3));
+  checa("atalho de conclusão soma com ' + '", /CONCLUSÃO: ALTA \+ REAVALIAÇÃO APÓS MEDIDAS$/.test(t3), JSON.stringify(t3));
+  await page.click("#limparRx");
+  const fim = await page.evaluate(() => ({ cd: ficha.cd, conc: ficha.conc || "", texto: textoFicha(), campo: document.getElementById("f-cd").value }));
+  checa("Limpar devolve a conduta ao item fixo", fim.cd === "ANAMNESE + EXAME FÍSICO" && fim.conc === "" && fim.texto === "" && fim.campo === "ANAMNESE + EXAME FÍSICO", JSON.stringify(fim));
+  checa("aba Ficha sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta];
 
 (async () => {
   const browser = await chromium.launch();
