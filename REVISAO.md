@@ -40,6 +40,10 @@ Em cada cartão, a linha "Fonte" diz de onde veio a dose, e "Não verificado em 
 | Ceftriaxona, oxacilina | Concentração arredondada para 100 mg/mL | 95 e 93 mg/mL, conforme a bula |
 | Ampicilina | Diluição assumida diferente da bula | Seletor com três diluições |
 
+Ajuste de 08/12/2026, após comparação com o WeMEDS: a receita de sulfametoxazol + trimetoprima passou a usar 6 mg/kg/dia (bula brasileira) por padrão, com 8 mg/kg/dia como opção para infecção urinária e duração padrão de 10 dias; o volume da receita deixou de ser arredondado acima do máximo da faixa, em todos os medicamentos.
+
+Inclusão de 08/12/2026: acetilcisteína, acebrofilina, budesonida spray nasal e dexclorfeniramina + betametasona, com doses fixas de bula por idade (bula Fluimucil da Zambon lida no site do fabricante; Brondilat, Celestamine, Busonid, Budecort Aqua e Noex lidas em cópias). Não verificado: duração do tratamento de acebrofilina e de dexclorfeniramina + betametasona (a receita usa 5 dias), dose de acebrofilina entre 12 e 18 anos e volume do soro fisiológico para inalação.
+
 Outros ajustes: tetos de bula para menores de 12 anos no ibuprofeno e no paracetamol; dexclorfeniramina com dose fixa por idade; faixa do sulfametoxazol + trimetoprima reduzida para 6–8 mg/kg/dia; limite de 40 mg/kg/dia de amoxicilina + clavulanato 8/8 h em menores de 2 anos; morfina marcada como fora de bula; inclusão do Plano C; correções nos textos dos tópicos.
 
 ## Confirmados sem alteração de dose
@@ -58,4 +62,4 @@ Estes valores foram mantidos por serem de uso corrente, mas nenhuma fonte aberta
 
 ## Apresentações
 
-A calculadora tem 60 medicamentos e 112 apresentações. Nas formas sólidas, o cálculo só propõe comprimidos ou cápsulas quando a dose fecha com unidades inteiras; caso contrário, indica a forma líquida.
+A calculadora tem 64 medicamentos e 124 apresentações. Nas formas sólidas, o cálculo só propõe comprimidos ou cápsulas quando a dose fecha com unidades inteiras; caso contrário, indica a forma líquida.
