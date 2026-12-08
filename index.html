@@ -479,6 +479,24 @@ const MEDS = [
     obs: "A bula brasileira é de uso adulto. Em < 12 anos, não passar de metade da dose adulta (12,5 mg). IM profunda; não usar IV. CONTRAINDICADA em < 2 anos (depressão respiratória). Na anafilaxia é adjuvante: a droga de escolha é adrenalina IM.",
     fonte: "Bula Fenergan injetável (Sanofi, cópia); label FDA; RENAME 2024.", nv: "Dose em mg/kg." },
 
+  { cat: "Anti-histamínicos", nome: "Dexclorfeniramina + betametasona", via: "VO", idadeMin: 24, tags: ["Contém corticoide: curso curto"],
+    obs: "Dose fixa de bula por idade. Máx./dia do xarope: 10 mL (2–6 anos), 20 mL (6–12 anos), 40 mL (> 12 anos). A bula não fixa duração: usar pelo menor tempo possível e reduzir gradualmente se o uso for prolongado. Contraindicado em < 2 anos, em infecção fúngica sistêmica e com inibidores da MAO. Sedativo.",
+    fonte: "Bula Celestamine (Cosmed, profissional, cópia em agregador). A associação não consta na RENAME 2024.", nv: "Duração do tratamento (a receita usa 5 dias).",
+    rx: {},
+    aps: [
+      { rot: "Xarope 2 mg + 0,25 mg/5 mL",
+        fn: (w, i) => {
+          const fx = [["2–6 anos", "1,25–2,5 mL, 3x/dia"], ["6–12 anos", "2,5 mL, 3–4x/dia"], ["> 12 anos", "5–10 mL, 3–4x/dia"]];
+          return i == null ? fx : [["Dose", fx[i < 72 ? 0 : i < 144 ? 1 : 2][1]]];
+        },
+        rx: { nome: "Maleato de dexclorfeniramina + betametasona 2 mg + 0,25 mg/5 mL, xarope",
+          txt: (w, i) => "Dar " + (i == null ? "[1,25 mL se 2–6 anos | 2,5 mL se 6–12 anos | 5 mL se > 12 anos]" : i < 72 ? "1,25 mL" : i < 144 ? "2,5 mL" : "5 mL") + " por via oral de 8 em 8 horas por 5 dias." } },
+      { rot: "Comprimido 2 mg + 0,25 mg (≥ 12 anos; não partir)", idadeMin: 144,
+        fn: (w, i) => [["Dose", i != null && i < 144 ? "contraindicado em < 12 anos: usar o xarope" : "1–2 comprimidos, 3–4x/dia (máx. 8/dia)"]],
+        rx: { nome: "Maleato de dexclorfeniramina + betametasona 2 mg + 0,25 mg, comprimido",
+          txt: (w, i) => i != null && i < 144 ? "[comprimido contraindicado em < 12 anos: usar o xarope]" : "Tomar 1 comprimido por via oral de 8 em 8 horas por 5 dias." } },
+    ] },
+
   /* ---------- Antieméticos ---------- */
   { cat: "Antieméticos", nome: "Ondansetrona injetável", via: "IV", apres: "Ampola 2 mg/mL (2 mL = 4 mg; 4 mL = 8 mg)",
     modo: "dose", min: 0.15, max: 0.15, conc: 2, maxDose: 8, freq: "dose única; se necessário, até 8/8 h", idadeMin: 6,
@@ -590,6 +608,70 @@ const MEDS = [
     modo: "dose", min: 0.5, max: 0.5, conc: 1, maxDose: 5, freq: "dose única; repetir só com monitorização",
     obs: "Crupe moderado a grave ou estridor em repouso. As diretrizes usam dose fixa de 5 mL para qualquer peso; a regra de 0,5 mL/kg (máx. 5 mL) é mais conservadora. Observar por 2–4 h (efeito rebote) e associar dexametasona. Necessidade de repetir indica internação.",
     fonte: "Canadian Paediatric Society; Alberta 2008; RCH Melbourne; RENAME 2024.", nv: "Regra de 0,5 mL/kg." },
+
+  /* ---------- Respiratório (uso domiciliar) ---------- */
+  { cat: "Respiratório", nome: "Acetilcisteína", via: "VO", idadeMin: 24,
+    obs: "Dose fixa de bula por idade (regra geral de bula: 9–15 mg/kg/dia; pode ser dobrada a critério médico). Formas agudas: 5 a 10 dias. CONTRAINDICADA em < 2 anos. Não associar a antitussígenos; em asmáticos, suspender se houver broncoespasmo. Antibiótico oral: dar com 2 horas de intervalo. Xarope aberto vale 14 dias.",
+    fonte: "Bula Fluimucil (Zambon, profissional, 2024); bula acetilcisteína granulado (Eurofarma, cópia). Não consta na RENAME 2024.",
+    nv: "Idade a partir da qual se pode usar as apresentações de uso adulto.",
+    rx: {},
+    aps: [
+      { rot: "Xarope pediátrico 20 mg/mL",
+        fn: (w, i) => i == null ? [["2–4 anos", "100 mg (5 mL), 2–3x/dia"], ["> 4 anos", "100 mg (5 mL), 3–4x/dia"]]
+                                : [["Dose", "100 mg (5 mL)"], ["Frequência", i < 48 ? "2–3x/dia" : "3–4x/dia"]],
+        rx: { nome: "Acetilcisteína 20 mg/mL, xarope pediátrico",
+          txt: (w, i) => "Dar 5 mL por via oral " + (i == null ? "[de 12 em 12 horas se 2–4 anos | de 8 em 8 horas se > 4 anos]" : i < 48 ? "de 12 em 12 horas" : "de 8 em 8 horas") + " por 5 dias." } },
+      { rot: "Granulado 100 mg (envelope)",
+        fn: (w, i) => i == null ? [["2–4 anos", "1 envelope, 2–3x/dia"], ["> 4 anos", "1 envelope, 3–4x/dia"]]
+                                : [["Dose", "1 envelope (100 mg)"], ["Frequência", i < 48 ? "2–3x/dia" : "3–4x/dia"]],
+        rx: { nome: "Acetilcisteína 100 mg, granulado (envelope)",
+          txt: (w, i) => "Dissolver 1 envelope em meio copo de água e dar por via oral " + (i == null ? "[de 12 em 12 horas se 2–4 anos | de 8 em 8 horas se > 4 anos]" : i < 48 ? "de 12 em 12 horas" : "de 8 em 8 horas") + " por 5 dias." } },
+      { rot: "Xarope adulto 40 mg/mL (uso adulto)", tags: ["Uso adulto na bula"],
+        fn: () => [["Dose", "600 mg (15 mL)"], ["Frequência", "1x/dia, de preferência à noite"]],
+        rx: { nome: "Acetilcisteína 40 mg/mL, xarope adulto",
+          txt: (w, i) => (adol(i) ? "" : "[apresentação de uso adulto] ") + "Tomar 15 mL por via oral 1 vez ao dia, à noite, por 5 dias." } },
+      { rot: "Granulado ou efervescente 600 mg (uso adulto)", tags: ["Uso adulto na bula"],
+        fn: () => [["Dose", "600 mg (1 envelope ou comprimido)"], ["Frequência", "1x/dia, de preferência à noite"]],
+        rx: { nome: "Acetilcisteína 600 mg, granulado (envelope)",
+          txt: (w, i) => (adol(i) ? "" : "[apresentação de uso adulto] ") + "Dissolver 1 envelope em meio copo de água e tomar 1 vez ao dia, à noite, por 5 dias." } },
+    ] },
+  { cat: "Respiratório", nome: "Acebrofilina", via: "VO", idadeMin: 24,
+    obs: "Dose de bula por idade; de 2 a 3 anos, 2 mg/kg/dia divididos em 2 tomadas. A bula não fixa duração. CONTRAINDICADA em < 2 anos, em doença hepática, renal ou cardiovascular grave, úlcera péptica ativa, história de convulsões e hipersensibilidade a xantinas ou ao ambroxol. Macrolídeos, ciprofloxacino e cimetidina aumentam o nível de teofilina; com salbutamol pode haver taquicardia e hipocalemia.",
+    fonte: "Bula Brondilat (Aché, profissional, cópia em agregador). Não consta na RENAME 2024.",
+    nv: "Dose para 12 a 18 anos (a bula só cita adultos) e duração (a receita usa 5 dias).",
+    rx: {},
+    aps: [
+      { rot: "Xarope pediátrico 25 mg/5 mL (5 mg/mL)",
+        fn: (w, i) => {
+          const p = fmt(w) + " mg (" + fmt(w / 5) + " mL)";
+          if (i == null) return [["2–3 anos (1 mg/kg/dose)", p], ["3–6 anos", "25 mg (5 mL)"], ["6–12 anos", "50 mg (10 mL)"], ["Frequência", "12/12 h"]];
+          return [["Dose", i < 36 ? p : i < 72 ? "25 mg (5 mL)" : i < 144 ? "50 mg (10 mL)" : "usar o xarope adulto"], ["Frequência", "12/12 h"]];
+        },
+        rx: { nome: "Acebrofilina 25 mg/5 mL, xarope pediátrico",
+          txt: (w, i) => i != null && i >= 144 ? "[≥ 12 anos: usar o xarope adulto]" :
+            "Dar " + (i == null ? "[" + fmt(volumeReceita(w / 5, w / 5)) + " mL se 2–3 anos | 5 mL se 3–6 anos | 10 mL se 6–12 anos]" : i < 36 ? fmt(volumeReceita(w / 5, w / 5)) + " mL" : i < 72 ? "5 mL" : "10 mL") +
+            " por via oral de 12 em 12 horas por 5 dias." } },
+      { rot: "Xarope adulto 50 mg/5 mL (10 mg/mL)", tags: ["Uso adulto na bula"],
+        fn: () => [["Dose", "100 mg (10 mL)"], ["Frequência", "12/12 h"]],
+        rx: { nome: "Acebrofilina 50 mg/5 mL, xarope adulto",
+          txt: (w, i) => (adol(i) ? "" : "[apresentação de uso adulto] ") + "Tomar 10 mL por via oral de 12 em 12 horas por 5 dias." } },
+    ] },
+  { cat: "Respiratório", nome: "Budesonida spray nasal", via: "Nasal", idadeMin: 72,
+    obs: "A partir de 6 anos em todas as bulas lidas. Usar a menor dose eficaz: a receita sai com metade do teto de bula. Agitar o frasco; crianças aplicam com supervisão de adulto. O corticoide nasal pode reduzir a velocidade de crescimento.",
+    fonte: "Bulas Busonid, Budecort Aqua e Noex (cópias em agregadores); RENAME 2024 (32, 50 e 64 mcg).",
+    nv: "Bulas nos sites dos fabricantes e genéricos.",
+    rx: { uso: "NASAL" },
+    aps: [
+      { rot: "32 mcg/jato", fn: () => [["Teto (256 mcg/dia)", "4 jatos por narina 1x/dia, ou 2 jatos 12/12 h"]],
+        rx: { nome: "Budesonida 32 mcg/dose, suspensão nasal — 1 frasco", txt: () => "Aplicar 2 jatos em cada narina 1 vez ao dia, pela manhã. [bula: até 4 jatos em cada narina por dia]" } },
+      { rot: "64 mcg/jato", fn: () => [["Teto (256 mcg/dia)", "2 jatos por narina 1x/dia, ou 1 jato 12/12 h"]],
+        rx: { nome: "Budesonida 64 mcg/dose, suspensão nasal — 1 frasco", txt: () => "Aplicar 1 jato em cada narina 1 vez ao dia, pela manhã. [bula: até 2 jatos em cada narina por dia]" } },
+      { rot: "50 mcg/jato", fn: () => [["Teto (400 mcg/dia)", "2 jatos por narina 12/12 h, ou 4 jatos pela manhã"]],
+        rx: { nome: "Budesonida 50 mcg/dose, suspensão nasal — 1 frasco", txt: () => "Aplicar 1 jato em cada narina de 12 em 12 horas. [bula: até 2 jatos em cada narina de 12 em 12 horas]" } },
+      { rot: "100 mcg/jato (≥ 12 anos)", idadeMin: 144, fn: () => [["Teto (400 mcg/dia)", "1 jato por narina 12/12 h, ou 2 jatos 1x/dia"]],
+        obsAp: "A bula do Busonid restringe a concentração de 100 mcg a ≥ 12 anos.",
+        rx: { nome: "Budesonida 100 mcg/dose, suspensão nasal — 1 frasco", txt: () => "Aplicar 1 jato em cada narina 1 vez ao dia, pela manhã. [bula: até 1 jato em cada narina de 12 em 12 horas]" } },
+    ] },
 
   /* ---------- Emergência ---------- */
   { cat: "Emergência", nome: "Adrenalina — anafilaxia", via: "IM", apres: "Ampola 1 mg/mL (1:1.000), SEM diluir",
@@ -757,8 +839,10 @@ const TOPICOS = [
    "TÓPICO", "Aplicar fina camada na área afetada 2 vezes ao dia por 5 dias."],
   ["Dexametasona 0,1% creme", "Dermatites e picadas de inseto: 1–2x/dia por até 5–7 dias; evitar face, dobras e área de fraldas (posologia não verificada em bula).",
    "TÓPICO", "Aplicar fina camada na área afetada 2 vezes ao dia por 5 dias. Não aplicar no rosto."],
-  ["Cloreto de sódio 0,9% solução nasal", "Obstrução nasal e IVAS: lavagem nasal várias vezes ao dia, sobretudo antes das mamadas e do sono (volume não verificado em fonte).",
+  ["Cloreto de sódio 0,9% — lavagem nasal", "Obstrução nasal e IVAS: lavagem nasal várias vezes ao dia, sobretudo antes das mamadas e do sono (volume não verificado em fonte).",
    "NASAL", "Aplicar 3 a 5 mL em cada narina, com seringa, 4 a 6 vezes ao dia e antes de dormir."],
+  ["Cloreto de sódio 0,9% — inalação", "Nebulização para umidificar a via aérea e fluidificar secreções: 3–5 mL por sessão, 3–4x/dia (volume e frequência não verificados em fonte).",
+   "INALATÓRIO", "Fazer inalação com 5 mL de soro fisiológico, 3 a 4 vezes ao dia."],
 ];
 
 const CATS_MED = MEDS.map(m => m.cat).filter((c, k, a) => a.indexOf(c) === k);
@@ -1076,7 +1160,7 @@ function render() {
     const itens = TOPICOS.filter(t => !q || semAcento(t[0] + " " + t[1]).indexOf(q) >= 0);
     if (itens.length) {
       total += itens.length;
-      lista.appendChild(el("h2", null, "Tópicos e nasais (sem cálculo por peso)"));
+      lista.appendChild(el("h2", null, "Tópicos, nasais e soro para inalação (sem cálculo por peso)"));
       const card = el("div", "card"), ul = el("ul", "ref");
       itens.forEach(t => {
         const li = el("li");
