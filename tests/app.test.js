@@ -305,7 +305,40 @@ async function testeFase2Tela(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela];
+/* ---------- Fase 2: linhas de conduta que faltavam nos itens de emergência ---------- */
+async function testeFase2Emergencia(browser) {
+  const { page, erros } = await abrir(browser);
+  const r = await page.evaluate(() => {
+    const item = (nome, ap) => { const m0 = ADULTO.filter(x => x.nome === nome)[0]; if (ap != null) apSel[chave(m0)] = ap; const e = efetivo(m0); delete apSel[chave(m0)]; return e; };
+    const ls = (nome, w, ap) => linhasPS(item(nome, ap), w);
+    return {
+      semLinha: ADULTO.filter(m => CATS_EMERG.indexOf(m.cat) >= 0 && !temPS(m)).map(m => m.nome),
+      eto: ls("Etomidato", 70), feno120: ls("Fenobarbital", 120), feno70: ls("Fenobarbital", 70),
+      feni70: ls("Fenitoína", 70), feni45: ls("Fenitoína", 45), enox: ls("Enoxaparina", 64),
+      altIam: ls("Alteplase — IAM com supra", 65), altCard: calcular(item("Alteplase — IAM com supra"), 65, null).linhas.map(l => l[1]).join(" | "),
+      mg: ls("Sulfato de magnésio", 70, 0), kcl: ls("Cloreto de potássio", 70, 0), dip: ls("Dipirona injetável", 70),
+      sux0: ls("Succinilcolina (suxametônio)", 70, 0), dex: ls("Cetamina", 95, 0), nacl: ls("Cloreto de sódio hipertônico 3%", 70),
+      semPeso: ls("Etomidato", null),
+    };
+  });
+  checa("só ficam sem linha os itens de dose não verificada ou variável", r.semLinha.sort().join("|") === ["Bicarbonato de sódio 8,4%", "Dexametasona injetável", "Manitol 20%", "Protamina"].join("|"), r.semLinha.join(", "));
+  checa("etomidato: dose arredondada ao mL e tempo da bula", r.eto[0] === "ETOMIDATO 22 MG (11 ML; 0,3 MG/KG) EV LENTO EM 30–60 S" && r.eto.length === 2, JSON.stringify(r.eto));
+  checa("linha por kg não aparece sem peso", r.semPeso.length === 0, JSON.stringify(r.semPeso));
+  checa("fenobarbital nunca passa de 50 mg/min", r.feno120[1] === "FENOBARBITAL 2.400 MG (24 ML; 20 MG/KG) EV LENTO EM 50 MIN (MÁX. 50 MG/MIN)" && r.feno70[0] === "FENOBARBITAL 1.050 MG (10,5 ML; 15 MG/KG) EV LENTO EM 30 MIN (MÁX. 50 MG/MIN)", JSON.stringify([r.feno120, r.feno70]));
+  checa("fenitoína: diluição a pelo menos 5 mg/mL e no máximo 50 mg/min", r.feni70[0] === "FENITOÍNA 1.400 MG (28 ML) + SF 0,9% 150 ML EV EM 30 MIN (MÁX. 50 MG/MIN)" && r.feni45[0] === "FENITOÍNA 900 MG (18 ML) + SF 0,9% 100 ML EV EM 20 MIN (MÁX. 50 MG/MIN)", JSON.stringify([r.feni70, r.feni45]));
+  checa("enoxaparina arredondada para a seringa", r.enox[0] === "ENOXAPARINA 60 MG SC DE 12/12 H (1 MG/KG)" && /1 VEZ AO DIA/.test(r.enox[1]), JSON.stringify(r.enox));
+  checa("alteplase no IAM: dose cheia a partir de 65 kg, na linha e no cartão", r.altIam[1] === "ALTEPLASE 50 MG (50 ML) EV EM BIC A 100 ML/H POR 30 MIN" && r.altIam[2] === "ALTEPLASE 35 MG (35 ML) EV EM BIC A 35 ML/H POR 60 MIN" && /50 mg, a 100 mL\/h/.test(r.altCard) && /35 mg, a 35 mL\/h/.test(r.altCard), JSON.stringify([r.altIam, r.altCard]));
+  checa("sulfato de magnésio: toda linha diz a indicação", r.mg.length === 4 && r.mg.every(l => /\((ASMA GRAVE|ECLÂMPSIA[^)]*|TORSADES[^)]*)\)$/.test(l)) && /ASMA GRAVE/.test(r.mg[0]), JSON.stringify(r.mg));
+  checa("potássio: só a linha periférica, com velocidade máxima", r.kcl.length === 1 && r.kcl[0] === "KCL 19,1% 16 ML (40 MEQ) + SF 0,9% 1.000 ML EV EM BIC A ATÉ 250 ML/H (MÁX. 10 MEQ/H)", JSON.stringify(r.kcl));
+  checa("dipirona injetável: diluente e tempo da bula", r.dip[0] === "DIPIRONA 1 G (1 AMP) + SF 0,9% 18 ML EV LENTO, EM 5 MIN" && r.dip.length === 3, JSON.stringify(r.dip));
+  checa("succinilcolina informa o número de frascos", r.sux0[0] === "SUCCINILCOLINA 110 MG (11 ML DA SOLUÇÃO DE 10 MG/ML = 2 FR; 1,5 MG/KG) EV EM BÓLUS", JSON.stringify(r.sux0));
+  checa("dextrocetamina: menor dose primeiro, mg e mL coerentes", r.dex[0] === "DEXTROCETAMINA 50 MG (1 ML; 0,5 MG/KG) EV EM 60 S" && r.dex[1] === "DEXTROCETAMINA 95 MG (1,9 ML; 1 MG/KG) EV EM 60 S", JSON.stringify(r.dex));
+  checa("salina a 3% com preparo executável", r.nacl[0] === "NACL 3% (SF 0,9% 445 ML + NACL 20% 55 ML) 150 ML EV EM 20 MIN (BIC A 450 ML/H)", JSON.stringify(r.nacl));
+  checa("linhas de emergência sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia];
 
 (async () => {
   const browser = await chromium.launch();
