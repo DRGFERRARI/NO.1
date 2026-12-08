@@ -42,8 +42,10 @@
   .modo .btn:first-child { border-radius: 10px 0 0 10px; }
   .modo .btn:last-child { border-radius: 0 10px 10px 0; }
   .modo .btn + .btn { border-left: 0; }
-  body.fichamodo .inputs, body.fichamodo .chips { display: none; }
+  body.fichamodo #campoIdade, body.fichamodo .field.busca, body.fichamodo .chips { display: none; }
+  #f-res .btn { display: block; text-align: left; white-space: normal; }
   .fcampo { margin-bottom: 12px; }
+  .fcampo .grupo { margin: 10px 0 0; }
   .fcampo label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
   .fcampo textarea { resize: vertical; min-height: 44px; }
   .card .fcampo .btn { font-size: 12px; padding: 3px 9px; margin: 4px 6px 0 0; display: inline-block; }
@@ -57,7 +59,7 @@
   details.prompt { margin-top: 4px; font-size: 14px; }
   details.prompt summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.prompt textarea { font: 12.5px/1.45 Menlo, Consolas, monospace; height: 240px; margin-top: 8px; }
-  body.adulto #campoIdade, body.adulto #painel, body.adulto #barra { display: none !important; }
+  body.adulto #campoIdade, body.adulto:not(.temrx) #painel { display: none !important; }
   .obs.ind { margin: 0 0 8px; }
   .line.fx { display: block; }
   .line.fx .k { display: block; }
@@ -121,6 +123,7 @@
   @media (prefers-color-scheme: dark) { .btn.on, .btn.solid, .chip.on { color: #06121f; } }
   .btn:disabled { opacity: .45; cursor: default; }
   .card .btn { margin-top: 10px; display: block; }
+  .card .btn.abrecat { display: inline-block; margin: 8px 8px 0 0; }
   ul.ref .btn { font-size: 12px; padding: 3px 8px; margin: 4px 0 0; display: block; }
   footer { font-size: 12px; color: var(--muted); margin-top: 22px; }
   #impressao { display: none; }
@@ -151,7 +154,7 @@
     .field { flex: 0 0 150px; }
     .field.busca { flex: 1 1 auto; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-gap: 18px; align-items: start; }
-    body.adulto .layout { grid-template-columns: minmax(0, 1fr); }
+    body.adulto:not(.temrx) .layout { grid-template-columns: minmax(0, 1fr); }
     body.fichamodo .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); grid-gap: 10px; align-items: start; }
     .grade .card { margin-bottom: 0; }
@@ -906,7 +909,7 @@ const ADULTO = [
     obs: "Pode ser diluída para 10 mL (a bula orienta diluir para uso IV). Seguir com flush de 20 mL de SF.",
     sus: SUS_B, fonte: "Algoritmos ACLS da AHA 2025; SBC, diretriz de RCP 2019; bula Efrinalin (Blau).", nv: "Elevação do membro após a dose." },
   { cat: "PCR e arritmias", nome: "Amiodarona — PCR", via: "IV / IO", apres: "Ampola 150 mg/3 mL (50 mg/mL)",
-    fx: [["1ª dose", "300 mg (2 ampolas = 6 mL), em bólus"], ["2ª dose", "150 mg (1 ampola = 3 mL)"]],
+    fx: [["1ª dose", "300 mg (2 ampolas = 6 mL), em bólus"], ["2ª dose", "150 mg (1 ampola = 3 mL), em bólus"]],
     ind: "FV ou TV sem pulso refratária a choque, RCP e adrenalina (após o 3º choque).",
     obs: "A bula orienta diluir os 300 mg em 20 mL de SG 5%. Alternativa: lidocaína. Pode causar hipotensão e bradicardia após o retorno da circulação.",
     sus: SUS_B, fonte: "Algoritmos ACLS da AHA 2025; SBC 2019; bula amiodarona Hipolabor (cópia)." },
@@ -1262,7 +1265,7 @@ const ADULTO = [
     ind: "Exacerbação grave de asma ou DPOC sem via oral.",
     obs: "Passar para a via oral assim que possível. Hiperglicemia. O frasco de 40 mg é contraindicado na alergia à proteína do leite de vaca.",
     sus: "o frasco de 500 mg consta na RENAME 2024 (Especializado); os de 40 e 125 mg não.", fonte: "GOLD 2026; GINA 2025; bula Solu-Medrol (cópia)." },
-  { cat: "Respiratório e anafilaxia", nome: "Prednisona", via: "VO", apres: "Comprimidos de 5 e 20 mg",
+  { cat: "Respiratório e anafilaxia", nome: "Prednisona", via: "VO", aps: [{ rot: "Comprimido 20 mg" }, { rot: "Comprimido 5 mg" }],
     fx: [["Asma", "40–50 mg/dia por 5–7 dias"], ["DPOC", "40 mg/dia por 5 dias"]],
     ind: "Exacerbação de asma ou DPOC com via oral disponível.",
     obs: "Não é preciso reduzir gradualmente em cursos de menos de 2 semanas.",
@@ -1414,6 +1417,99 @@ const ADULTO = [
 ];
 ADULTO.forEach(m => { m.chave = "A:" + m.nome; });
 
+/* ====================================================================
+   LINHAS DE PRESCRIÇÃO NA UNIDADE (conduta da ficha), no formato:
+   NOME DOSE (N AMP) + DILUENTE VOLUME VIA VELOCIDADE
+   Chave: nome do item; "nome|n" = só para a apresentação de índice n.
+   Cada linha é um texto ou uma função (peso) => texto.
+   PS_INF traz o preparo das infusões; a vazão é acrescentada pelo cálculo.
+   Itens com a dose não verificada (NV_DOSE) não geram linha.
+   ==================================================================== */
+const PS_ADULTO = {
+  "Adrenalina — PCR": ["Adrenalina 1 mg (1 amp) EV em bólus + flush de SF 20 mL, a cada 3–5 min"],
+  "Amiodarona — PCR": ["Amiodarona 300 mg (2 amp) EV em bólus", "Amiodarona 150 mg (1 amp) EV em bólus (2ª dose)"],
+  "Amiodarona — taquiarritmia com pulso": ["Amiodarona 150 mg (1 amp) + SG 5% 100 mL EV em 10 min"],
+  "Adenosina": ["Adenosina 6 mg (1 amp) EV em bólus rápido + flush de SF 20 mL", "Adenosina 12 mg (2 amp) EV em bólus rápido + flush de SF 20 mL"],
+  "Atropina — bradicardia|0": ["Atropina 1 mg (4 amp de 0,25 mg) EV em bólus"],
+  "Atropina — bradicardia|1": ["Atropina 1 mg (2 amp de 0,5 mg) EV em bólus"],
+  "Metoprolol injetável": ["Metoprolol 5 mg (1 amp) EV lento, a 1–2 mg/min"],
+  "Tramadol": ["Tramadol 50 mg (1 amp de 1 mL) + SF 0,9% 100 mL EV em 20–30 min", "Tramadol 100 mg (1 amp de 2 mL) + SF 0,9% 100 mL EV em 20–30 min"],
+  "Ondansetrona": ["Ondansetrona 4 mg (1 amp de 2 mL) EV em 2–5 min", "Ondansetrona 8 mg (1 amp de 4 mL) EV em 2–5 min"],
+  "Metoclopramida": ["Metoclopramida 10 mg (1 amp) EV em pelo menos 3 min", "Metoclopramida 10 mg (1 amp) IM"],
+  "Bromoprida": ["Bromoprida 10 mg (1 amp) EV em pelo menos 3 min", "Bromoprida 10 mg (1 amp) IM"],
+  "Dimenidrinato injetável (DL)": ["Dimenidrinato 30 mg (1 amp de 10 mL) + SF 0,9% 10 mL EV em pelo menos 2 min"],
+  "AAS": ["AAS 300 mg (3 cp de 100 mg) VO, mastigados", "AAS 200 mg (2 cp de 100 mg) VO, mastigados"],
+  "Clopidogrel": ["Clopidogrel 300 mg (4 cp de 75 mg) VO", "Clopidogrel 600 mg (8 cp de 75 mg) VO", "Clopidogrel 75 mg (1 cp) VO"],
+  "Furosemida": ["Furosemida 20 mg (2 mL) EV em bólus", "Furosemida 40 mg (4 mL) EV em bólus"],
+  "Dinitrato de isossorbida sublingual": ["Dinitrato de isossorbida 5 mg (1 cp) SL"],
+  "Captopril": ["Captopril 25 mg (1 cp) VO", "Captopril 50 mg (2 cp de 25 mg) VO"],
+  "Diazepam — crise convulsiva": [w => { const d = Math.min(0.2 * w, 10); return "Diazepam " + fmt(d) + " mg (" + fmt(d / 5) + " mL) EV a no máximo 5 mg/min, sem diluir"; }],
+  "Midazolam IM — crise convulsiva": [w => w > 40 ? "Midazolam 10 mg (2 mL da amp de 5 mg/mL) IM" : w >= 13 ? "Midazolam 5 mg (1 mL da amp de 5 mg/mL) IM" : null],
+  "Haloperidol": ["Haloperidol 2,5 mg (1/2 amp) IM", "Haloperidol 5 mg (1 amp) IM"],
+  "Adrenalina — anafilaxia": ["Adrenalina 0,3 mg (0,3 mL) IM no vasto lateral da coxa", "Adrenalina 0,5 mg (0,5 mL) IM no vasto lateral da coxa"],
+  "Salbutamol|0": ["Salbutamol spray 100 mcg, 4 jatos com espaçador a cada 20 min na 1ª hora"],
+  "Salbutamol|1": ["Salbutamol 2,5 mg (0,5 mL) + SF 0,9% 3 mL em nebulização a cada 20 min na 1ª hora", "Salbutamol 5 mg (1 mL) + SF 0,9% 3 mL em nebulização a cada 20 min na 1ª hora"],
+  "Ipratrópio": ["Ipratrópio 0,5 mg (40 gotas) na nebulização, junto do salbutamol"],
+  "Hidrocortisona": ["Hidrocortisona 50 mg (1/2 fr-amp de 100 mg) EV de 6/6 h", "Hidrocortisona 100 mg (1 fr-amp de 100 mg) EV imediato"],
+  "Prometazina": ["Prometazina 25 mg (1/2 amp) IM profunda", "Prometazina 50 mg (1 amp) IM profunda"],
+  "Glicose hipertônica — hipoglicemia|0": ["Glicose 50% 50 mL (5 amp) EV em bólus lento"],
+  "Glicose hipertônica — hipoglicemia|1": ["Glicose 25% 100 mL (10 amp) EV em bólus lento"],
+  "Insulina regular — hipercalemia": ["Insulina regular 10 U + glicose 50% 50 mL EV"],
+  "Gluconato de cálcio 10%": ["Gluconato de cálcio 10% 30 mL (3 amp) EV em 10 min", "Gluconato de cálcio 10% 20 mL (2 amp) + SG 5% 100 mL EV em 10 min"],
+  "Tiamina": ["Tiamina 100 mg (1 amp) EV em pelo menos 10 min", "Tiamina 100 mg (1 amp) IM", "Tiamina 500 mg (5 amp) + SF 0,9% 100 mL EV em 30 min, de 8/8 h"],
+  "Naloxona": ["Naloxona 0,4 mg (1 amp) EV"],
+  "Flumazenil": ["Flumazenil 0,2 mg (2 mL) EV em 15 s"],
+  "Biperideno": ["Biperideno 5 mg (1 amp) IM", "Biperideno 5 mg (1 amp) EV lento"],
+  "Omeprazol injetável": ["Omeprazol 40 mg (1 fr + diluente próprio 10 mL) EV direto a 2,5–4 mL/min", "Omeprazol 80 mg (2 fr, cada um no seu diluente de 10 mL) EV direto a 2,5–4 mL/min"],
+  "Octreotida": ["Octreotida 50 mcg (0,5 mL da amp de 0,1 mg/mL) EV em bólus"],
+};
+const PS_INF = {
+  "Amiodarona — taquiarritmia com pulso": "Amiodarona 900 mg (6 amp) + SG 5% 482 mL",
+  "Noradrenalina|0": "Noradrenalina 16 mg de base (4 amp = 16 mL) + SG 5% 234 mL",
+  "Noradrenalina|1": "Noradrenalina 32 mg de base (8 amp = 32 mL) + SG 5% 218 mL",
+  "Adrenalina — infusão|0": "Adrenalina 6 mg (6 amp) + SG 5% 94 mL",
+  "Adrenalina — infusão|1": "Adrenalina 2 mg (2 amp) + SG 5% 248 mL",
+  "Vasopressina": "Vasopressina 20 U (1 amp) + SF 0,9% 99 mL",
+  "Dopamina": "Dopamina 250 mg (5 amp) + SG 5% 200 mL",
+  "Dobutamina|0": "Dobutamina 250 mg (1 amp) + SG 5% 230 mL",
+  "Dobutamina|1": "Dobutamina 1.000 mg (4 amp) + SG 5% 170 mL",
+  "Nitroglicerina": "Nitroglicerina 50 mg (10 mL) + SG 5% 240 mL",
+  "Nitroprussiato de sódio": "Nitroprussiato de sódio 50 mg (1 fr-amp) + SG 5% 248 mL, protegido da luz,",
+  "Esmolol": "Esmolol 2.500 mg (1 amp concentrada) + SG 5% 240 mL",
+  "Fentanil|0": "Fentanil 1.000 mcg (20 mL) + SF 0,9% 80 mL",
+  "Fentanil|1": "Fentanil puro (50 mcg/mL)",
+  "Propofol": "Propofol 1% puro",
+  "Midazolam": "Midazolam 100 mg (20 mL da amp de 5 mg/mL) + SF 0,9% 80 mL",
+  "Dexmedetomidina": "Dexmedetomidina 200 mcg (1 fr) + SF 0,9% 48 mL",
+  "Heparina não fracionada|0": "Heparina 25.000 U (5 mL do frasco de 5.000 U/mL) + SF 0,9% 245 mL",
+  "Heparina não fracionada|1": "Heparina 25.000 U (5 mL do frasco de 5.000 U/mL) + SF 0,9% 245 mL",
+  "Insulina regular — cetoacidose e estado hiperosmolar|0": "Insulina regular 100 U (1 mL) + SF 0,9% 99 mL",
+  "Insulina regular — cetoacidose e estado hiperosmolar|1": "Insulina regular 50 U (0,5 mL) + SF 0,9% 250 mL",
+  "Octreotida": "Octreotida 500 mcg (5 amp de 0,1 mg) + SF 0,9% 245 mL",
+};
+/* RECEITA DE ALTA dos itens de adulto. Mesmas chaves de PS_ADULTO.
+   nome: como sai na receita; txt: instrução (texto ou função do peso); uso: grupo (padrão ORAL);
+   ctrl: receituário próprio — "atm" antimicrobiano, "c1" controle especial, "b1" notificação B. */
+const RX_ADULTO = {
+  "AAS": { nome: "Ácido acetilsalicílico 100 mg, comprimido", txt: "Tomar 1 comprimido por via oral 1 vez ao dia." },
+  "Clopidogrel": { nome: "Clopidogrel 75 mg, comprimido", txt: "Tomar 1 comprimido por via oral 1 vez ao dia." },
+  "Prednisona|0": { nome: "Prednisona 20 mg, comprimido", txt: "Tomar 2 comprimidos (40 mg) por via oral 1 vez ao dia por 5 dias." },
+  "Prednisona|1": { nome: "Prednisona 5 mg, comprimido", txt: "Tomar 8 comprimidos (40 mg) por via oral 1 vez ao dia por 5 dias." },
+};
+const CTRL_ROT = { atm: "ANTIMICROBIANO — RECEITA EM 2 VIAS", c1: "RECEITA DE CONTROLE ESPECIAL — 2 VIAS", b1: "NOTIFICAÇÃO DE RECEITA B" };
+const NV_DOSE = ["Dexametasona injetável", "Manitol 20%", "Bicarbonato de sódio 8,4%"];
+ADULTO.forEach(m => {
+  if (NV_DOSE.indexOf(m.nome) >= 0) m.nvDose = true;
+  if (PS_ADULTO[m.nome]) m.ps = PS_ADULTO[m.nome];
+  if (PS_INF[m.nome] && m.inf) m.inf.ps = PS_INF[m.nome];
+  if (RX_ADULTO[m.nome]) m.rx = RX_ADULTO[m.nome];
+  (m.aps || []).forEach((ap, k) => {
+    if (PS_ADULTO[m.nome + "|" + k]) ap.ps = PS_ADULTO[m.nome + "|" + k];
+    if (PS_INF[m.nome + "|" + k] && ap.inf) ap.inf.ps = PS_INF[m.nome + "|" + k];
+    if (RX_ADULTO[m.nome + "|" + k]) { ap.rx = RX_ADULTO[m.nome + "|" + k]; if (!m.rx) m.rx = {}; }
+  });
+});
+
 const DOMI = "Uso domiciliar";
 let modoApp = "ped";                       // "ped" = pediatria | "adu" = adulto
 const listaAtual = () => modoApp === "ped" ? MEDS : ADULTO;
@@ -1541,6 +1637,7 @@ function regra(m, i) {
 
 /* ---------- Infusão contínua (seção adulto) ---------- */
 const infSel = {};   // chave do medicamento -> dose desejada digitada
+const psSel = {};    // chave do medicamento -> índice da linha de conduta escolhida
 
 function fmt3(n) { return n.toLocaleString("pt-BR", { maximumSignificantDigits: 3 }); }
 /* Fator que converte dose (na unidade de `un`) em unidade de massa por hora. */
@@ -1549,6 +1646,25 @@ function vazao(inf, dose, w) { return dose * fatorInf(inf, w) / inf.sol; }
 const precisaPesoInf = inf => inf.un.indexOf("/kg") >= 0;
 /* O bólus deste medicamento depende do peso? */
 const precisaPeso = m => !!(m.kg || m.faixas || (m.modo === "dose" && m.min != null));
+
+/* Linhas prontas de prescrição na unidade para o item (já fundido por `efetivo`), em maiúsculas. */
+function linhasPS(m, w) {
+  if (m.nvDose) return [];
+  const out = [];
+  (m.ps || []).forEach(l => { const t = typeof l === "function" ? (w ? l(w) : null) : l; if (t) out.push(t); });
+  if (m.inf && m.inf.ps && (w || !precisaPesoInf(m.inf))) {
+    const d = num(infSel[chave(m)] || ""), teto = m.inf.tetoH ? m.inf.tetoH / m.inf.sol : Infinity;
+    const ok = d != null && d >= m.inf.min && d <= m.inf.max;
+    out.push(m.inf.ps + " EV em BIC a " + (ok ? fmt(Math.min(vazao(m.inf, d, w), teto)) + " mL/h (" + fmt3(d) + " " + m.inf.un + ")" : "___ mL/h"));
+  }
+  return out.map(t => t.toLocaleUpperCase("pt-BR"));
+}
+/* O item tem alguma linha de prescrição, em qualquer apresentação? */
+function temPS(m0) {
+  if (m0.nvDose) return false;
+  const tem = x => !!(x.ps || (x.inf && x.inf.ps));
+  return tem(m0) || (m0.aps || []).some(tem);
+}
 
 /* ---------- Receita ---------- */
 function duracao(m) {
@@ -1598,7 +1714,7 @@ function itemReceita(m, w, i) {
 const selecionados = {};   // nome -> true
 
 function gerarReceita(w, i) {
-  const ordem = ["ORAL", "INALATÓRIO", "NASAL", "TÓPICO"], grupos = {};
+  const ordem = ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"], grupos = {}, especiais = {};
   ordem.forEach(g => { grupos[g] = []; });
   MEDS.forEach(m0 => {
     if (!m0.rx || !selecionados[m0.nome]) return;
@@ -1607,12 +1723,23 @@ function gerarReceita(w, i) {
     grupos[m.rx.uso || "ORAL"].push(it);
   });
   TOPICOS.forEach(t => { if (selecionados[t[0]]) grupos[t[2]].push({ titulo: t[0], texto: t[3] }); });
-  let n = 0;
+  ADULTO.forEach(m0 => {
+    if (!m0.rx || !selecionados[chave(m0)]) return;
+    const rx = efetivo(m0).rx;
+    if (!rx.nome) return;
+    const it = { titulo: rx.nome, texto: typeof rx.txt === "function" ? (w ? rx.txt(w) : "[informe o peso para calcular]") : rx.txt };
+    if (rx.ctrl) (especiais[rx.ctrl] = especiais[rx.ctrl] || []).push(it); else (grupos[rx.uso || "ORAL"] = grupos[rx.uso || "ORAL"] || []).push(it);
+  });
+  const lista = (itens, de) => itens.map((it, k) => (de + k) + ") " + it.titulo + "\n   " + it.texto).join("\n\n");
+  let n = 1;
   const partes = [];
   ordem.forEach(g => {
     if (!grupos[g].length) return;
-    partes.push("USO " + g + "\n\n" + grupos[g].map(it => (++n) + ") " + it.titulo + "\n   " + it.texto).join("\n\n"));
+    partes.push("USO " + g + "\n\n" + lista(grupos[g], n));
+    n += grupos[g].length;
   });
+  /* Receituário próprio: bloco separado, com numeração própria. */
+  Object.keys(CTRL_ROT).forEach(c => { if (especiais[c]) partes.push(CTRL_ROT[c] + "\n\n" + lista(especiais[c], 1)); });
   return partes.join("\n\n\n");
 }
 
@@ -1642,8 +1769,12 @@ const FICHA_EXAME = [
 ];
 const FICHA_FIM = [
   { id: "hd", sig: "HD", rot: "Hipótese diagnóstica (opcional)" },
-  { id: "cd", sig: "CONDUTA", rot: "Conduta (opcional)", area: 4, semCaixa: true },   // doses e unidades ficam como digitadas
 ];
+/* Conduta: lista numerada só com o que é feito na unidade. O item 1 é fixo. */
+const FICHA_ITEM1 = "ANAMNESE + EXAME FÍSICO";
+const FICHA_EXAMES = ["RAIO X DE TÓRAX", "RAIO X", "HEMOGRAMA", "URINA 1", "ELETRÓLITOS + FUNÇÃO RENAL", "ECG", "GLICEMIA CAPILAR", "TROPONINA", "TOMOGRAFIA", "ULTRASSOM", "HIDRATAÇÃO VENOSA", "OXIGÊNIO SUPLEMENTAR", "OBSERVAÇÃO"];
+const FICHA_PADRAO = ["RECEITA DOMICILIAR", "ORIENTO SOBRE SINAIS DE ALARME E RETORNO S/N"];
+const FICHA_CONCLUSOES = ["ALTA", "REAVALIAÇÃO APÓS MEDIDAS", "INTERNAÇÃO", "TRANSFERÊNCIA", "OBSERVAÇÃO"];
 const PROMPT_FICHA = `Você vai organizar anotações soltas de um atendimento de pronto-socorro em uma ficha de atendimento. As anotações chegam abreviadas, fora de ordem e com erros de digitação.
 
 REGRAS
@@ -1681,7 +1812,48 @@ Devolva a ficha dentro de um bloco de código, pronta para copiar. Depois do blo
 ANOTAÇÕES:
 `;
 
-let ficha = { caixa: true };   // o que foi digitado na ficha
+const fichaNova = caixa => ({ caixa: caixa, cd: FICHA_ITEM1 });
+let ficha = fichaNova(true);   // o que foi digitado na ficha
+
+/* Itens da conduta: uma linha cada, sem a numeração que o médico tenha digitado e sem linhas vazias. */
+function itensConduta() {
+  return (ficha.cd || "").split("\n").map(l => l.replace(/^\s*(\d+\s*[.)]|[-•])\s*/, "").trim()).filter(Boolean);
+}
+/* Acrescenta um item ao fim da conduta. */
+function addConduta(texto) {
+  const atual = (ficha.cd || "").replace(/\s+$/, "");
+  ficha.cd = (atual ? atual + "\n" : "") + texto;
+  const campo = $("f-cd");
+  if (campo) { campo.value = ficha.cd; campo.scrollTop = campo.scrollHeight; }
+  if (modoApp === "ficha") atualizarFicha(); else rotuloFicha();
+}
+/* Mostra na aba Ficha quantos itens a conduta já tem. */
+function rotuloFicha() {
+  const n = itensConduta().length;
+  $("modoFicha").textContent = n > 1 ? "Ficha (" + n + ")" : "Ficha";
+}
+/* Procura medicamentos de adulto com linha de prescrição. Devolve [{ item, nome, linha }]; linha nula = falta o peso. */
+function buscarPS(texto, w) {
+  const q = semAcento((texto || "").trim()), out = [];
+  if (q.length < 2) return out;
+  /* Primeiro os que casam pelo nome; depois os achados pela apresentação ou pela indicação. */
+  const porNome = m0 => semAcento(m0.nome).indexOf(q) >= 0;
+  const achados = ADULTO.filter(m0 => temPS(m0) && semAcento(m0.nome + " " + (m0.apres || "") + " " + (m0.ind || "") + " " + (m0.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0);
+  achados.filter(porNome).concat(achados.filter(m0 => !porNome(m0))).forEach(m0 => {
+    if (out.length >= 12) return;
+    const guarda = apSel[chave(m0)];
+    for (let k = 0; k < (m0.aps ? m0.aps.length : 1) && out.length < 12; k++) {
+      apSel[chave(m0)] = k;
+      const m = efetivo(m0), nome = m0.nome + (m0.aps && m0.aps.length > 1 ? " — " + m.apres : "");
+      if (!(m.ps || (m.inf && m.inf.ps))) continue;
+      const ls = linhasPS(m, w);
+      if (!ls.length) out.push({ item: m0.nome, nome: nome, linha: null });
+      ls.forEach(l => { if (out.length < 12) out.push({ item: m0.nome, nome: nome, linha: l }); });
+    }
+    apSel[chave(m0)] = guarda;
+  });
+  return out;
+}
 
 function textoFicha() {
   const cx = t => ficha.caixa ? t.toLocaleUpperCase("pt-BR") : t;
@@ -1698,6 +1870,11 @@ function textoFicha() {
   });
   if (ex.length) out.push(ex.join(" "));
   FICHA_FIM.forEach(item);
+  const itens = itensConduta(), conc = v("conc");
+  if (conc || itens.length > 1 || (itens.length === 1 && itens[0] !== FICHA_ITEM1)) {
+    if (itens.length) out.push("CONDUTA:\n" + itens.map((t, k) => (k + 1) + ". " + cx(t)).join("\n"));
+    if (conc) out.push("CONCLUSÃO: " + cx(conc));
+  }
   return out.join("\n");
 }
 
@@ -1710,6 +1887,20 @@ function atualizarFicha() {
   $("rxTexto").value = t;
   $("rxInfo").textContent = "Só entra na ficha o que você preencher. Edite este texto por último: ele é refeito quando você muda um campo.";
   $("copiarRx").textContent = "Copiar";
+  rotuloFicha();
+  if ($("f-busca-med")) resultadosPS();
+}
+
+/* Desenha os resultados da busca de medicamento dentro da aba Ficha. */
+function resultadosPS() {
+  const box = $("f-res"), w = lerEntradas().w;
+  box.textContent = "";
+  buscarPS($("f-busca-med").value, w).forEach(r => {
+    if (r.linha === null) { box.appendChild(el("div", "apres", r.nome + ": informe o peso no topo da página para calcular.")); return; }
+    const b = el("button", "btn", r.linha); b.type = "button"; b.title = r.nome;
+    b.onclick = () => { addConduta(r.linha); };
+    box.appendChild(b);
+  });
 }
 
 function campoFicha(c) {
@@ -1752,10 +1943,26 @@ function montarFicha() {
 
   const c3 = el("div", "card"); c3.appendChild(el("h3", null, "Conclusão"));
   FICHA_FIM.forEach(c => c3.appendChild(campoFicha(c)));
-  const n = contaSel(), br = el("button", "btn", "Inserir na conduta os medicamentos marcados na receita (" + n + ")");
-  br.type = "button"; br.disabled = !n;
-  br.onclick = () => { const e = lerEntradas(), t = gerarReceita(e.w, e.i), cd = $("f-cd"); cd.value = (cd.value.trim() ? cd.value.trim() + "\n" : "") + t; ficha.cd = cd.value; atualizarFicha(); };
-  c3.appendChild(br);
+  const dc = el("div", "fcampo"), rc = el("label", null, "Conduta — um item por linha (a numeração é automática)"), tc = el("textarea");
+  tc.rows = 6; tc.id = "f-cd"; rc.htmlFor = tc.id; tc.value = ficha.cd || "";
+  tc.addEventListener("input", () => { ficha.cd = tc.value; atualizarFicha(); });
+  const db = el("div", "fcampo"), rb = el("label", null, "Adicionar medicamento à conduta"), ib = el("input"), res = el("div");
+  ib.type = "search"; ib.id = "f-busca-med"; rb.htmlFor = ib.id; ib.placeholder = "ex.: ondansetrona, náusea, noradrenalina"; ib.setAttribute("autocomplete", "off");
+  res.id = "f-res"; ib.addEventListener("input", resultadosPS);
+  db.appendChild(rb); db.appendChild(ib); db.appendChild(res); c3.appendChild(db);
+  dc.appendChild(rc); dc.appendChild(tc);
+  const grupo = (titulo, lista, aoClicar) => {
+    dc.appendChild(el("div", "apres grupo", titulo));
+    lista.forEach(t => { const bt = el("button", "btn", t); bt.type = "button"; bt.onclick = () => aoClicar(t); dc.appendChild(bt); });
+  };
+  grupo("Exames e medidas", FICHA_EXAMES, addConduta);
+  grupo("Linhas padrão", FICHA_PADRAO, addConduta);
+  c3.appendChild(dc);
+  const dk = campoFicha({ id: "conc", rot: "Conclusão", ph: "ex.: ALTA" });
+  FICHA_CONCLUSOES.forEach(t => { const bt = el("button", "btn", t); bt.type = "button";
+    bt.onclick = () => { const e = $("f-conc"), atual = e.value.trim(); e.value = atual ? atual + " + " + t : t; ficha.conc = e.value; atualizarFicha(); };
+    dk.appendChild(bt); });
+  c3.appendChild(dk);
   const cxl = el("label", "caixa"), cxi = el("input"); cxi.type = "checkbox"; cxi.checked = !!ficha.caixa;
   cxi.onchange = () => { ficha.caixa = cxi.checked; atualizarFicha(); };
   cxl.appendChild(cxi); cxl.appendChild(document.createTextNode("Texto em MAIÚSCULAS")); cxl.style.marginTop = "12px";
@@ -1789,17 +1996,19 @@ function lerEntradas() {
   return { w: w, i: v == null ? null : ($("idadeUn").value === "a" ? v * 12 : v) };
 }
 
+function escolherCat(c) {
+  catAtual = c;
+  Array.prototype.forEach.call($("chips").children, x => { x.className = "chip" + (x.textContent === c ? " on" : ""); });
+  render();
+}
+
 function montarChips() {
   const box = $("chips");
   box.textContent = "";
   cats().forEach(c => {
     const b = el("button", "chip" + (c === catAtual ? " on" : ""), c);
     b.type = "button";
-    b.onclick = () => {
-      catAtual = c;
-      Array.prototype.forEach.call(box.children, x => { x.className = "chip" + (x.textContent === c ? " on" : ""); });
-      render();
-    };
+    b.onclick = () => escolherCat(c);
     box.appendChild(b);
   });
 }
@@ -1848,7 +2057,7 @@ function blocoInfusao(m, w, pesoOk) {
 
 function cartao(m0, w, i, pesoOk) {
   const m = efetivo(m0);
-  const card = el("div", "card");
+  const card = el("div", "card med");
   const h = el("h3", null, m.nome);
   h.appendChild(el("span", "via", m.via));
   card.appendChild(h);
@@ -1889,12 +2098,21 @@ function cartao(m0, w, i, pesoOk) {
   (m.tags || []).forEach(t => card.appendChild(el("span", "tag warn", t)));
   if (m.obs || m.obsAp) card.appendChild(el("div", "obs", [m.obs, m.obsAp].filter(Boolean).join(" ")));
   if (m.sus || m.fonte || m.nv) card.appendChild(el("div", "fonte", [m.sus ? "SUS: " + m.sus : "", m.fonte ? "Fonte: " + m.fonte : "", m.nv ? "Não verificado em fonte: " + m.nv : ""].filter(Boolean).join(" ")));
+  if (temPS(m0)) {
+    const ls = linhasPS(m, pesoOk ? w : null), k = chave(m);
+    if (ls.length > 1) { const sp = seletor(ls, Math.min(psSel[k] || 0, ls.length - 1), "Linha para a conduta", n => { psSel[k] = n; }); sp.className = "ps"; card.appendChild(sp); }
+    const bc = el("button", "btn", "+ Conduta"); bc.type = "button"; bc.disabled = !ls.length;
+    bc.onclick = () => { const agora = linhasPS(efetivo(m0), lerEntradas().w), l = agora[Math.min(psSel[k] || 0, agora.length - 1)];
+      if (!l) return; addConduta(l); bc.textContent = "Adicionado à conduta ✓"; setTimeout(() => { bc.textContent = "+ Conduta"; }, 2000); };
+    card.appendChild(bc);
+    if (!ls.length) card.appendChild(el("span", "tag warn", "Digite o peso para gerar a linha da conduta"));
+  }
   if (m.rx) {
     if (m.rx.alvos)
       card.appendChild(seletor(m.rx.alvos.map(d => "Receita: " + d[1]), alvoSel[m.nome] || 0, "Dose na receita", k => { alvoSel[m.nome] = k; render(); }));
     if (m.rx.durs && m.rx.durs.length > 1)
       card.appendChild(seletor(m.rx.durs.map(d => "Receita: " + d[1]), durSel[m.nome] || 0, "Duração na receita", k => { durSel[m.nome] = k; render(); }));
-    card.appendChild(botaoRx(m.nome, pesoOk));
+    if (m.rx.nome) card.appendChild(botaoRx(chave(m), pesoOk || typeof m.rx.txt === "string"));
   }
   return card;
 }
@@ -1921,7 +2139,19 @@ function render() {
   lista.textContent = "";
   let total = 0;
 
+  const soCategorias = !ped && catAtual === "Todos" && !q;   // lista grande: abre uma categoria por vez
+  if (soCategorias) {
+    lista.appendChild(el("h2", null, "Categorias"));
+    const card = el("div", "card");
+    card.appendChild(el("div", "apres", "Escolha uma categoria ou digite na busca o nome do medicamento ou a indicação."));
+    catsMed().forEach(cat => {
+      const n = listaAtual().filter(m => m.cat === cat).length, bt = el("button", "btn abrecat", cat + " (" + n + ")");
+      bt.type = "button"; bt.onclick = () => escolherCat(cat); card.appendChild(bt); total += n;
+    });
+    lista.appendChild(card);
+  }
   catsMed().forEach(cat => {
+    if (soCategorias) return;
     if (catAtual !== "Todos" && catAtual !== DOMI && catAtual !== cat) return;
     const itens = listaAtual().filter(m => m.cat === cat && (catAtual !== DOMI || m.rx) &&
       (!q || semAcento(m.nome + " " + (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0));
@@ -1955,7 +2185,7 @@ function render() {
 
   /* Receita: sempre refeita a partir dos itens marcados. */
   const n = contaSel();
-  document.body.className = (ped ? "" : "adulto ") + (n && ped ? "temrx" : "");
+  document.body.className = (ped ? "" : "adulto ") + (n ? "temrx" : "");
   $("painelTitulo").textContent = "Receita";
   $("rxTexto").placeholder = "Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir.";
   $("abrirRx").textContent = "Ver receita (" + n + ")";
@@ -1971,7 +2201,7 @@ $("fecharRx").onclick = () => { $("painel").className = ""; };
 $("painel").onclick = ev => { if (ev.target.id === "painel") $("painel").className = ""; };
 $("limparRx").onclick = () => {
   $("painel").className = "";
-  if (modoApp === "ficha") { ficha = { caixa: ficha.caixa }; montarFicha(); atualizarFicha(); return; }
+  if (modoApp === "ficha") { ficha = fichaNova(ficha.caixa); montarFicha(); atualizarFicha(); return; }
   Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); render();
 };
 $("copiarRx").onclick = () => {
@@ -1986,7 +2216,7 @@ function medirCabecalho() { document.documentElement.style.setProperty("--hh", d
 window.addEventListener("resize", medirCabecalho);
 
 function trocarModo(novo) {
-  modoApp = novo; catAtual = "Todos";
+  modoApp = novo; catAtual = "Todos"; $("busca").value = "";
   $("modoPed").className = "btn" + (novo === "ped" ? " on" : "");
   $("modoAdu").className = "btn" + (novo === "adu" ? " on" : "");
   $("modoFicha").className = "btn" + (novo === "ficha" ? " on" : "");
@@ -1999,7 +2229,9 @@ $("modoAdu").onclick = () => trocarModo("adu");
 $("modoFicha").onclick = () => trocarModo("ficha");
 
 montarChips();
-["peso", "idade", "busca"].forEach(id => $(id).addEventListener("input", render));
+["peso", "idade"].forEach(id => $(id).addEventListener("input", () => render()));
+let esperaBusca = null;
+$("busca").addEventListener("input", () => { clearTimeout(esperaBusca); esperaBusca = setTimeout(() => render(), 150); });
 $("idadeUn").addEventListener("change", render);
 render();
 medirCabecalho();
