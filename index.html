@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Doses PS">
 <meta name="theme-color" content="#0b5cab">
 <meta name="robots" content="noindex">
-<title>Doses Pediátricas — PS</title>
+<title>Doses — Pronto-Socorro</title>
 <style>
   :root {
     --bg: #f3f5f8; --card: #ffffff; --text: #16202b; --muted: #5d6b7a;
@@ -35,7 +35,22 @@
     padding-top: calc(10px + env(safe-area-inset-top));
   }
   .wrap { max-width: 1500px; margin: 0 auto; }
-  h1 { font-size: 18px; margin: 0 0 8px; }
+  h1 { font-size: 18px; margin: 0; }
+  .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .modo { display: flex; margin: 4px 0; }
+  .modo .btn { border-radius: 0; margin: 0; padding: 6px 12px; }
+  .modo .btn:first-child { border-radius: 10px 0 0 10px; }
+  .modo .btn:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+  body.adulto #campoIdade, body.adulto #painel, body.adulto #barra { display: none !important; }
+  .obs.ind { margin: 0 0 8px; }
+  .line.fx { display: block; }
+  .line.fx .k { display: block; }
+  .line.fx .v { display: block; text-align: left; }
+  .res.inf { margin-top: 8px; }
+  .res.inf input.dose { width: 84px; padding: 5px 8px; margin-left: 8px; font-size: 15px; }
+  .res.inf .line:not(.fx) { flex-wrap: wrap; align-items: center; }
+  .res.inf .line:not(.fx) .k { flex: 1 1 auto; }
+  .res.inf .line:not(.fx) .v { flex: 0 0 auto; white-space: nowrap; margin-left: auto; }
   h1 small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 8px; }
   .inputs { display: flex; flex-wrap: wrap; margin: -4px; }
   .field { display: flex; flex-direction: column; flex: 1 1 110px; min-width: 0; margin: 4px; }
@@ -120,6 +135,7 @@
     .field { flex: 0 0 150px; }
     .field.busca { flex: 1 1 auto; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-gap: 18px; align-items: start; }
+    body.adulto .layout { grid-template-columns: minmax(0, 1fr); }
     .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); grid-gap: 10px; align-items: start; }
     .grade .card { margin-bottom: 0; }
     #barra, body.temrx #barra { display: none; }
@@ -144,13 +160,19 @@
 <body>
 <header>
   <div class="wrap">
-    <h1>Doses Pediátricas — PS <small>doses revisadas em 08/12/2026</small></h1>
+    <div class="topo">
+      <h1>Doses — PS <small>revisadas em 08/12/2026</small></h1>
+      <div class="modo" role="group" aria-label="Seção">
+        <button class="btn on" id="modoPed" type="button">Pediatria</button>
+        <button class="btn" id="modoAdu" type="button">Adulto — emergência</button>
+      </div>
+    </div>
     <div class="inputs">
       <div class="field">
         <label for="peso">Peso (kg)</label>
         <input id="peso" type="text" inputmode="decimal" placeholder="ex.: 12,5" autocomplete="off" autofocus>
       </div>
-      <div class="field">
+      <div class="field" id="campoIdade">
         <label for="idade">Idade</label>
         <div class="row">
           <input id="idade" type="text" inputmode="decimal" placeholder="—" autocomplete="off">
@@ -172,6 +194,7 @@
     <div id="lista"></div>
     <footer>
       Ferramenta de apoio para médicos. Não substitui bula, protocolo institucional nem julgamento clínico.
+      Na seção de adulto, confira sempre a diluição realmente preparada: a vazão calculada só vale para o preparo indicado no cartão.
       Confira sempre a concentração do frasco ou da ampola em mãos, a indicação, a função renal e hepática e alergias.
       Neonatos (&lt; 28 dias) estão fora do escopo. Vários tetos dependem da idade: informe-a sempre que possível.
       A origem de cada dose aparece no rodapé do cartão; o resumo da revisão está no arquivo REVISAO.md.
@@ -845,9 +868,423 @@ const TOPICOS = [
    "INALATÓRIO", "Fazer inalação com 5 mL de soro fisiológico, 3 a 4 vezes ao dia."],
 ];
 
-const CATS_MED = MEDS.map(m => m.cat).filter((c, k, a) => a.indexOf(c) === k);
+/* ====================================================================
+   SEÇÃO ADULTO — urgência e emergência. Campos extras:
+     ind: indicação      sus: disponibilidade no SUS
+     fx: linhas fixas [[rótulo, valor]] — dose que não depende do peso
+     inf: { un, min, max, sol, prep } — infusão contínua; `sol` é a concentração da
+          solução, na unidade de massa de `un`, por mL; a vazão sai em mL/h
+     kg: true — o cálculo próprio (fn) precisa do peso
+   ==================================================================== */
+const ADULTO = [
+  /* ================= PCR e arritmias ================= */
+  { cat: "PCR e arritmias", nome: "Adrenalina — PCR", via: "IV / IO", apres: "Ampola 1 mg/mL (1 mL)",
+    fx: [["Dose", "1 mg (1 ampola), em bólus"], ["Frequência", "a cada 3–5 min"]],
+    ind: "PCR em qualquer ritmo. Nos ritmos chocáveis, após o 2º choque.",
+    obs: "Flush de 20 mL de SF e elevação do membro após cada dose. Sem diluir." },
+  { cat: "PCR e arritmias", nome: "Amiodarona — PCR", via: "IV / IO", apres: "Ampola 150 mg/3 mL (50 mg/mL)",
+    fx: [["1ª dose", "300 mg (2 ampolas = 6 mL), em bólus"], ["2ª dose", "150 mg (1 ampola = 3 mL)"]],
+    ind: "FV ou TV sem pulso refratária a choque, RCP e adrenalina (após o 3º choque).",
+    obs: "Alternativa: lidocaína. Pode causar hipotensão e bradicardia após o retorno da circulação." },
+  { cat: "PCR e arritmias", nome: "Amiodarona — taquiarritmia com pulso", via: "IV", apres: "Ampola 150 mg/3 mL (50 mg/mL)",
+    fx: [["Ataque", "150 mg (3 mL) em 100 mL de SG 5%, em 10 min"], ["Manutenção", "1 mg/min por 6 h; depois 0,5 mg/min por 18 h"]],
+    inf: { un: "mg/min", min: 0.5, max: 1, sol: 1.8, prep: "900 mg (6 ampolas = 18 mL) + 482 mL de SG 5% = 500 mL (1,8 mg/mL)" },
+    ind: "TV monomórfica estável; controle de frequência ou cardioversão química de FA/flutter; taquicardia de QRS largo de origem incerta.",
+    obs: "Diluir só em SG 5%. Máx. 2,2 g em 24 h. O ataque pode ser repetido se a arritmia recorrer. Hipotensão, bradicardia, BAV, prolongamento do QT, flebite (preferir acesso central em infusão prolongada). Evitar em bradicardia grave ou BAV sem marcapasso, em FA pré-excitada (WPW) e em torsades." },
+  { cat: "PCR e arritmias", nome: "Lidocaína", via: "IV / IO", apres: "Lidocaína 2% sem vasoconstritor (20 mg/mL)",
+    modo: "dose", min: 1, max: 1.5, conc: 20, freq: "2ª dose de 0,5–0,75 mg/kg após 5–10 min; máx. 3 mg/kg",
+    ind: "FV/TV sem pulso refratária (alternativa à amiodarona); TV monomórfica estável.",
+    obs: "Manutenção: 1–4 mg/min. Reduzir em idosos, insuficiência cardíaca e hepatopatia. Toxicidade: parestesia perioral, confusão, convulsão." },
+  { cat: "PCR e arritmias", nome: "Adenosina", via: "IV", apres: "Ampola 6 mg/2 mL (3 mg/mL)",
+    fx: [["1ª dose", "6 mg (2 mL), em bólus rápido + flush de 20 mL de SF"], ["2ª dose", "12 mg (4 mL), após 1–2 min"]],
+    ind: "Taquicardia supraventricular regular de QRS estreito, estável, após manobra vagal; taquicardia regular monomórfica de QRS largo (diagnóstica).",
+    obs: "Acesso proximal, bólus em 1–3 s com flush imediato. Reduzir para 3 mg em acesso central, transplantado cardíaco ou uso de dipiridamol ou carbamazepina. Contraindicada em asma ou broncoespasmo grave, BAV de 2º/3º grau e doença do nó sinusal sem marcapasso. Não usar em taquicardia irregular de QRS largo (FA pré-excitada). Avisar o paciente: mal-estar, dor torácica e rubor fugazes." },
+  { cat: "PCR e arritmias", nome: "Atropina — bradicardia", via: "IV",
+    ind: "Bradicardia sintomática ou instável.",
+    obs: "Máx. 3 mg. Doses < 0,5 mg podem causar bradicardia paradoxal. Pouco eficaz no BAV infranodal (Mobitz II, BAVT com QRS largo) e no transplantado cardíaco. Se falhar: marcapasso transcutâneo, dopamina 5–20 mcg/kg/min ou adrenalina 2–10 mcg/min.",
+    aps: [
+      { rot: "Ampola 0,25 mg/mL (1 mL)", fx: [["Dose", "1 mg (4 ampolas = 4 mL), em bólus"], ["Frequência", "a cada 3–5 min; máx. 3 mg"]] },
+      { rot: "Ampola 0,5 mg/mL (1 mL)", fx: [["Dose", "1 mg (2 ampolas = 2 mL), em bólus"], ["Frequência", "a cada 3–5 min; máx. 3 mg"]] },
+    ] },
+  { cat: "PCR e arritmias", nome: "Metoprolol injetável", via: "IV", apres: "Ampola 5 mg/5 mL (1 mg/mL)",
+    fx: [["Dose", "5 mg (5 mL) IV lento, a 1–2 mg/min"], ["Repetir", "a cada 5 min; máx. 15 mg"]],
+    ind: "Controle de frequência em FA/flutter e TSV; SCA com taquicardia ou hipertensão, sem sinais de insuficiência cardíaca; dissecção de aorta (controle de FC).",
+    obs: "Contraindicado em insuficiência cardíaca descompensada, choque ou baixo débito, hipotensão, bradicardia, BAV de 2º/3º grau, broncoespasmo ativo e FA pré-excitada. Cautela na intoxicação por cocaína. Não associar a verapamil IV." },
+  { cat: "PCR e arritmias", nome: "Verapamil injetável", via: "IV", apres: "Ampola 5 mg/2 mL (2,5 mg/mL)",
+    fx: [["Dose", "2,5–5 mg (1–2 mL) IV em 2 min (3 min em idosos)"], ["Repetir", "5–10 mg após 15–30 min; máx. 20 mg"]],
+    ind: "TSV de QRS estreito (alternativa à adenosina); controle de frequência em FA/flutter com função ventricular preservada.",
+    obs: "Contraindicado em taquicardia de QRS largo, FA pré-excitada, insuficiência cardíaca com fração de ejeção reduzida, hipotensão, BAV e uso de betabloqueador IV. Hipotensão: tratar com volume e cálcio." },
+  { cat: "PCR e arritmias", nome: "Deslanosídeo", via: "IV", apres: "Ampola 0,4 mg/2 mL (0,2 mg/mL)",
+    fx: [["Dose", "0,4–0,8 mg (1–2 ampolas) IV lento"], ["Repetir", "0,2–0,4 mg a cada 2–4 h; máx. 1,6 mg em 24 h"]],
+    ind: "Controle de frequência em FA/flutter com insuficiência cardíaca ou hipotensão limítrofe.",
+    obs: "Início em 10–30 min. Reduzir na insuficiência renal e em idosos. Corrigir potássio e magnésio antes. Contraindicado em BAV, FA pré-excitada, cardiomiopatia hipertrófica obstrutiva e suspeita de intoxicação digitálica." },
+
+  /* ================= Drogas vasoativas ================= */
+  { cat: "Drogas vasoativas", nome: "Noradrenalina", via: "IV contínuo", apres: "Ampola 4 mg/4 mL (1 mg/mL de norepinefrina base)",
+    ind: "Vasopressor de 1ª linha no choque séptico e na maioria dos choques com vasodilatação; choque cardiogênico com hipotensão.",
+    obs: "Iniciar com 0,05–0,1 mcg/kg/min e titular pela PAM (alvo habitual ≥ 65 mmHg). Preferir acesso central; periférico calibroso é aceitável por curto período. Extravasamento causa necrose. Acima de 0,25–0,5 mcg/kg/min, associar vasopressina. Repor volume antes ou junto.",
+    aps: [
+      { rot: "Padrão: 16 mg em 250 mL (64 mcg/mL)", inf: { un: "mcg/kg/min", min: 0.05, max: 1, sol: 64, prep: "4 ampolas (16 mL = 16 mg) + 234 mL de SG 5% = 250 mL (64 mcg/mL)" } },
+      { rot: "Concentrada: 32 mg em 250 mL (128 mcg/mL)", inf: { un: "mcg/kg/min", min: 0.05, max: 1, sol: 128, prep: "8 ampolas (32 mL = 32 mg) + 218 mL de SG 5% = 250 mL (128 mcg/mL)" } },
+    ] },
+  { cat: "Drogas vasoativas", nome: "Adrenalina — infusão", via: "IV contínuo", apres: "Ampola 1 mg/mL (1 mL)",
+    ind: "Choque refratário à noradrenalina; anafilaxia refratária à adrenalina IM; bradicardia instável sem resposta à atropina; pós-PCR.",
+    obs: "Taquiarritmias, isquemia miocárdica, hiperlactatemia e hiperglicemia. Preferir acesso central.",
+    aps: [
+      { rot: "Choque: 6 mg em 100 mL (60 mcg/mL)", inf: { un: "mcg/kg/min", min: 0.05, max: 0.5, sol: 60, prep: "6 ampolas (6 mL = 6 mg) + 94 mL de SG 5% ou SF 0,9% = 100 mL (60 mcg/mL)" } },
+      { rot: "Bradicardia ou anafilaxia: 2 mg em 250 mL (8 mcg/mL)", inf: { un: "mcg/min", min: 2, max: 10, sol: 8, prep: "2 ampolas (2 mL = 2 mg) + 248 mL de SF 0,9% = 250 mL (8 mcg/mL)" } },
+    ] },
+  { cat: "Drogas vasoativas", nome: "Vasopressina", via: "IV contínuo", apres: "Ampola 20 U/mL (1 mL)",
+    inf: { un: "U/min", min: 0.01, max: 0.04, sol: 0.2, prep: "1 ampola (20 U) + 99 mL de SF 0,9% ou SG 5% = 100 mL (0,2 U/mL)" },
+    ind: "Choque séptico em uso de noradrenalina em dose moderada a alta (2º vasopressor).",
+    obs: "Dose habitual fixa de 0,03 U/min (9 mL/h nesta diluição); não usar como vasopressor único. Isquemia mesentérica, digital e coronariana em doses maiores." },
+  { cat: "Drogas vasoativas", nome: "Dopamina", via: "IV contínuo", apres: "Ampola 50 mg/10 mL (5 mg/mL)",
+    inf: { un: "mcg/kg/min", min: 5, max: 20, sol: 1000, prep: "5 ampolas (50 mL = 250 mg) + 200 mL de SG 5% = 250 mL (1 mg/mL)" },
+    ind: "Bradicardia instável sem resposta à atropina; alternativa à noradrenalina em pacientes selecionados com baixo risco de taquiarritmia.",
+    obs: "Mais arritmias que a noradrenalina no choque. Não usar em “dose renal”. Extravasamento causa necrose." },
+  { cat: "Drogas vasoativas", nome: "Dobutamina", via: "IV contínuo", apres: "Ampola 250 mg/20 mL (12,5 mg/mL)",
+    ind: "Choque cardiogênico e baixo débito; disfunção miocárdica na sepse com hipoperfusão apesar de volume e vasopressor.",
+    obs: "Iniciar com 2,5 mcg/kg/min. Pode causar hipotensão por vasodilatação (associar vasopressor se PAS < 90 mmHg), taquiarritmias e isquemia. Corrigir hipovolemia antes.",
+    aps: [
+      { rot: "Padrão: 250 mg em 250 mL (1 mg/mL)", inf: { un: "mcg/kg/min", min: 2.5, max: 20, sol: 1000, prep: "1 ampola (20 mL = 250 mg) + 230 mL de SG 5% = 250 mL (1 mg/mL)" } },
+      { rot: "Concentrada: 1 g em 250 mL (4 mg/mL)", inf: { un: "mcg/kg/min", min: 2.5, max: 20, sol: 4000, prep: "4 ampolas (80 mL = 1.000 mg) + 170 mL de SG 5% = 250 mL (4 mg/mL)" } },
+    ] },
+  { cat: "Drogas vasoativas", nome: "Nitroglicerina", via: "IV contínuo", apres: "Ampola 25 mg/5 mL ou 50 mg/10 mL (5 mg/mL)",
+    inf: { un: "mcg/min", min: 5, max: 200, sol: 200, prep: "50 mg (10 mL) + 240 mL de SG 5% = 250 mL (200 mcg/mL)" },
+    ind: "Edema agudo de pulmão hipertensivo; SCA com dor persistente, hipertensão ou congestão.",
+    obs: "Iniciar com 5–10 mcg/min e aumentar 5–10 mcg/min a cada 3–5 min. Contraindicada com sildenafila ou vardenafila nas últimas 24 h e tadalafila nas últimas 48 h, no infarto de ventrículo direito, com PAS < 90 mmHg e na estenose aórtica grave. Usar frasco de vidro ou polietileno e equipo próprio (adsorve em PVC). Cefaleia e tolerância após 24–48 h." },
+  { cat: "Drogas vasoativas", nome: "Nitroprussiato de sódio", via: "IV contínuo", apres: "Ampola 50 mg/2 mL (25 mg/mL)",
+    inf: { un: "mcg/kg/min", min: 0.25, max: 5, sol: 200, prep: "1 ampola (50 mg) + 248 mL de SG 5% = 250 mL (200 mcg/mL), protegido da luz" },
+    ind: "Emergências hipertensivas (encefalopatia, dissecção de aorta após betabloqueio, edema agudo de pulmão).",
+    obs: "Iniciar com 0,25–0,5 mcg/kg/min e titular a cada 3–5 min. Máx. 10 mcg/kg/min por até 10 min. Toxicidade por cianeto e tiocianato com dose > 2 mcg/kg/min, uso por mais de 24–48 h ou insuficiência renal ou hepática. Evitar na SCA (roubo coronariano), na hipertensão intracraniana e na gestação. Ideal com pressão arterial invasiva." },
+  { cat: "Drogas vasoativas", nome: "Esmolol", via: "IV", apres: "Ampola 100 mg/10 mL (10 mg/mL)",
+    modo: "dose", min: 0.5, max: 0.5, conc: 10, freq: "ataque em 1 min",
+    inf: { un: "mcg/kg/min", min: 50, max: 200, sol: 10000, prep: "Solução pura de 10 mg/mL em bomba de seringa" },
+    ind: "Dissecção de aorta (controle de FC antes do vasodilatador); taquiarritmias supraventriculares; hipertensão perioperatória.",
+    obs: "Meia-vida de 9 min. Disponibilidade limitada. Mesmas contraindicações dos betabloqueadores. Existe ampola concentrada de 2.500 mg/10 mL, que nunca deve ser dada sem diluir." },
+  { cat: "Drogas vasoativas", nome: "Hidralazina injetável", via: "IV", apres: "Ampola 20 mg/1 mL",
+    fx: [["Preparo", "1 ampola (20 mg) + 19 mL de AD = 20 mL (1 mg/mL)"], ["Dose", "5 mg (5 mL) IV lento"], ["Repetir", "a cada 20 min; máx. 30 mg"]],
+    ind: "Emergência hipertensiva na gestação (pré-eclâmpsia grave e eclâmpsia).",
+    obs: "Taquicardia reflexa, cefaleia e hipotensão. Evitar na SCA e na dissecção de aorta." },
+
+  /* ================= Intubação e sedação ================= */
+  { cat: "Intubação e sedação", nome: "Fentanil", via: "IV", un: "mcg",
+    modo: "dose", min: 1, max: 3, conc: 50, freq: "bólus lento em 1–2 min",
+    ind: "Analgesia potente; pré-indução na intubação (atenuação da resposta simpática); analgossedação contínua.",
+    obs: "Analgesia em bólus: 25–100 mcg. Bólus rápido em dose alta pode causar rigidez torácica. Depressão respiratória e bradicardia; antídoto: naloxona.",
+    aps: [
+      { rot: "Ampola 50 mcg/mL; infusão diluída 10 mcg/mL", inf: { un: "mcg/kg/h", min: 0.7, max: 5, sol: 10, prep: "20 mL (1.000 mcg) + 80 mL de SF 0,9% = 100 mL (10 mcg/mL)" } },
+      { rot: "Ampola 50 mcg/mL; infusão pura 50 mcg/mL", inf: { un: "mcg/kg/h", min: 0.7, max: 5, sol: 50, prep: "Solução pura de 50 mcg/mL em bomba de seringa" } },
+    ] },
+  { cat: "Intubação e sedação", nome: "Etomidato", via: "IV", apres: "Ampola 20 mg/10 mL (2 mg/mL)",
+    modo: "dose", min: 0.2, max: 0.3, conc: 2, freq: "dose única de indução",
+    ind: "Indução na sequência rápida de intubação, sobretudo no paciente instável.",
+    obs: "Estabilidade hemodinâmica. Mioclonias, dor à injeção, náusea. Supressão adrenal transitória: não usar em infusão contínua." },
+  { cat: "Intubação e sedação", nome: "Cetamina", via: "IV", freq: "dose única de indução",
+    ind: "Indução na sequência rápida (broncoespasmo, choque); sedação para procedimentos; analgesia em dose baixa.",
+    obs: "Mantém reflexos de via aérea e drive respiratório; broncodilatadora. Aumenta PA e FC: cautela na SCA, na dissecção de aorta e na emergência hipertensiva. No choque com depleção de catecolaminas pode causar hipotensão. Reação de emergência: tratar com midazolam em dose baixa.",
+    aps: [
+      { rot: "Dextrocetamina (S+) 50 mg/mL", modo: "dose", min: 0.5, max: 1, conc: 50, obsAp: "A dextrocetamina tem cerca do dobro da potência: usar metade da dose da racêmica. Analgesia: 0,1–0,25 mg/kg." },
+      { rot: "Cetamina racêmica 50 mg/mL", modo: "dose", min: 1, max: 2, conc: 50, obsAp: "Analgesia: 0,1–0,3 mg/kg. IM para indução: 4–5 mg/kg." },
+    ] },
+  { cat: "Intubação e sedação", nome: "Propofol", via: "IV", apres: "Emulsão 1% (10 mg/mL)",
+    modo: "dose", min: 1, max: 2, conc: 10, freq: "dose de indução",
+    inf: { un: "mg/kg/h", min: 0.3, max: 4, sol: 10, prep: "Emulsão pura de 10 mg/mL em bomba" },
+    ind: "Indução anestésica no paciente estável; sedação contínua em ventilação mecânica; estado de mal refratário.",
+    obs: "Hipotensão e depressão miocárdica: reduzir a dose de indução pela metade em idosos e instáveis. Síndrome da infusão do propofol com dose > 4 mg/kg/h por mais de 48 h. Técnica asséptica; trocar frasco e equipo a cada 12 h. Sem efeito analgésico." },
+  { cat: "Intubação e sedação", nome: "Midazolam", via: "IV", apres: "Ampola 5 mg/mL (3 mL = 15 mg; 10 mL = 50 mg)",
+    modo: "dose", min: 0.1, max: 0.3, conc: 5, freq: "dose de indução",
+    inf: { un: "mg/kg/h", min: 0.02, max: 0.2, sol: 1, prep: "100 mg (20 mL) + 80 mL de SF 0,9% = 100 mL (1 mg/mL)" },
+    ind: "Indução (alternativa); sedação contínua; sedação para procedimentos; crise convulsiva.",
+    obs: "Sedação para procedimento: 1–2,5 mg titulados. Hipotensão e depressão respiratória, sobretudo com opioide. Acumula em idosos, obesos e na insuficiência renal ou hepática; maior risco de delirium que propofol e dexmedetomidina. Antídoto: flumazenil." },
+  { cat: "Intubação e sedação", nome: "Succinilcolina (suxametônio)", via: "IV", apres: "Frasco 100 mg em pó + 10 mL de AD = 10 mg/mL",
+    modo: "dose", min: 1, max: 1.5, conc: 10, freq: "dose única",
+    ind: "Bloqueio neuromuscular na sequência rápida de intubação.",
+    obs: "Calcular pelo peso real. Início em 45–60 s, duração de 6–10 min. Contraindicada em hipercalemia, queimadura ou esmagamento com mais de 48–72 h, denervação (AVC, lesão medular, doença neuromuscular), imobilização prolongada, história pessoal ou familiar de hipertermia maligna e miopatias." },
+  { cat: "Intubação e sedação", nome: "Rocurônio", via: "IV", apres: "Frasco 50 mg/5 mL (10 mg/mL)",
+    modo: "dose", min: 1, max: 1.2, conc: 10, freq: "dose única",
+    ind: "Bloqueio neuromuscular na sequência rápida de intubação, sobretudo quando a succinilcolina é contraindicada.",
+    obs: "Calcular pelo peso ideal. Início em 60 s com 1–1,2 mg/kg; duração de 45–70 min: garantir sedação e analgesia após a intubação. Reversor: sugamadex 16 mg/kg (disponibilidade limitada)." },
+  { cat: "Intubação e sedação", nome: "Dexmedetomidina", via: "IV contínuo", apres: "Frasco 200 mcg/2 mL (100 mcg/mL)",
+    inf: { un: "mcg/kg/h", min: 0.2, max: 1.5, sol: 4, prep: "2 mL (200 mcg) + 48 mL de SF 0,9% = 50 mL (4 mcg/mL)" },
+    ind: "Sedação leve em ventilação mecânica ou não invasiva; agitação e delirium; desmame de sedação.",
+    obs: "Faixa habitual de 0,2–0,7 mcg/kg/h. O ataque (1 mcg/kg em 10 min) costuma ser omitido por causar bradicardia e hipotensão. Não deprime a respiração. Cautela em bradicardia e BAV." },
+
+  /* ================= Analgesia e sintomáticos ================= */
+  { cat: "Analgesia e sintomáticos", nome: "Morfina", via: "IV", apres: "Ampola 10 mg/mL — diluir 1 mL + 9 mL de SF = 1 mg/mL",
+    modo: "dose", min: 0.05, max: 0.1, conc: 1, maxDose: 10, freq: "titular com 2–5 mg a cada 5–15 min",
+    ind: "Dor intensa; dispneia no edema agudo de pulmão (uso criterioso); SCA com dor refratária a nitrato.",
+    obs: "Volume calculado para a solução diluída (1 mg/mL). Hipotensão, náusea, depressão respiratória e liberação de histamina. Reduzir em idosos e na insuficiência renal. Antídoto: naloxona." },
+  { cat: "Analgesia e sintomáticos", nome: "Tramadol", via: "IV", apres: "Ampola 50 mg/mL (1 mL ou 2 mL)",
+    fx: [["Dose", "50–100 mg IV em 100 mL de SF, em 20–30 min"], ["Frequência", "a cada 6–8 h; máx. 400 mg/dia"]],
+    ind: "Dor moderada a intensa.",
+    obs: "Náusea e vômitos com infusão rápida. Reduz o limiar convulsivo; risco de síndrome serotoninérgica com antidepressivos. Máx. 300 mg/dia em maiores de 75 anos; ajustar na insuficiência renal e hepática." },
+  { cat: "Analgesia e sintomáticos", nome: "Dipirona injetável", via: "IV / IM", apres: "Ampola 1 g/2 mL (500 mg/mL)",
+    fx: [["Dose", "1–2 g (2–4 mL) IV lento, diluído"], ["Frequência", "a cada 6 h; máx. 4–5 g/dia"]],
+    ind: "Dor e febre.",
+    obs: "Injetar a no máximo 1 mL/min (hipotensão). Contraindicada em alergia a pirazolonas e em história de agranulocitose." },
+  { cat: "Analgesia e sintomáticos", nome: "Cetoprofeno injetável", via: "IV", apres: "Frasco 100 mg (pó liofilizado)",
+    fx: [["Dose", "100 mg em 100 mL de SF, em 20 min"], ["Frequência", "a cada 8–12 h; máx. 300 mg/dia"]],
+    ind: "Dor inflamatória; cólica renal.",
+    obs: "Evitar na insuficiência renal, hipovolemia, úlcera ou sangramento digestivo, SCA, insuficiência cardíaca, suspeita de dengue, gestação (3º trimestre) e em idosos frágeis. Usar por no máximo 48 h." },
+  { cat: "Analgesia e sintomáticos", nome: "Escopolamina (hioscina)", via: "IV / IM",
+    ind: "Cólica abdominal, biliar e renal.",
+    obs: "Efeitos anticolinérgicos: taquicardia, retenção urinária, boca seca. Evitar em glaucoma de ângulo fechado, hiperplasia prostática com retenção, taquiarritmia e megacólon.",
+    aps: [
+      { rot: "Butilbrometo de escopolamina 20 mg/mL (1 mL)", fx: [["Dose", "20 mg (1 ampola) IV lento ou IM"], ["Frequência", "a cada 6–8 h; máx. 100 mg/dia"]] },
+      { rot: "Escopolamina 20 mg + dipirona 2,5 g (ampola 5 mL)", fx: [["Dose", "1 ampola (5 mL) IV lento, diluída, em pelo menos 5 min"], ["Frequência", "a cada 6–8 h"]] },
+    ] },
+  { cat: "Analgesia e sintomáticos", nome: "Ondansetrona", via: "IV", apres: "Ampola 2 mg/mL (2 mL = 4 mg; 4 mL = 8 mg)",
+    fx: [["Dose", "4–8 mg IV lento (2–5 min)"], ["Frequência", "a cada 8 h; máx. 16 mg por dose"]],
+    ind: "Náuseas e vômitos.",
+    obs: "Prolonga o QT de forma dose-dependente: cautela com outras drogas que prolongam o QT e com hipocalemia ou hipomagnesemia. Reduzir na insuficiência hepática grave (máx. 8 mg/dia)." },
+  { cat: "Analgesia e sintomáticos", nome: "Metoclopramida", via: "IV / IM", apres: "Ampola 10 mg/2 mL (5 mg/mL)",
+    fx: [["Dose", "10 mg (1 ampola) IV lento (≥ 3 min) ou IM"], ["Frequência", "a cada 8 h; máx. 30 mg/dia"]],
+    ind: "Náuseas e vômitos; enxaqueca (adjuvante).",
+    obs: "Reação extrapiramidal (distonia aguda, acatisia), sobretudo em jovens: tratar com biperideno. Contraindicada em obstrução ou perfuração intestinal, feocromocitoma, doença de Parkinson e epilepsia. Reduzir na insuficiência renal." },
+  { cat: "Analgesia e sintomáticos", nome: "Bromoprida", via: "IV / IM", apres: "Ampola 10 mg/2 mL (5 mg/mL)",
+    fx: [["Dose", "10 mg (1 ampola) IV lento ou IM"], ["Frequência", "a cada 8–12 h; máx. 60 mg/dia"]],
+    ind: "Náuseas e vômitos.",
+    obs: "Mesmos cuidados da metoclopramida (reação extrapiramidal, obstrução intestinal)." },
+  { cat: "Analgesia e sintomáticos", nome: "Dimenidrinato injetável (DL)", via: "IV", apres: "Ampola 30 mg/10 mL (3 mg/mL), com piridoxina, glicose e frutose",
+    fx: [["Dose", "30 mg (1 ampola) IV lento, em pelo menos 2 min"], ["Frequência", "a cada 4–6 h"]],
+    ind: "Náuseas, vômitos e vertigem.",
+    obs: "Sedação e efeitos anticolinérgicos. Contém glicose e frutose: atenção no diabético. A apresentação IM (50 mg/mL) é outra." },
+
+  /* ================= Cardiovascular ================= */
+  { cat: "Cardiovascular", nome: "AAS", via: "VO", apres: "Comprimido 100 mg",
+    fx: [["Ataque na SCA", "200–300 mg (2–3 comprimidos), mastigados"], ["Manutenção", "100 mg/dia"]],
+    ind: "Síndrome coronariana aguda; AVC isquêmico (após excluir hemorragia; 24 h após trombólise).",
+    obs: "Contraindicado em alergia verdadeira, sangramento ativo e suspeita de dissecção de aorta ou AVC hemorrágico." },
+  { cat: "Cardiovascular", nome: "Clopidogrel", via: "VO", apres: "Comprimido 75 mg",
+    fx: [["Ataque", "300 mg (4 comprimidos)"], ["ICP primária", "600 mg (8 comprimidos)"], ["Fibrinólise em > 75 anos", "75 mg, sem ataque"], ["Manutenção", "75 mg/dia"]],
+    ind: "Síndrome coronariana aguda, associado ao AAS; AVC isquêmico menor ou AIT de alto risco (dupla antiagregação por 21 dias).",
+    obs: "Contraindicado em sangramento ativo. Efeito reduzido com omeprazol (preferir pantoprazol)." },
+  { cat: "Cardiovascular", nome: "Enoxaparina", via: "SC", apres: "Seringas de 20, 40, 60, 80 e 100 mg (100 mg/mL)",
+    modo: "dose", min: 1, max: 1, conc: 100, freq: "12/12 h",
+    ind: "Anticoagulação plena na SCA, no TEP e na TVP. Profilaxia de TEV: 40 mg SC 1x/dia.",
+    obs: "≥ 75 anos na SCA: 0,75 mg/kg 12/12 h, sem bólus. Depuração de creatinina < 30 mL/min: 1 mg/kg 1x/dia (profilaxia: 20–30 mg/dia). IAM com supra em < 75 anos tratado com fibrinolítico: bólus de 30 mg IV + 1 mg/kg SC (máx. 100 mg nas duas primeiras doses). TEV: alternativa de 1,5 mg/kg 1x/dia. Contraindicada em sangramento ativo e trombocitopenia induzida por heparina. Reversão parcial com protamina." },
+  { cat: "Cardiovascular", nome: "Heparina não fracionada", via: "IV", un: "U", apres: "Frasco 5.000 U/mL (5 mL = 25.000 U)",
+    modo: "dose", min: 60, max: 80, conc: 5000, freq: "bólus; depois infusão contínua",
+    inf: { un: "U/kg/h", min: 12, max: 18, sol: 100, prep: "25.000 U (5 mL) + 245 mL de SF 0,9% = 250 mL (100 U/mL)" },
+    ind: "SCA (60 U/kg em bólus, máx. 4.000 U; depois 12 U/kg/h, máx. 1.000 U/h). TEP e TVP (80 U/kg em bólus; depois 18 U/kg/h). Preferida na insuficiência renal grave e quando se prevê procedimento.",
+    obs: "Controlar o TTPa a cada 6 h (alvo de 1,5 a 2,5 vezes o controle) e ajustar por nomograma. Plaquetas seriadas (trombocitopenia induzida por heparina). Antídoto: protamina." },
+  { cat: "Cardiovascular", nome: "Alteplase — AVC isquêmico", via: "IV", apres: "Frasco 50 mg + 50 mL de diluente (1 mg/mL); também 10 e 20 mg", kg: true,
+    fn: w => { const t = Math.min(0.9 * w, 90), b = t * 0.1;
+      return [["Dose total (0,9 mg/kg; máx. 90 mg)", fmt(t) + " mg"], ["Bólus (10%) em 1 min", fmt(b) + " mg = " + fmt(b) + " mL"], ["Infusão (90%) em 60 min", fmt(t - b) + " mg = " + fmt(t - b) + " mL/h"]]; },
+    ind: "AVC isquêmico com déficit incapacitante, até 4,5 h do início dos sintomas, sem hemorragia na TC.",
+    obs: "Principais contraindicações: hemorragia intracraniana atual ou prévia, AVC isquêmico ou TCE grave nos últimos 3 meses, PA > 185/110 mmHg não controlada, plaquetas < 100.000, INR > 1,7, heparina plena nas últimas 24 h, anticoagulante oral direto nas últimas 48 h, glicemia < 50 mg/dL, sangramento interno ativo, cirurgia de grande porte recente. Depois: manter PA < 180/105 mmHg e não dar antitrombóticos por 24 h; TC de controle." },
+  { cat: "Cardiovascular", nome: "Alteplase — IAM com supra", via: "IV", apres: "Frasco 50 mg + 50 mL de diluente (1 mg/mL)", kg: true,
+    fn: w => { const a = Math.min(0.75 * w, 50), b = Math.min(0.5 * w, 35);
+      return [["Bólus", "15 mg (15 mL)"], ["Em 30 min (0,75 mg/kg; máx. 50 mg)", fmt(a) + " mg"], ["Em 60 min (0,5 mg/kg; máx. 35 mg)", fmt(b) + " mg"], ["Total (máx. 100 mg)", fmt(15 + a + b) + " mg"]]; },
+    ind: "IAM com supra de ST até 12 h, quando a angioplastia primária não é possível em até 120 min.",
+    obs: "Contraindicações absolutas: AVC hemorrágico prévio, AVC isquêmico nos últimos 3 meses, neoplasia ou malformação intracraniana, sangramento ativo, suspeita de dissecção de aorta, TCE ou trauma facial grave nos últimos 3 meses. Associar AAS, clopidogrel e anticoagulante." },
+  { cat: "Cardiovascular", nome: "Alteplase — TEP", via: "IV", apres: "Frasco 50 mg + 50 mL de diluente (1 mg/mL)",
+    fx: [["TEP de alto risco", "100 mg em 2 h"], ["PCR por TEP", "50 mg em bólus; pode repetir em 15 min"]],
+    ind: "Tromboembolismo pulmonar com instabilidade hemodinâmica.",
+    obs: "Mesmas contraindicações da trombólise no IAM. Suspender a heparina durante a infusão e retomar depois, sem bólus." },
+  { cat: "Cardiovascular", nome: "Tenecteplase — IAM com supra", via: "IV", apres: "Frasco 40 mg ou 50 mg (5 mg/mL após reconstituir)", kg: true,
+    faixas: [ { ate: 60, txt: "30 mg (6 mL)" }, { ate: 70, txt: "35 mg (7 mL)" }, { ate: 80, txt: "40 mg (8 mL)" }, { ate: 90, txt: "45 mg (9 mL)" }, { ate: Infinity, txt: "50 mg (10 mL)" } ],
+    freq: "bólus único em 5–10 s",
+    ind: "IAM com supra de ST até 12 h, quando a angioplastia primária não é possível em tempo hábil (inclusive no pré-hospitalar).",
+    obs: "Em ≥ 75 anos, usar metade da dose. Mesmas contraindicações da alteplase no IAM. Não misturar com soluções glicosadas." },
+  { cat: "Cardiovascular", nome: "Estreptoquinase — IAM com supra", via: "IV", apres: "Frasco 750.000 ou 1.500.000 UI",
+    fx: [["Dose", "1.500.000 UI em 100 mL de SF 0,9%, em 30–60 min"]],
+    ind: "IAM com supra de ST, quando não há fibrinolítico fibrino-específico.",
+    obs: "Hipotensão durante a infusão (reduzir a velocidade) e reações alérgicas. Não repetir após uso prévio (anticorpos). Mesmas contraindicações dos demais trombolíticos." },
+  { cat: "Cardiovascular", nome: "Furosemida", via: "IV", apres: "Ampola 20 mg/2 mL (10 mg/mL)",
+    modo: "dose", min: 0.5, max: 1, conc: 10, freq: "bólus; reavaliar diurese em 1–2 h",
+    ind: "Edema agudo de pulmão e congestão na insuficiência cardíaca; hipercalemia e hipercalcemia (adjuvante).",
+    obs: "Em usuário crônico, a dose IV deve ser pelo menos igual à dose oral diária (1 a 2,5 vezes). Hipocalemia, hipomagnesemia e hipovolemia. Ototoxicidade com bólus rápido em dose alta." },
+  { cat: "Cardiovascular", nome: "Dinitrato de isossorbida sublingual", via: "SL", apres: "Comprimido sublingual 5 mg",
+    fx: [["Dose", "5 mg SL"], ["Repetir", "a cada 5 min; máx. 3 doses"]],
+    ind: "Dor anginosa na SCA; edema agudo de pulmão hipertensivo enquanto se prepara o nitrato IV.",
+    obs: "Contraindicado com PAS < 90 mmHg, infarto de ventrículo direito e uso de sildenafila (24 h) ou tadalafila (48 h)." },
+  { cat: "Cardiovascular", nome: "Captopril", via: "VO", apres: "Comprimido 25 mg",
+    fx: [["Dose", "25 mg VO"], ["Repetir", "após 1–2 h, se necessário"]],
+    ind: "Urgência hipertensiva (PA muito elevada sem lesão aguda de órgão-alvo).",
+    obs: "Não usar por via sublingual. Reduzir a PA de forma gradual, em 24–48 h. Contraindicado na gestação, na hipercalemia e na estenose bilateral de artéria renal." },
+
+  /* ================= Neurológico ================= */
+  { cat: "Neurológico", nome: "Diazepam — crise convulsiva", via: "IV", apres: "Ampola 10 mg/2 mL (5 mg/mL)",
+    modo: "dose", min: 0.15, max: 0.2, conc: 5, maxDose: 10, freq: "pode repetir 1x após 5 min",
+    ind: "Crise convulsiva e estado de mal epiléptico (1ª linha); abstinência alcoólica; agitação.",
+    obs: "IV lento, a no máximo 5 mg/min, sem diluir. Não usar IM. Depressão respiratória e hipotensão. Abstinência alcoólica: 10 mg, repetidos conforme a escala CIWA-Ar." },
+  { cat: "Neurológico", nome: "Midazolam IM — crise convulsiva", via: "IM", apres: "Ampola 5 mg/mL",
+    fx: [["> 40 kg", "10 mg IM (2 mL)"], ["13–40 kg", "5 mg IM (1 mL)"]],
+    ind: "Crise convulsiva sem acesso venoso (1ª linha).",
+    obs: "Dose única. Depressão respiratória: monitorar e ter material de via aérea." },
+  { cat: "Neurológico", nome: "Fenitoína", via: "IV", apres: "Ampola 250 mg/5 mL (50 mg/mL)",
+    modo: "dose", min: 20, max: 20, conc: 50, maxDose: 1500, freq: "dose de ataque",
+    ind: "Estado de mal epiléptico, após benzodiazepínico (2ª linha).",
+    obs: "Diluir só em SF 0,9% e infundir a no máximo 50 mg/min (25 mg/min em idosos e cardiopatas), com monitor cardíaco. Hipotensão e arritmias. Contraindicada em bradicardia sinusal e BAV de 2º/3º grau. Extravasamento causa necrose. Manutenção: 100 mg a cada 8 h." },
+  { cat: "Neurológico", nome: "Fenobarbital", via: "IV", apres: "Ampola 200 mg/2 mL (100 mg/mL)",
+    modo: "dose", min: 15, max: 20, conc: 100, freq: "dose de ataque",
+    ind: "Estado de mal epiléptico (2ª linha, alternativa à fenitoína).",
+    obs: "Infundir a 50–100 mg/min. Depressão respiratória e hipotensão, sobretudo após benzodiazepínico: preparar via aérea. A ampola de 200 mg/mL é para uso IM." },
+  { cat: "Neurológico", nome: "Manitol 20%", via: "IV", un: "g", apres: "Frasco de 250 mL a 20% (0,2 g/mL)",
+    modo: "dose", min: 0.5, max: 1, conc: 0.2, freq: "em 15–20 min",
+    ind: "Hipertensão intracraniana com sinais de herniação.",
+    obs: "Usar equipo com filtro e verificar cristais. Pode repetir 0,25–0,5 g/kg a cada 4–6 h se a osmolaridade for < 320 mOsm/L. Evitar em hipovolemia, hipotensão e anúria." },
+  { cat: "Neurológico", nome: "Haloperidol", via: "IM", apres: "Ampola 5 mg/mL (1 mL)",
+    fx: [["Dose", "2,5–5 mg IM"], ["Repetir", "após 30–60 min; máx. 20 mg/dia"], ["Idosos", "0,5–1 mg"]],
+    ind: "Agitação psicomotora e delirium hiperativo.",
+    obs: "Associação habitual: prometazina 25–50 mg IM. Prolonga o QT (a via IV é fora de bula e exige monitor). Distonia aguda: tratar com biperideno. Evitar na doença de Parkinson e na demência com corpos de Lewy. Na abstinência alcoólica, preferir benzodiazepínico." },
+
+  /* ================= Respiratório e anafilaxia ================= */
+  { cat: "Respiratório e anafilaxia", nome: "Adrenalina — anafilaxia", via: "IM", apres: "Ampola 1 mg/mL (1 mL), sem diluir",
+    fx: [["Dose", "0,3–0,5 mg (0,3–0,5 mL) IM no vasto lateral da coxa"], ["Repetir", "a cada 5–15 min, se necessário"]],
+    ind: "Anafilaxia (1ª linha, sem contraindicação absoluta).",
+    obs: "Não atrasar por anti-histamínico ou corticoide. Refratária a 2–3 doses: infusão contínua e volume. Em uso de betabloqueador sem resposta: glucagon." },
+  { cat: "Respiratório e anafilaxia", nome: "Salbutamol", via: "Inalatória",
+    ind: "Crise de asma e exacerbação de DPOC.",
+    obs: "Taquicardia, tremor e hipocalemia. Na hipercalemia: 10–20 mg por nebulização.",
+    aps: [
+      { rot: "Spray 100 mcg/jato, com espaçador", fx: [["Dose", "4–10 jatos"], ["Frequência", "a cada 20 min na 1ª hora"]] },
+      { rot: "Solução para nebulização 5 mg/mL", fx: [["Dose", "2,5–5 mg (0,5–1 mL) em 3–4 mL de SF"], ["Frequência", "a cada 20 min na 1ª hora"]] },
+    ] },
+  { cat: "Respiratório e anafilaxia", nome: "Ipratrópio", via: "Inalatória", apres: "Gotas 0,25 mg/mL (20 gotas/mL)",
+    fx: [["Dose", "0,5 mg (40 gotas = 2 mL)"], ["Frequência", "a cada 20 min, 3 doses, junto do β2"]],
+    ind: "Crise de asma moderada a grave; exacerbação de DPOC.",
+    obs: "Cautela em glaucoma de ângulo fechado (proteger os olhos) e retenção urinária." },
+  { cat: "Respiratório e anafilaxia", nome: "Hidrocortisona", via: "IV", apres: "Frasco 100 mg ou 500 mg (pó)",
+    fx: [["Asma, DPOC, anafilaxia", "200 mg IV; depois 100 mg a cada 6 h"], ["Choque séptico refratário", "50 mg IV a cada 6 h (200 mg/dia)"], ["Crise adrenal", "100 mg IV em bólus; depois 50 mg a cada 6 h"]],
+    ind: "Asma grave sem via oral, anafilaxia (adjuvante), choque séptico dependente de vasopressor, insuficiência adrenal aguda.",
+    obs: "Hiperglicemia e hipocalemia. Na anafilaxia não substitui a adrenalina." },
+  { cat: "Respiratório e anafilaxia", nome: "Metilprednisolona", via: "IV", apres: "Frasco 40 mg, 125 mg ou 500 mg (succinato)",
+    fx: [["Asma e DPOC", "40–60 mg IV 1–2x/dia"], ["Dose por peso", "1–2 mg/kg/dia"]],
+    ind: "Exacerbação grave de asma ou DPOC sem via oral.",
+    obs: "A via oral é equivalente quando possível. Hiperglicemia." },
+  { cat: "Respiratório e anafilaxia", nome: "Prednisona", via: "VO", apres: "Comprimidos de 5 e 20 mg",
+    fx: [["Asma", "40–50 mg/dia por 5–7 dias"], ["DPOC", "40 mg/dia por 5 dias"]],
+    ind: "Exacerbação de asma ou DPOC com via oral disponível.",
+    obs: "Não é preciso reduzir gradualmente em cursos de até 7–14 dias." },
+  { cat: "Respiratório e anafilaxia", nome: "Dexametasona injetável", via: "IV", apres: "Frasco-ampola 10 mg/2,5 mL (4 mg/mL); ampola 2 mg/mL",
+    fx: [["Meningite bacteriana", "0,15 mg/kg (≈ 10 mg) a cada 6 h por 4 dias, antes ou junto da 1ª dose de antibiótico"], ["Edema cerebral tumoral", "10 mg; depois 4 mg a cada 6 h"], ["COVID-19 com oxigênio", "6 mg/dia por até 10 dias"]],
+    ind: "Meningite bacteriana, edema vasogênico tumoral, COVID-19 com necessidade de oxigênio.",
+    obs: "Hiperglicemia. Sem benefício no AVC e no TCE." },
+  { cat: "Respiratório e anafilaxia", nome: "Prometazina", via: "IM", apres: "Ampola 50 mg/2 mL (25 mg/mL)",
+    fx: [["Dose", "25–50 mg IM profunda"], ["Máx.", "100 mg/dia"]],
+    ind: "Reações alérgicas (adjuvante); agitação, associada ao haloperidol.",
+    obs: "Sedação, hipotensão e efeitos anticolinérgicos. Evitar a via IV (necrose tecidual). Cautela em idosos." },
+
+  /* ================= Metabólico e eletrólitos ================= */
+  { cat: "Metabólico e eletrólitos", nome: "Glicose hipertônica — hipoglicemia", via: "IV",
+    ind: "Hipoglicemia sintomática ou com rebaixamento de consciência.",
+    obs: "Repetir a glicemia em 15 min e manter soro glicosado. Em etilistas e desnutridos, dar tiamina antes ou junto. Sem acesso venoso: glucagon 1 mg IM (disponibilidade limitada). Extravasamento causa necrose.",
+    aps: [
+      { rot: "Glicose 50% (ampola 10 mL = 5 g)", fx: [["Dose", "25 g = 50 mL (5 ampolas)"]] },
+      { rot: "Glicose 25% (ampola 10 mL = 2,5 g)", fx: [["Dose", "25 g = 100 mL (10 ampolas)"]] },
+    ] },
+  { cat: "Metabólico e eletrólitos", nome: "Insulina regular — hipercalemia", via: "IV", apres: "Frasco 100 U/mL",
+    fx: [["Dose", "10 U IV em bólus"], ["Com glicose", "25–50 g (50–100 mL de glicose 50%), se glicemia < 250 mg/dL"]],
+    ind: "Hipercalemia moderada a grave (desloca potássio para o intracelular).",
+    obs: "Início em 15 min, duração de 4–6 h. Glicemia capilar a cada hora por 4–6 h (hipoglicemia tardia, sobretudo na insuficiência renal). Associar gluconato de cálcio se houver alteração de ECG, salbutamol inalatório e medidas de remoção." },
+  { cat: "Metabólico e eletrólitos", nome: "Insulina regular — cetoacidose e estado hiperosmolar", via: "IV contínuo", apres: "Frasco 100 U/mL",
+    ind: "Cetoacidose diabética e estado hiperosmolar hiperglicêmico.",
+    obs: "Só iniciar com potássio ≥ 3,3 mEq/L e após o início da hidratação. Dose habitual de 0,1 U/kg/h (bólus de 0,1 U/kg opcional). Desprezar 20–50 mL pelo equipo. Meta de queda de 50–70 mg/dL por hora. Com glicemia < 200–250 mg/dL: reduzir para 0,02–0,05 U/kg/h e associar soro glicosado.",
+    aps: [
+      { rot: "100 U em 100 mL (1 U/mL)", inf: { un: "U/kg/h", min: 0.05, max: 0.14, sol: 1, prep: "100 U (1 mL) + 99 mL de SF 0,9% = 100 mL (1 U/mL)" } },
+      { rot: "50 U em 250 mL (0,2 U/mL)", inf: { un: "U/kg/h", min: 0.05, max: 0.14, sol: 0.2, prep: "50 U (0,5 mL) + 250 mL de SF 0,9% (0,2 U/mL)" } },
+    ] },
+  { cat: "Metabólico e eletrólitos", nome: "Cloreto de potássio", via: "IV",
+    ind: "Hipocalemia.",
+    obs: "Nunca em bólus. Veia periférica: até 10 mEq/h, em concentração de até 40 mEq/L. Acesso central: até 20 mEq/h (até 40 mEq/h na hipocalemia grave com arritmia, com monitor). Diluir em SF (soro glicosado reduz o potássio). Corrigir o magnésio junto.",
+    aps: [
+      { rot: "KCl 19,1% (2,5 mEq/mL; ampola 10 mL = 25 mEq)", fx: [["Exemplo periférico", "40 mEq (16 mL) em 1.000 mL de SF, a até 250 mL/h"], ["Exemplo central", "40 mEq (16 mL) em 250 mL de SF, a até 125 mL/h"]] },
+      { rot: "KCl 10% (1,34 mEq/mL; ampola 10 mL = 13,4 mEq)", fx: [["Exemplo periférico", "40 mEq (30 mL) em 1.000 mL de SF, a até 250 mL/h"], ["Exemplo central", "40 mEq (30 mL) em 250 mL de SF, a até 125 mL/h"]] },
+    ] },
+  { cat: "Metabólico e eletrólitos", nome: "Gluconato de cálcio 10%", via: "IV", apres: "Ampola 10 mL (1 g; 100 mg/mL)",
+    fx: [["Hipercalemia com ECG alterado", "10 mL (1 g) IV em 2–3 min; repetir em 5 min se o ECG não melhorar"], ["Hipocalcemia sintomática", "10–20 mL (1–2 g) em 10–20 min"]],
+    ind: "Estabilização de membrana na hipercalemia; hipocalcemia sintomática; intoxicação por bloqueador de canal de cálcio; hipermagnesemia.",
+    obs: "Efeito em minutos, duração de 30–60 min: não reduz o potássio. Não misturar com bicarbonato. Em uso de digoxina, infundir lentamente (20–30 min). Extravasamento causa necrose." },
+  { cat: "Metabólico e eletrólitos", nome: "Bicarbonato de sódio 8,4%", via: "IV", un: "mEq", apres: "Solução a 8,4% (1 mEq/mL)",
+    modo: "dose", min: 1, max: 2, conc: 1, freq: "bólus; repetir conforme gasometria ou ECG",
+    ind: "Intoxicação por antidepressivo tricíclico com QRS alargado; hipercalemia com acidose; acidose metabólica grave (pH < 7,1); PCR por hipercalemia ou tricíclico.",
+    obs: "Hipernatremia, hipocalemia, alcalose e sobrecarga de volume. Não infundir na mesma via que cálcio ou catecolaminas." },
+  { cat: "Metabólico e eletrólitos", nome: "Sulfato de magnésio", via: "IV",
+    ind: "Torsades de pointes; crise de asma grave; eclâmpsia e pré-eclâmpsia grave; hipomagnesemia.",
+    obs: "Monitorar reflexo patelar, frequência respiratória e diurese; suspender se arreflexia ou FR < 12. Reduzir na insuficiência renal. Antídoto: gluconato de cálcio 1 g IV.",
+    aps: [
+      { rot: "MgSO₄ 10% (1 g = 10 mL)", fx: [["Torsades / PCR", "1–2 g (10–20 mL) em 5–20 min; em bólus na PCR"], ["Asma grave", "2 g (20 mL) em 100 mL de SF, em 20 min"], ["Eclâmpsia — ataque", "4 g (40 mL) em 15–20 min"], ["Eclâmpsia — manutenção", "1–2 g/h"]] },
+      { rot: "MgSO₄ 50% (1 g = 2 mL)", fx: [["Torsades / PCR", "1–2 g (2–4 mL) diluídos em 10 mL, em 5–20 min; em bólus na PCR"], ["Asma grave", "2 g (4 mL) em 100 mL de SF, em 20 min"], ["Eclâmpsia — ataque", "4 g (8 mL) diluídos em 12 mL de AD, em 15–20 min"], ["Eclâmpsia — manutenção", "1–2 g/h"]] },
+    ] },
+  { cat: "Metabólico e eletrólitos", nome: "Cloreto de sódio hipertônico 3%", via: "IV", apres: "Preparo: 445 mL de SF 0,9% + 55 mL de NaCl 20% = 500 mL a ≈ 3%",
+    fx: [["Hiponatremia grave sintomática", "100–150 mL em 10–20 min; repetir até 2–3 vezes"], ["Hipertensão intracraniana", "250 mL (3–5 mL/kg) em 15–30 min"]],
+    ind: "Hiponatremia com convulsão, coma ou sinais de herniação; hipertensão intracraniana.",
+    obs: "Meta na hiponatremia: elevar o sódio em 4–6 mEq/L nas primeiras horas, sem passar de 8–10 mEq/L em 24 h (desmielinização osmótica). Dosar o sódio a cada 2–4 h. Preferir acesso central em infusão prolongada." },
+  { cat: "Metabólico e eletrólitos", nome: "Poliestirenossulfonato de cálcio", via: "VO", apres: "Envelope 30 g (pó)",
+    fx: [["Dose", "15–30 g VO, diluídos em água"], ["Frequência", "3–4x/dia"]],
+    ind: "Hipercalemia (remoção de potássio, efeito em horas).",
+    obs: "Não serve para o tratamento imediato. Constipação e risco de necrose intestinal: evitar em íleo, obstrução e pós-operatório abdominal." },
+  { cat: "Metabólico e eletrólitos", nome: "Tiamina", via: "IV / IM", apres: "Ampola 100 mg/mL (1 mL)",
+    fx: [["Profilaxia", "100 mg IV ou IM, antes ou junto da glicose"], ["Encefalopatia de Wernicke", "500 mg IV a cada 8 h por 2–3 dias, em 100 mL de SF, em 30 min"]],
+    ind: "Etilistas e desnutridos que receberão glicose; suspeita de encefalopatia de Wernicke.",
+    obs: "Reação anafilactoide rara com a via IV rápida." },
+
+  /* ================= Antídotos e reversores ================= */
+  { cat: "Antídotos e reversores", nome: "Naloxona", via: "IV / IM / SC", apres: "Ampola 0,4 mg/mL (1 mL)",
+    fx: [["Dose", "0,4–2 mg IV"], ["Dependente de opioide", "0,04–0,1 mg, titulando"], ["Repetir", "a cada 2–3 min; máx. 10 mg"]],
+    ind: "Depressão respiratória por opioide.",
+    obs: "Meia-vida mais curta que a de vários opioides: observar por recorrência; se necessário, infusão de 2/3 da dose eficaz por hora. Pode precipitar abstinência, edema pulmonar e agitação." },
+  { cat: "Antídotos e reversores", nome: "Flumazenil", via: "IV", apres: "Ampola 0,5 mg/5 mL (0,1 mg/mL)",
+    fx: [["Dose inicial", "0,2 mg (2 mL) IV em 15–30 s"], ["Repetir", "0,1–0,2 mg a cada 1 min; máx. 1 mg"]],
+    ind: "Reversão de sedação por benzodiazepínico (iatrogênica ou em procedimento).",
+    obs: "Contraindicado em usuários crônicos de benzodiazepínico, epilepsia e coingestão de tricíclicos ou outras drogas pró-convulsivantes (risco de convulsão). Ressedação em 1–2 h." },
+  { cat: "Antídotos e reversores", nome: "Atropina — organofosforados e carbamatos", via: "IV", apres: "Ampola 0,25 mg/mL ou 0,5 mg/mL",
+    fx: [["Dose inicial", "1–2 mg IV (2–4 mg nos casos graves)"], ["Repetir", "dobrar a dose a cada 3–5 min até secar as secreções brônquicas"], ["Manutenção", "infusão de 10–20% da dose total de ataque por hora"]],
+    ind: "Síndrome colinérgica por inibidor da colinesterase.",
+    obs: "O alvo é pulmão limpo, FC > 80 e PAS > 80, não a midríase. Podem ser necessárias dezenas de ampolas. Descontaminar o paciente e proteger a equipe." },
+  { cat: "Antídotos e reversores", nome: "Acetilcisteína IV — paracetamol", via: "IV", apres: "Ampola 300 mg/3 mL (100 mg/mL)", kg: true,
+    fn: w => { const p = Math.min(w, 100), l = (k, vol, t) => fmt(k * p) + " mg = " + fmt(k * p / 100) + " mL em " + vol + " mL de SG 5%, em " + t;
+      return [["1ª etapa (150 mg/kg)", l(150, 200, "60 min")], ["2ª etapa (50 mg/kg)", l(50, 500, "4 h")], ["3ª etapa (100 mg/kg)", l(100, "1.000", "16 h")]]; },
+    ind: "Intoxicação por paracetamol com nível acima da linha de tratamento do nomograma, ingestão > 150 mg/kg (ou > 7,5–10 g) sem nível disponível, ou hepatotoxicidade.",
+    obs: "Cálculo com peso máximo de 100 kg. Reação anafilactoide (rubor, urticária, broncoespasmo), sobretudo na 1ª etapa: interromper, tratar e reiniciar mais lentamente. Idealmente até 8 h da ingestão." },
+  { cat: "Antídotos e reversores", nome: "Carvão ativado", via: "VO / SNG", un: "g", apres: "Pó (diluir em 8 mL de água por grama)",
+    modo: "dose", min: 1, max: 1, maxDose: 50, freq: "dose única, até 1–2 h da ingestão",
+    ind: "Ingestão recente de dose tóxica de substância adsorvível.",
+    obs: "Contraindicado com via aérea desprotegida, rebaixamento de consciência sem intubação, ingestão de cáusticos ou hidrocarbonetos, íleo ou obstrução. Não adsorve ferro, lítio, álcoois e metais." },
+  { cat: "Antídotos e reversores", nome: "Fitomenadiona (vitamina K1)", via: "IV / VO", apres: "Ampola 10 mg/mL (1 mL)",
+    fx: [["Sangramento grave por varfarina", "5–10 mg IV lento, em 50 mL de SF, em 20–30 min"], ["INR > 10 sem sangramento", "2,5–5 mg VO"]],
+    ind: "Reversão do efeito de antagonista da vitamina K.",
+    obs: "Efeito em 6–12 h: no sangramento grave, associar complexo protrombínico (25–50 U/kg) ou plasma fresco (15 mL/kg). Reação anafilactoide com a via IV rápida." },
+  { cat: "Antídotos e reversores", nome: "Protamina", via: "IV", apres: "Ampola 50 mg/5 mL (10 mg/mL)",
+    fx: [["Heparina não fracionada", "1 mg para cada 100 U recebidas nas últimas 2–3 h"], ["Enoxaparina (< 8 h)", "1 mg para cada 1 mg de enoxaparina"], ["Máx.", "50 mg por dose, a no máximo 5 mg/min"]],
+    ind: "Reversão de heparina em sangramento grave.",
+    obs: "Hipotensão, bradicardia e anafilaxia (maior risco em alérgicos a peixe e usuários de insulina NPH). Reverte só parcialmente a enoxaparina." },
+  { cat: "Antídotos e reversores", nome: "Biperideno", via: "IM / IV", apres: "Ampola 5 mg/mL (1 mL)",
+    fx: [["Dose", "5 mg IM ou IV lento"], ["Repetir", "após 30 min; máx. 4 doses em 24 h"]],
+    ind: "Distonia aguda e reação extrapiramidal por antipsicótico, metoclopramida ou bromoprida.",
+    obs: "Efeitos anticolinérgicos. Evitar em glaucoma de ângulo fechado e retenção urinária." },
+
+  /* ================= Sangramento ================= */
+  { cat: "Sangramento", nome: "Ácido tranexâmico", via: "IV", apres: "Ampola 250 mg/5 mL (50 mg/mL)",
+    fx: [["Trauma (até 3 h)", "1 g (20 mL = 4 ampolas) em 100 mL de SF, em 10 min; depois 1 g em 8 h"], ["Hemorragia pós-parto", "1 g em 10 min; repetir após 30 min se persistir"]],
+    ind: "Trauma com sangramento significativo ou risco dele, nas primeiras 3 h; hemorragia pós-parto.",
+    obs: "Sem benefício na hemorragia digestiva. Contraindicado em trombose ativa. Convulsão em doses altas; ajustar na insuficiência renal. Bólus rápido causa hipotensão." },
+  { cat: "Sangramento", nome: "Omeprazol injetável", via: "IV", apres: "Frasco 40 mg (pó) + diluente",
+    fx: [["Hemorragia digestiva alta", "80 mg IV em bólus; depois 40 mg a cada 12 h (ou 8 mg/h por 72 h)"], ["Outras indicações", "40 mg IV 1x/dia"]],
+    ind: "Hemorragia digestiva alta não varicosa; profilaxia de úlcera de estresse em paciente de risco.",
+    obs: "Não atrasa a endoscopia. Usar apenas o diluente próprio." },
+  { cat: "Sangramento", nome: "Terlipressina", via: "IV", apres: "Frasco 1 mg (pó)",
+    fx: [["Dose", "2 mg IV em bólus a cada 4 h (1 mg se < 50 kg; 1,5 mg de 50 a 70 kg)"], ["Após controle", "1 mg a cada 4 h, até 5 dias"]],
+    ind: "Hemorragia digestiva alta varicosa; síndrome hepatorrenal.",
+    obs: "Contraindicada em doença coronariana, arterial periférica e arritmias graves. Isquemia, hiponatremia e bradicardia." },
+  { cat: "Sangramento", nome: "Octreotida", via: "IV", apres: "Ampola 0,1 mg/mL ou 0,5 mg/mL (1 mL)",
+    fx: [["Bólus", "50 mcg IV"]],
+    inf: { un: "mcg/h", min: 25, max: 50, sol: 2, prep: "500 mcg + 250 mL de SF 0,9% (2 mcg/mL)" },
+    ind: "Hemorragia digestiva alta varicosa (alternativa à terlipressina), por 2–5 dias.",
+    obs: "Hiperglicemia ou hipoglicemia, bradicardia." },
+];
+
+ADULTO.forEach(m => { m.chave = "A:" + m.nome; });
+
 const DOMI = "Uso domiciliar";
-const CATS = ["Todos", DOMI].concat(CATS_MED, ["Tópicos"]);
+let modoApp = "ped";                       // "ped" = pediatria | "adu" = adulto
+const listaAtual = () => modoApp === "ped" ? MEDS : ADULTO;
+const catsMed = () => listaAtual().map(m => m.cat).filter((c, k, a) => a.indexOf(c) === k);
+const cats = () => modoApp === "ped" ? ["Todos", DOMI].concat(catsMed(), ["Tópicos"]) : ["Todos"].concat(catsMed());
+const chave = m => m.chave || m.nome;
 
 /* ---------- Formatação ---------- */
 function fmt(n) {
@@ -890,7 +1327,7 @@ function comAlvo(nome, rx) {
 /* Funde o medicamento com a apresentação escolhida. */
 function efetivo(m) {
   if (!m.aps) return m.rx && m.rx.alvos ? Object.assign({}, m, { rx: comAlvo(m.nome, m.rx) }) : m;
-  const ap = m.aps[apSel[m.nome] || 0];
+  const ap = m.aps[apSel[chave(m)] || 0];
   const e = Object.assign({}, m, ap);
   e.apres = ap.rot;
   if (m.rx) e.rx = comAlvo(m.nome, Object.assign({}, m.rx, ap.rx));
@@ -936,6 +1373,7 @@ function calcular(m, w, i) {
     const fx = m.faixas.filter(x => w < x.ate)[0];
     return { linhas: [["Dose", fx.txt], ["Frequência", m.freq]] };
   }
+  if (m.min == null) return { linhas: [] };
   const un = m.un || "mg";
   const f = faixaDose(m, w, i);
   const linhas = [["Dose", faixa(f.a, f.b, un)]];
@@ -965,6 +1403,17 @@ function regra(m, i) {
   if (m.teto) tetos.push("teto por " + (m.tetoIdade ? "idade" : "peso/idade"));
   return r + (tetos.length ? " · " + tetos.join(" · ") : "");
 }
+
+/* ---------- Infusão contínua (seção adulto) ---------- */
+const infSel = {};   // chave do medicamento -> dose desejada digitada
+
+function fmt3(n) { return n.toLocaleString("pt-BR", { maximumSignificantDigits: 3 }); }
+/* Fator que converte dose (na unidade de `un`) em unidade de massa por hora. */
+function fatorInf(inf, w) { return (inf.un.indexOf("/kg") >= 0 ? w : 1) * (/\/min$/.test(inf.un) ? 60 : 1); }
+function vazao(inf, dose, w) { return dose * fatorInf(inf, w) / inf.sol; }
+const precisaPesoInf = inf => inf.un.indexOf("/kg") >= 0;
+/* O bólus deste medicamento depende do peso? */
+const precisaPeso = m => !!(m.kg || m.faixas || (m.modo === "dose" && m.min != null));
 
 /* ---------- Receita ---------- */
 function duracao(m) {
@@ -1052,7 +1501,8 @@ function lerEntradas() {
 
 function montarChips() {
   const box = $("chips");
-  CATS.forEach(c => {
+  box.textContent = "";
+  cats().forEach(c => {
     const b = el("button", "chip" + (c === catAtual ? " on" : ""), c);
     b.type = "button";
     b.onclick = () => {
@@ -1082,6 +1532,26 @@ function botaoRx(nome, habilitado) {
   return b;
 }
 
+function blocoInfusao(m, w, pesoOk) {
+  const inf = m.inf, box = el("div", "res inf"), k = chave(m);
+  const linha = (a, b, big) => { const ln = el("div", "line" + (big ? " big" : "")); ln.appendChild(el("span", "k", a)); ln.appendChild(el("span", "v", b)); box.appendChild(ln); return ln; };
+  linha("Preparo", inf.prep).className += " fx";
+  if (precisaPesoInf(inf) && !pesoOk) { linha("Infusão", fmt(inf.min) + "–" + fmt(inf.max) + " " + inf.un); box.appendChild(el("span", "tag warn", "Digite o peso para calcular a vazão")); return box; }
+  linha("Faixa (" + fmt(inf.min) + "–" + fmt(inf.max) + " " + inf.un + ")", faixa(vazao(inf, inf.min, w), vazao(inf, inf.max, w), "mL/h"), true);
+  linha("1 mL/h equivale a", fmt3(inf.sol / fatorInf(inf, w)) + " " + inf.un);
+  const ln = el("div", "line"), rot = el("label", "k", "Dose desejada (" + inf.un + ")"), campo = el("input"), saida = el("span", "v");
+  campo.type = "text"; campo.setAttribute("inputmode", "decimal"); campo.className = "dose"; campo.id = "inf-" + k.replace(/[^a-zA-Z0-9]/g, ""); rot.htmlFor = campo.id;
+  campo.value = infSel[k] || "";
+  const atualiza = () => {
+    infSel[k] = campo.value; const d = num(campo.value);
+    saida.textContent = d == null ? "—" : fmt(vazao(inf, d, w)) + " mL/h" + (d < inf.min || d > inf.max ? " (fora da faixa)" : "");
+  };
+  campo.addEventListener("input", atualiza); atualiza();
+  const esq = el("span", "k"); esq.appendChild(rot); esq.appendChild(campo);
+  ln.appendChild(esq); ln.appendChild(saida); box.appendChild(ln);
+  return box;
+}
+
 function cartao(m0, w, i, pesoOk) {
   const m = efetivo(m0);
   const card = el("div", "card");
@@ -1090,11 +1560,18 @@ function cartao(m0, w, i, pesoOk) {
   card.appendChild(h);
   const r = regra(m, i);
   if (m0.aps && m0.aps.length > 1) {
-    card.appendChild(seletor(m0.aps.map(a => a.rot), apSel[m.nome] || 0, "Apresentação de " + m.nome, k => { apSel[m.nome] = k; durSel[m.nome] = 0; render(); }));
+    card.appendChild(seletor(m0.aps.map(a => a.rot), apSel[chave(m)] || 0, "Apresentação de " + m.nome, k => { apSel[chave(m)] = k; durSel[m.nome] = 0; render(); }));
     if (r) card.appendChild(el("div", "apres", r));
   } else card.appendChild(el("div", "apres", m.apres + (r ? " — " + r : "")));
 
-  if (pesoOk) {
+  if (m.ind) { const d = el("div", "obs ind"); d.appendChild(el("strong", null, "Indicação: ")); d.appendChild(document.createTextNode(m.ind)); card.appendChild(d); }
+  if (m.fx) {
+    const box = el("div", "res");
+    m.fx.forEach((l, k) => { const ln = el("div", "line fx" + (k === 0 ? " big" : "")); ln.appendChild(el("span", "k", l[0])); ln.appendChild(el("span", "v", l[1])); box.appendChild(ln); });
+    card.appendChild(box);
+  }
+  if (precisaPeso(m) && !pesoOk && modoApp === "adu") card.appendChild(el("span", "tag warn", "Digite o peso para calcular o bólus"));
+  if (pesoOk && (modoApp === "ped" || precisaPeso(m))) {
     const res = calcular(m, w, i);
     const box = el("div", "res");
     const temVol = res.linhas.some(l => l[0] === "Volume" || l[0] === "Unidades");
@@ -1109,6 +1586,7 @@ function cartao(m0, w, i, pesoOk) {
     if (res.teto) card.appendChild(el("span", "tag warn", "Dose máxima atingida"));
     if (res.piso) card.appendChild(el("span", "tag warn", "Dose mínima aplicada"));
   }
+  if (m.inf) card.appendChild(blocoInfusao(m, w, pesoOk));
   if (m.tetoIdade && i == null) card.appendChild(el("span", "tag warn", "Teto pediátrico: informe a idade"));
   if (m.idadeMin) {
     const abaixo = i != null && i < m.idadeMin;
@@ -1116,7 +1594,7 @@ function cartao(m0, w, i, pesoOk) {
   }
   (m.tags || []).forEach(t => card.appendChild(el("span", "tag warn", t)));
   if (m.obs || m.obsAp) card.appendChild(el("div", "obs", [m.obs, m.obsAp].filter(Boolean).join(" ")));
-  if (m.fonte || m.nv) card.appendChild(el("div", "fonte", (m.fonte ? "Fonte: " + m.fonte : "") + (m.nv ? " Não verificado em fonte: " + m.nv : "")));
+  if (m.sus || m.fonte || m.nv) card.appendChild(el("div", "fonte", [m.sus ? "SUS: " + m.sus : "", m.fonte ? "Fonte: " + m.fonte : "", m.nv ? "Não verificado em fonte: " + m.nv : ""].filter(Boolean).join(" ")));
   if (m.rx) {
     if (m.rx.alvos)
       card.appendChild(seletor(m.rx.alvos.map(d => "Receita: " + d[1]), alvoSel[m.nome] || 0, "Dose na receita", k => { alvoSel[m.nome] = k; render(); }));
@@ -1134,21 +1612,24 @@ function render() {
   const alertas = $("alertas");
   alertas.textContent = "";
   if ($("peso").value.trim() && w == null) alertas.appendChild(el("div", "alert danger", "Peso inválido."));
-  if (w != null && w > 150) alertas.appendChild(el("div", "alert danger", "Peso acima de 150 kg: confira o valor digitado."));
-  if (w != null && w < 3) alertas.appendChild(el("div", "alert danger", "Peso < 3 kg: provável neonato ou prematuro — esta calculadora não se aplica."));
-  if (i != null && i < 1) alertas.appendChild(el("div", "alert danger", "Neonato: doses e intervalos são diferentes — esta calculadora não se aplica."));
-  if (w != null && w >= 40 && w <= 150) alertas.appendChild(el("div", "alert warn", "Peso ≥ 40 kg: em geral usa-se a dose de adulto. Os tetos por dose já limitam o cálculo, mas confira."));
-  const pesoOk = w != null && w <= 150;
-  if (pesoOk && i == null) alertas.appendChild(el("div", "alert warn", "Informe a idade: vários tetos e doses dependem dela (oseltamivir, prednisolona, adrenalina, anti-histamínicos e outros)."));
+  if (w != null && w > (modoApp === "ped" ? 150 : 300)) alertas.appendChild(el("div", "alert danger", "Peso acima de 150 kg: confira o valor digitado."));
+  if (modoApp === "ped" && w != null && w < 3) alertas.appendChild(el("div", "alert danger", "Peso < 3 kg: provável neonato ou prematuro — esta calculadora não se aplica."));
+  if (modoApp === "ped" && i != null && i < 1) alertas.appendChild(el("div", "alert danger", "Neonato: doses e intervalos são diferentes — esta calculadora não se aplica."));
+  const ped = modoApp === "ped";
+  if (ped && w != null && w >= 40 && w <= 150) alertas.appendChild(el("div", "alert warn", "Peso ≥ 40 kg: em geral usa-se a dose de adulto. Os tetos por dose já limitam o cálculo, mas confira."));
+  if (!ped && w != null && w < 30) alertas.appendChild(el("div", "alert danger", "Modo adulto com peso < 30 kg: confira o peso. Para crianças, use o modo Pediatria."));
+  const pesoOk = w != null && w <= (ped ? 150 : 300);
+  if (ped && pesoOk && i == null) alertas.appendChild(el("div", "alert warn", "Informe a idade: vários tetos e doses dependem dela (oseltamivir, prednisolona, adrenalina, anti-histamínicos e outros)."));
+  if (!ped && !pesoOk && !alertas.children.length) alertas.appendChild(el("div", "alert warn", "Doses fixas já aparecem. Digite o peso para as doses por kg e para a vazão das infusões por kg."));
 
   const lista = $("lista");
   lista.textContent = "";
   let total = 0;
 
-  CATS_MED.forEach(cat => {
+  catsMed().forEach(cat => {
     if (catAtual !== "Todos" && catAtual !== DOMI && catAtual !== cat) return;
-    const itens = MEDS.filter(m => m.cat === cat && (catAtual !== DOMI || m.rx) &&
-      (!q || semAcento(m.nome + " " + (m.apres || "") + " " + (m.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0));
+    const itens = listaAtual().filter(m => m.cat === cat && (catAtual !== DOMI || m.rx) &&
+      (!q || semAcento(m.nome + " " + (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0));
     if (!itens.length) return;
     lista.appendChild(el("h2", null, cat));
     const grade = el("div", "grade");
@@ -1156,7 +1637,7 @@ function render() {
     lista.appendChild(grade);
   });
 
-  if (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos") {
+  if (ped && (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos")) {
     const itens = TOPICOS.filter(t => !q || semAcento(t[0] + " " + t[1]).indexOf(q) >= 0);
     if (itens.length) {
       total += itens.length;
@@ -1175,11 +1656,11 @@ function render() {
   }
 
   if (!total) lista.appendChild(el("div", "empty", "Nenhum medicamento encontrado."));
-  else if (!pesoOk && !alertas.children.length) alertas.appendChild(el("div", "alert warn", "Digite o peso para calcular as doses."));
+  else if (ped && !pesoOk && !alertas.children.length) alertas.appendChild(el("div", "alert warn", "Digite o peso para calcular as doses."));
 
   /* Receita: sempre refeita a partir dos itens marcados. */
   const n = contaSel();
-  document.body.className = n ? "temrx" : "";
+  document.body.className = (ped ? "" : "adulto ") + (n && ped ? "temrx" : "");
   $("abrirRx").textContent = "Ver receita (" + n + ")";
   $("rxTexto").value = n ? gerarReceita(w, i) : "";
   $("rxInfo").textContent = n ? "Calculada para " + (w ? fmt(w) + " kg" : "peso não informado") + (i != null ? ", " + idadeTxt(i) : "") +
@@ -1202,6 +1683,16 @@ $("imprimirRx").onclick = () => { $("impressao").textContent = $("rxTexto").valu
 
 function medirCabecalho() { document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); }
 window.addEventListener("resize", medirCabecalho);
+
+function trocarModo(novo) {
+  modoApp = novo; catAtual = "Todos";
+  $("modoPed").className = "btn" + (novo === "ped" ? " on" : "");
+  $("modoAdu").className = "btn" + (novo === "adu" ? " on" : "");
+  $("busca").placeholder = novo === "ped" ? "ex.: amoxicilina" : "ex.: noradrenalina, hipercalemia";
+  montarChips(); render(); medirCabecalho(); window.scrollTo(0, 0);
+}
+$("modoPed").onclick = () => trocarModo("ped");
+$("modoAdu").onclick = () => trocarModo("adu");
 
 montarChips();
 ["peso", "idade", "busca"].forEach(id => $(id).addEventListener("input", render));
