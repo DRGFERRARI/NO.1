@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Doses PS">
+<meta name="theme-color" content="#0b5cab">
+<title>Doses Pediátricas — PS</title>
+<style>
+  :root {
+    --bg: #f3f5f8; --card: #ffffff; --text: #16202b; --muted: #5d6b7a;
+    --line: #dde3ea; --accent: #0b5cab; --accent-soft: #e4effb;
+    --warn-bg: #fff4d6; --warn-text: #6b4a00; --danger-bg: #fde5e5; --danger-text: #8f1717;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151b; --card: #1a222c; --text: #e8edf2; --muted: #9aa8b6;
+      --line: #2b3643; --accent: #6db3ff; --accent-soft: #1d3248;
+      --warn-bg: #3d3210; --warn-text: #ffdf8a; --danger-bg: #4a1c1c; --danger-text: #ffb3b3;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .inputs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; flex: 1 1 110px; min-width: 0; }
+  .field label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .field .row { display: flex; gap: 4px; }
+  input, select {
+    font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  #peso { font-size: 20px; font-weight: 700; }
+  select { width: auto; flex: 0 0 auto; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+    border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .chip.on { color: #06121f; } }
+  main { padding: 12px 14px calc(30px + env(safe-area-inset-bottom)); }
+  .alert { border-radius: 10px; padding: 9px 12px; font-size: 14px; margin: 0 0 10px; }
+  .alert.warn { background: var(--warn-bg); color: var(--warn-text); }
+  .alert.danger { background: var(--danger-bg); color: var(--danger-text); }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 2px 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .card h3 { margin: 0; font-size: 16px; }
+  .via {
+    display: inline-block; font-size: 11px; font-weight: 700; background: var(--accent-soft);
+    color: var(--accent); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px;
+  }
+  .apres { font-size: 13px; color: var(--muted); margin: 2px 0 8px; }
+  .res { border-top: 1px dashed var(--line); padding-top: 8px; }
+  .line { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+  .line .k { color: var(--muted); font-size: 14px; flex: 0 0 auto; }
+  .line .v { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+  .line.big .v { font-size: 19px; color: var(--accent); }
+  .obs { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .tag { display: inline-block; font-size: 12px; border-radius: 6px; padding: 2px 7px; margin: 6px 6px 0 0; }
+  .tag.warn { background: var(--warn-bg); color: var(--warn-text); }
+  .tag.danger { background: var(--danger-bg); color: var(--danger-text); font-weight: 700; }
+  .empty { color: var(--muted); text-align: center; padding: 30px 10px; }
+  ul.ref { margin: 0; padding-left: 18px; font-size: 14px; }
+  ul.ref li { margin-bottom: 6px; }
+  footer { font-size: 12px; color: var(--muted); margin-top: 22px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Doses Pediátricas — PS</h1>
+    <div class="inputs">
+      <div class="field">
+        <label for="peso">Peso (kg)</label>
+        <input id="peso" type="text" inputmode="decimal" placeholder="ex.: 12,5" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="idade">Idade (opcional)</label>
+        <div class="row">
+          <input id="idade" type="text" inputmode="decimal" placeholder="—" autocomplete="off">
+          <select id="idadeUn" aria-label="Unidade da idade"><option value="a">anos</option><option value="m">meses</option></select>
+        </div>
+      </div>
+      <div class="field" style="flex-basis:100%">
+        <label for="busca">Buscar medicamento</label>
+        <input id="busca" type="search" placeholder="ex.: amoxicilina" autocomplete="off">
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div id="alertas"></div>
+    <div id="lista"></div>
+    <footer>
+      Ferramenta de apoio para médicos. Não substitui bula, protocolo institucional nem julgamento clínico.
+      Confira sempre a concentração do frasco/ampola disponível, a indicação, a função renal/hepática e alergias.
+      Neonatos (&lt; 28 dias) estão fora do escopo. Os dados ficam no bloco <code>MEDS</code> deste arquivo, para revisão.
+    </footer>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+/* ====================================================================
+   TABELA DE MEDICAMENTOS — revise aqui.
+   Campos:
+     modo: "dose" = min/max em unidade/kg/DOSE | "dia" = min/max em unidade/kg/DIA, dividido em `div` tomadas
+     conc: concentração em unidade/mL (para calcular volume)   gotas: gotas por mL
+     minDose / maxDose: piso e teto POR DOSE                    maxDia: teto diário
+     idadeMin: idade mínima em meses                            un: unidade (padrão "mg")
+     faixas: doses fixas por faixa de peso [{ate: kg (exclusivo), txt}]
+     fn: cálculo próprio (retorna linhas [rótulo, valor])
+   ==================================================================== */
+const MEDS = [
+  /* ---------- Analgésicos / antitérmicos ---------- */
+  { cat: "Analgésicos", nome: "Dipirona gotas", via: "VO", apres: "500 mg/mL (≈ 20 gotas/mL; 25 mg/gota)",
+    modo: "dose", min: 10, max: 25, conc: 500, gotas: 20, maxDose: 1000, freq: "6/6 h", idadeMin: 3,
+    obs: "Regra prática: até 1 gota/kg/dose (máx. 40 gotas). Não usar em < 3 meses ou < 5 kg." },
+  { cat: "Analgésicos", nome: "Dipirona solução oral", via: "VO", apres: "50 mg/mL",
+    modo: "dose", min: 10, max: 25, conc: 50, maxDose: 1000, freq: "6/6 h", idadeMin: 3,
+    obs: "Não usar em < 3 meses ou < 5 kg." },
+  { cat: "Analgésicos", nome: "Dipirona injetável", via: "IV / IM", apres: "500 mg/mL (ampola 2 mL)",
+    modo: "dose", min: 10, max: 25, conc: 500, maxDose: 1000, freq: "6/6 h", idadeMin: 3,
+    obs: "IV lento (≤ 1 mL/min), diluído; risco de hipotensão. Em lactentes de 3–11 meses, a bula orienta apenas via IM." },
+  { cat: "Analgésicos", nome: "Paracetamol gotas", via: "VO", apres: "200 mg/mL (≈ 15 gotas/mL)",
+    modo: "dose", min: 10, max: 15, conc: 200, gotas: 15, maxDose: 750, freq: "4/4 a 6/6 h (máx. 5 doses/dia)",
+    obs: "Máx. 75 mg/kg/dia (não exceder 4 g/dia). Regra de bula: 1 gota/kg/dose, máx. 35 gotas." },
+  { cat: "Analgésicos", nome: "Ibuprofeno gotas", via: "VO", apres: "50 mg/mL (10 gotas/mL; 5 mg/gota)",
+    modo: "dose", min: 5, max: 10, conc: 50, gotas: 10, maxDose: 400, freq: "6/6 a 8/8 h", idadeMin: 6,
+    obs: "Máx. 40 mg/kg/dia. Bula das gotas: máx. 40 gotas (200 mg) por dose em < 12 anos. Evitar na suspeita de dengue, desidratação, doença renal ou sangramento. Existe também frasco de 100 mg/mL: conferir." },
+  { cat: "Analgésicos", nome: "Morfina", via: "IV", apres: "Ampola 10 mg/mL — diluir 1 mL + 9 mL SF = 1 mg/mL",
+    modo: "dose", min: 0.05, max: 0.1, conc: 1, maxDose: 5, freq: "até 4/4 h, titulando", idadeMin: 6,
+    obs: "Volume calculado para a solução DILUÍDA (1 mg/mL). IV lento, com monitorização; naloxona disponível. Em < 6 meses, reduzir dose e monitorizar apneia." },
+
+  /* ---------- Antibióticos VO ---------- */
+  { cat: "Antibióticos VO", nome: "Amoxicilina — dose padrão", via: "VO", apres: "250 mg/5 mL (50 mg/mL)",
+    modo: "dia", min: 50, max: 50, div: 3, conc: 50, maxDose: 500, freq: "8/8 h",
+    obs: "Pode ser dividida em 12/12 h. Faringoamigdalite estreptocócica: 50 mg/kg/dia (máx. 1 g/dia) por 10 dias." },
+  { cat: "Antibióticos VO", nome: "Amoxicilina — dose alta", via: "VO", apres: "250 mg/5 mL (50 mg/mL)",
+    modo: "dia", min: 80, max: 90, div: 2, conc: 50, maxDia: 4000, freq: "12/12 h",
+    obs: "OMA / sinusite / pneumonia com risco de pneumococo resistente. Se houver frasco de 400 mg/5 mL, o volume é menor: recalcular." },
+  { cat: "Antibióticos VO", nome: "Amoxicilina + clavulanato (8/8 h)", via: "VO", apres: "50 mg + 12,5 mg/mL (250 + 62,5 mg/5 mL)",
+    modo: "dia", min: 50, max: 50, div: 3, conc: 50, maxDose: 500, freq: "8/8 h", un: "mg de amoxicilina",
+    obs: "Dose pela amoxicilina. Infecções leves: 25 mg/kg/dia. Não usar esta formulação para dose alta (excesso de clavulanato → diarreia)." },
+  { cat: "Antibióticos VO", nome: "Amoxicilina + clavulanato (12/12 h)", via: "VO", apres: "400 mg + 57 mg/5 mL (80 mg/mL)",
+    modo: "dia", min: 45, max: 45, div: 2, conc: 80, maxDose: 875, freq: "12/12 h", un: "mg de amoxicilina",
+    obs: "Dose pela amoxicilina. Tomar no início da refeição." },
+  { cat: "Antibióticos VO", nome: "Cefalexina", via: "VO", apres: "250 mg/5 mL (50 mg/mL)",
+    modo: "dia", min: 50, max: 100, div: 4, conc: 50, maxDose: 1000, freq: "6/6 h",
+    obs: "Pele/partes moles e ITU: 50 mg/kg/dia costuma bastar. Máx. 4 g/dia." },
+  { cat: "Antibióticos VO", nome: "Azitromicina", via: "VO", apres: "200 mg/5 mL (40 mg/mL)",
+    modo: "dose", min: 10, max: 10, conc: 40, maxDose: 500, freq: "1x/dia por 3–5 dias", idadeMin: 6,
+    obs: "Alternativa: 10 mg/kg no D1 e 5 mg/kg do D2 ao D5. Faringoamigdalite estreptocócica (alérgico a penicilina): 12 mg/kg/dia por 5 dias." },
+  { cat: "Antibióticos VO", nome: "Sulfametoxazol + trimetoprima", via: "VO", apres: "200 + 40 mg/5 mL (8 mg de TMP/mL)",
+    modo: "dia", min: 8, max: 12, div: 2, conc: 8, maxDose: 160, freq: "12/12 h", un: "mg de TMP", idadeMin: 2,
+    obs: "Dose pela trimetoprima. Regra prática: 0,5 mL/kg/dose de 12/12 h (= 8 mg/kg/dia). Contraindicado em < 2 meses." },
+  { cat: "Antibióticos VO", nome: "Claritromicina", via: "VO", apres: "250 mg/5 mL (50 mg/mL)",
+    modo: "dia", min: 15, max: 15, div: 2, conc: 50, maxDose: 500, freq: "12/12 h", idadeMin: 6,
+    obs: "Atenção: existe também frasco de 125 mg/5 mL (25 mg/mL) — nesse caso o volume dobra." },
+  { cat: "Antibióticos VO", nome: "Metronidazol — giardíase", via: "VO", apres: "Suspensão 40 mg/mL",
+    modo: "dia", min: 15, max: 15, div: 3, conc: 40, maxDose: 250, freq: "8/8 h por 5–7 dias", obs: "" },
+  { cat: "Antibióticos VO", nome: "Metronidazol — anaeróbios / amebíase", via: "VO", apres: "Suspensão 40 mg/mL",
+    modo: "dia", min: 30, max: 50, div: 3, conc: 40, maxDose: 750, freq: "8/8 h",
+    obs: "Amebíase: 35–50 mg/kg/dia por 7–10 dias." },
+
+  /* ---------- Antibióticos IV / IM ---------- */
+  { cat: "Antibióticos IV/IM", nome: "Penicilina benzatina", via: "IM", apres: "Frasco 600.000 ou 1.200.000 UI",
+    faixas: [ { ate: 20, txt: "600.000 UI" }, { ate: Infinity, txt: "1.200.000 UI" } ], freq: "dose única",
+    obs: "IM profunda. Corte de 20 kg conforme Ministério da Saúde/SBP; a referência americana (AHA/IDSA) usa 27 kg." },
+  { cat: "Antibióticos IV/IM", nome: "Ceftriaxona — dose padrão", via: "IV / IM", apres: "Frasco 1 g + 10 mL AD = 100 mg/mL (IV)",
+    modo: "dose", min: 50, max: 75, conc: 100, maxDose: 2000, freq: "1x/dia",
+    obs: "Volume calculado para a diluição IV (100 mg/mL). IM: diluir 1 g em 3,5 mL de lidocaína 1% (sem vasoconstritor). OMA: 50 mg/kg IM (máx. 1 g). Evitar em neonatos com icterícia ou recebendo cálcio IV." },
+  { cat: "Antibióticos IV/IM", nome: "Ceftriaxona — meningite / infecção grave", via: "IV", apres: "Frasco 1 g + 10 mL AD = 100 mg/mL",
+    modo: "dia", min: 100, max: 100, div: 2, conc: 100, maxDose: 2000, freq: "12/12 h", obs: "Máx. 4 g/dia." },
+  { cat: "Antibióticos IV/IM", nome: "Ampicilina", via: "IV", apres: "Frasco 1 g + 10 mL AD = 100 mg/mL",
+    modo: "dia", min: 100, max: 200, div: 4, conc: 100, maxDose: 2000, freq: "6/6 h",
+    obs: "Meningite: 200–400 mg/kg/dia (máx. 12 g/dia)." },
+  { cat: "Antibióticos IV/IM", nome: "Oxacilina", via: "IV", apres: "Frasco 500 mg + 5 mL AD = 100 mg/mL",
+    modo: "dia", min: 100, max: 200, div: 4, conc: 100, maxDose: 2000, freq: "6/6 h",
+    obs: "Máx. 12 g/dia. Diluir e infundir em 30–60 min (flebite)." },
+  { cat: "Antibióticos IV/IM", nome: "Gentamicina", via: "IV / IM", apres: "Ampola 40 mg/mL (conferir: há 10, 20 e 80 mg/mL)",
+    modo: "dose", min: 5, max: 7.5, conc: 40, freq: "1x/dia",
+    obs: "IV diluída, em 30–60 min. Ajustar pela função renal; nefro e ototóxica. Em adolescentes/obesos, calcular pelo peso ideal e limitar a dose de adulto." },
+  { cat: "Antibióticos IV/IM", nome: "Clindamicina", via: "IV", apres: "Ampola 150 mg/mL",
+    modo: "dia", min: 20, max: 40, div: 3, conc: 150, maxDose: 900, freq: "8/8 h (ou 6/6 h)",
+    obs: "Nunca em bólus: diluir (máx. 18 mg/mL) e infundir em 30–60 min." },
+  { cat: "Antibióticos IV/IM", nome: "Penicilina cristalina", via: "IV", apres: "Frasco 5.000.000 UI",
+    modo: "dia", min: 100000, max: 200000, div: 4, un: "UI", maxDia: 24000000, freq: "6/6 h (ou 4/4 h)",
+    obs: "Se 4/4 h, dividir a dose diária em 6 tomadas. Meningite: até 400.000 UI/kg/dia." },
+
+  /* ---------- Anti-histamínicos ---------- */
+  { cat: "Anti-histamínicos", nome: "Dexclorfeniramina", via: "VO", apres: "Solução 2 mg/5 mL (0,4 mg/mL)",
+    modo: "dia", min: 0.15, max: 0.15, div: 3, conc: 0.4, maxDose: 2, freq: "8/8 h", idadeMin: 24,
+    obs: "Bula por idade: 2–6 anos 1,25 mL 8/8 h; 6–12 anos 2,5 mL 8/8 h; > 12 anos 5 mL 8/8 h. Sedativo; não usar em < 2 anos." },
+  { cat: "Anti-histamínicos", nome: "Loratadina", via: "VO", apres: "Xarope 1 mg/mL",
+    faixas: [ { ate: 30, txt: "5 mg (5 mL)" }, { ate: Infinity, txt: "10 mg (10 mL ou 1 comp.)" } ], freq: "1x/dia", idadeMin: 24,
+    obs: "A partir de 2 anos. Não sedativo." },
+  { cat: "Anti-histamínicos", nome: "Hidroxizina", via: "VO", apres: "Solução 2 mg/mL",
+    modo: "dia", min: 1, max: 2, div: 3, conc: 2, maxDose: 25, freq: "8/8 h", idadeMin: 6,
+    obs: "Sedativo. Cautela com QT longo." },
+  { cat: "Anti-histamínicos", nome: "Prometazina", via: "IM", apres: "Ampola 25 mg/mL",
+    modo: "dose", min: 0.5, max: 1, conc: 25, maxDose: 25, freq: "dose única; repetir em 6–8 h se necessário", idadeMin: 24,
+    obs: "IM profunda. CONTRAINDICADA em < 2 anos (depressão respiratória). Na anafilaxia é adjuvante: a droga de escolha é adrenalina IM." },
+
+  /* ---------- Antieméticos ---------- */
+  { cat: "Antieméticos", nome: "Ondansetrona injetável", via: "IV / IM", apres: "Ampola 2 mg/mL",
+    modo: "dose", min: 0.15, max: 0.15, conc: 2, maxDose: 8, freq: "até 8/8 h", idadeMin: 6,
+    obs: "IV lento (2–5 min). Pode prolongar o QT." },
+  { cat: "Antieméticos", nome: "Ondansetrona oral", via: "VO", apres: "Comprimido orodispersível 4 mg ou 8 mg",
+    faixas: [ { ate: 8, txt: "0,15 mg/kg (preferir via injetável)" }, { ate: 15, txt: "2 mg (½ comp. de 4 mg)" },
+              { ate: 30, txt: "4 mg" }, { ate: Infinity, txt: "8 mg" } ], freq: "dose única; até 8/8 h", idadeMin: 6,
+    obs: "Na gastroenterite, uma dose facilita a terapia de reidratação oral." },
+  { cat: "Antieméticos", nome: "Bromoprida gotas", via: "VO", apres: "Gotas pediátricas 4 mg/mL (≈ 24 gotas/mL)",
+    modo: "dia", min: 0.5, max: 1, div: 3, conc: 4, gotas: 24, maxDose: 10, freq: "8/8 h", idadeMin: 12,
+    obs: "Regra de bula: 1–2 gotas/kg/dose. Risco de reação extrapiramidal. Não usar em < 1 ano." },
+  { cat: "Antieméticos", nome: "Bromoprida injetável", via: "IV / IM", apres: "Ampola 5 mg/mL (10 mg/2 mL)",
+    modo: "dia", min: 0.5, max: 1, div: 3, conc: 5, maxDose: 10, freq: "8/8 h", idadeMin: 12,
+    obs: "IV lento. Risco de reação extrapiramidal. Não usar em < 1 ano." },
+  { cat: "Antieméticos", nome: "Metoclopramida injetável", via: "IV / IM", apres: "Ampola 5 mg/mL (10 mg/2 mL)",
+    modo: "dose", min: 0.1, max: 0.15, conc: 5, maxDose: 10, freq: "até 8/8 h", idadeMin: 12,
+    obs: "CONTRAINDICADA em < 1 ano; em 1–18 anos é 2ª linha. Máx. 0,5 mg/kg/dia. IV lento (≥ 3 min). Risco de reação extrapiramidal." },
+  { cat: "Antieméticos", nome: "Dimenidrinato gotas", via: "VO", apres: "25 mg/mL (≈ 20 gotas/mL) — com piridoxina",
+    modo: "dose", min: 1.25, max: 1.25, conc: 25, gotas: 20, maxDose: 50, freq: "6/6 a 8/8 h", idadeMin: 24,
+    obs: "Regra de bula: 1 gota/kg/dose. Máx./dia: 75 mg (2–6 anos), 150 mg (6–12 anos). Sedativo." },
+  { cat: "Antieméticos", nome: "Dimenidrinato injetável (DL)", via: "IV", apres: "Ampola 30 mg/10 mL (3 mg/mL) — com piridoxina, glicose e frutose",
+    modo: "dose", min: 1.25, max: 1.25, conc: 3, maxDose: 50, freq: "6/6 a 8/8 h", idadeMin: 24,
+    obs: "IV lento. A apresentação IM (50 mg/mL) é diferente: não confundir." },
+
+  /* ---------- Corticoides ---------- */
+  { cat: "Corticoides", nome: "Prednisolona", via: "VO", apres: "Solução 3 mg/mL",
+    modo: "dose", min: 1, max: 2, conc: 3, maxDose: 40, freq: "1x/dia por 3–5 dias",
+    obs: "Asma (GINA): máx. 20 mg em < 2 anos, 30 mg em 2–5 anos, 40 mg em 6–11 anos. Existe frasco de 1 mg/mL: nesse caso o volume triplica." },
+  { cat: "Corticoides", nome: "Dexametasona — crupe", via: "VO / IM / IV", apres: "Ampola 4 mg/mL",
+    modo: "dose", min: 0.15, max: 0.6, conc: 4, maxDose: 10, freq: "dose única",
+    obs: "0,15 mg/kg é suficiente no crupe leve a moderado; 0,6 mg/kg no grave. A ampola pode ser dada por via oral." },
+  { cat: "Corticoides", nome: "Hidrocortisona", via: "IV", apres: "Frasco 100 mg + 2 mL = 50 mg/mL (ou 500 mg)",
+    modo: "dose", min: 4, max: 5, conc: 50, maxDose: 100, freq: "6/6 h",
+    obs: "Asma grave sem via oral / anafilaxia (adjuvante). Alguns protocolos usam ataque de até 10 mg/kg: seguir o protocolo local." },
+
+  /* ---------- Inalatórios ---------- */
+  { cat: "Inalatórios", nome: "Salbutamol spray", via: "Inalatória", apres: "100 mcg/jato, com espaçador (máscara em < 4–5 anos)",
+    fn: w => { const j = Math.min(10, Math.max(2, Math.round(w / 3)));
+      return [["Dose", j + " jatos (" + fmt(j * 100) + " mcg)"], ["Frequência", "a cada 20 min, 3x na 1ª hora"]]; },
+    obs: "Regra de 1 jato a cada 2–3 kg (mín. 2, máx. 10). GINA: 2–6 jatos em ≤ 5 anos; 4–10 jatos em 6–11 anos. Um jato por vez, agitando o frasco." },
+  { cat: "Inalatórios", nome: "Salbutamol nebulização", via: "Inalatória", apres: "Solução 5 mg/mL (20 gotas/mL)",
+    modo: "dose", min: 0.15, max: 0.15, conc: 5, gotas: 20, minDose: 2.5, maxDose: 5, freq: "a cada 20 min, 3x na 1ª hora",
+    obs: "Diluir em 3–4 mL de SF 0,9%; O₂ a 6–8 L/min." },
+  { cat: "Inalatórios", nome: "Fenoterol nebulização", via: "Inalatória", apres: "Gotas 5 mg/mL (20 gotas/mL; 0,25 mg/gota)",
+    fn: w => { const g = Math.min(10, Math.max(1, Math.round(w / 3)));
+      return [["Dose", g + " gotas (" + fmt(g * 0.25) + " mg)"], ["Frequência", "a cada 20 min, 3x na 1ª hora"]]; },
+    obs: "Regra de 1 gota a cada 3 kg (máx. 10 gotas), em 3–4 mL de SF 0,9%." },
+  { cat: "Inalatórios", nome: "Ipratrópio nebulização", via: "Inalatória", apres: "Gotas 0,25 mg/mL (20 gotas/mL)",
+    faixas: [ { ate: 10, txt: "10 gotas (0,125 mg)" }, { ate: Infinity, txt: "20 gotas (0,25 mg)" } ],
+    freq: "a cada 20 min, 3x na 1ª hora, junto do β2",
+    obs: "Indicado na crise moderada a grave. Em ≥ 6 anos / ≥ 20 kg pode-se usar até 40 gotas (0,5 mg)." },
+  { cat: "Inalatórios", nome: "Adrenalina nebulização — crupe", via: "Inalatória", apres: "Ampola 1 mg/mL (1:1.000), pura",
+    modo: "dose", min: 0.5, max: 0.5, conc: 1, maxDose: 5, freq: "pode repetir conforme resposta",
+    obs: "Crupe moderado a grave / estridor em repouso. Na prática: 3–5 mL sem diluir. Observar por 2–4 h (efeito rebote). Associar dexametasona." },
+
+  /* ---------- Emergência ---------- */
+  { cat: "Emergência", nome: "Adrenalina — anafilaxia", via: "IM", apres: "Ampola 1 mg/mL (1:1.000), SEM diluir",
+    modo: "dose", min: 0.01, max: 0.01, conc: 1, maxDose: 0.5, freq: "repetir a cada 5–15 min se necessário",
+    obs: "Face anterolateral da coxa. Teto de 0,3 mg em pré-púberes e 0,5 mg em adolescentes/adultos." },
+  { cat: "Emergência", nome: "Adrenalina — PCR", via: "IV / IO", apres: "Diluir 1 ampola (1 mg) + 9 mL SF = 0,1 mg/mL (1:10.000)",
+    modo: "dose", min: 0.01, max: 0.01, conc: 0.1, maxDose: 1, freq: "a cada 3–5 min",
+    obs: "Volume calculado para a solução DILUÍDA: 0,1 mL/kg. Flush de SF após cada dose." },
+  { cat: "Emergência", nome: "Diazepam — crise convulsiva", via: "IV", apres: "Ampola 5 mg/mL",
+    modo: "dose", min: 0.2, max: 0.3, conc: 5, maxDose: 10, freq: "pode repetir 1x após 5 min",
+    obs: "IV lento, sem diluir. Não usar IM (absorção errática). Risco de depressão respiratória." },
+  { cat: "Emergência", nome: "Diazepam — via retal", via: "Retal", apres: "Ampola 5 mg/mL",
+    modo: "dose", min: 0.5, max: 0.5, conc: 5, maxDose: 10, freq: "dose única",
+    obs: "Sem acesso venoso: instilar com seringa + sonda fina, mantendo as nádegas fechadas." },
+  { cat: "Emergência", nome: "Midazolam — crise convulsiva", via: "IM / IV / IN", apres: "Ampola 5 mg/mL",
+    modo: "dose", min: 0.1, max: 0.2, conc: 5, maxDose: 10, freq: "pode repetir 1x após 5 min",
+    obs: "IV: 0,1–0,2 mg/kg. Sem acesso: IM 0,2 mg/kg ou intranasal/bucal 0,2–0,3 mg/kg. Risco de depressão respiratória." },
+  { cat: "Emergência", nome: "Fenitoína — ataque", via: "IV", apres: "Ampola 50 mg/mL",
+    modo: "dose", min: 20, max: 20, conc: 50, maxDose: 1000, freq: "dose de ataque",
+    obs: "Diluir apenas em SF 0,9% (precipita em glicose). Infundir a ≤ 1 mg/kg/min (máx. 50 mg/min), com monitor. Alguns protocolos admitem teto de 1.500 mg." },
+  { cat: "Emergência", nome: "Fenobarbital — ataque", via: "IV", apres: "Ampola 100 mg/mL (conferir: há 200 mg/mL)",
+    modo: "dose", min: 20, max: 20, conc: 100, maxDose: 1000, freq: "dose de ataque",
+    obs: "Infundir a ≤ 1 mg/kg/min. Depressão respiratória e hipotensão, sobretudo após benzodiazepínico." },
+  { cat: "Emergência", nome: "Glicose 10% — hipoglicemia", via: "IV", apres: "SG 10% (0,1 g/mL)",
+    modo: "dose", min: 2, max: 5, un: "mL", freq: "bólus; reavaliar glicemia em 15 min",
+    obs: "Equivale a 0,2–0,5 g/kg. Preparar G10%: 1 parte de G50% + 4 partes de AD ou SG 5%. Evitar G50% pura em crianças." },
+
+  /* ---------- Hidratação ---------- */
+  { cat: "Hidratação", nome: "Expansão volêmica", via: "IV / IO", apres: "SF 0,9% ou Ringer lactato",
+    modo: "dose", min: 10, max: 20, un: "mL", freq: "em 5–20 min; reavaliar e repetir",
+    obs: "Reavaliar após cada alíquota (perfusão, ausculta, fígado). Usar 5–10 mL/kg, mais lento, se houver suspeita de disfunção cardíaca." },
+  { cat: "Hidratação", nome: "Soro de reidratação oral — Plano B", via: "VO", apres: "SRO",
+    modo: "dose", min: 50, max: 100, un: "mL", freq: "volume total em 4–6 h, em pequenos goles",
+    obs: "Reavaliar durante o período. Plano A (após cada evacuação): < 1 ano 50–100 mL; 1–10 anos 100–200 mL." },
+  { cat: "Hidratação", nome: "Manutenção — Holliday-Segar", via: "IV", apres: "Preferir solução isotônica com glicose",
+    fn: w => { let v = w <= 10 ? 100 * w : w <= 20 ? 1000 + 50 * (w - 10) : 1500 + 20 * (w - 20);
+      const teto = v > 2400; v = Math.min(v, 2400);
+      return [["Volume/dia", fmt(v) + " mL" + (teto ? " (teto)" : "")], ["Vazão", fmt(v / 24) + " mL/h"]]; },
+    obs: "100 mL/kg até 10 kg + 50 mL/kg de 10–20 kg + 20 mL/kg acima de 20 kg (teto habitual de 2.400 mL/dia)." },
+
+  /* ---------- Outros ---------- */
+  { cat: "Outros", nome: "Ivermectina", via: "VO", apres: "Comprimido 6 mg (≈ 200 mcg/kg)",
+    faixas: [ { ate: 15, txt: "Não recomendada (< 15 kg)" }, { ate: 25, txt: "½ comprimido (3 mg)" },
+              { ate: 36, txt: "1 comprimido (6 mg)" }, { ate: 51, txt: "1½ comprimido (9 mg)" },
+              { ate: 66, txt: "2 comprimidos (12 mg)" }, { ate: 80, txt: "2½ comprimidos (15 mg)" },
+              { ate: Infinity, txt: "200 mcg/kg" } ], freq: "dose única",
+    obs: "Escabiose e pediculose: repetir em 7–14 dias." },
+  { cat: "Outros", nome: "Albendazol", via: "VO", apres: "Suspensão 40 mg/mL ou comprimido 400 mg",
+    faixas: [ { ate: Infinity, txt: "400 mg (10 mL)" } ], freq: "dose única", idadeMin: 24,
+    obs: "A partir de 2 anos. Giardíase: 400 mg/dia por 5 dias." },
+  { cat: "Outros", nome: "Nistatina suspensão oral", via: "VO", apres: "100.000 UI/mL",
+    faixas: [ { ate: 10, txt: "1–2 mL" }, { ate: Infinity, txt: "4–6 mL" } ], freq: "4x/dia",
+    obs: "Candidíase oral. Metade da dose em cada lado da boca, após as mamadas/refeições; manter por 48 h após a melhora." },
+];
+
+const TOPICOS = [
+  ["Permetrina 5% loção", "Escabiose (≥ 2 meses): aplicar do pescoço para baixo à noite, enxaguar após 8–14 h; repetir em 7 dias. Tratar contactantes."],
+  ["Permetrina 1% loção", "Pediculose: aplicar no cabelo limpo e úmido por 10 min, enxaguar; repetir em 7–10 dias."],
+  ["Nistatina creme 100.000 UI/g", "Dermatite de fraldas por Candida: a cada troca (3–4x/dia)."],
+  ["Miconazol creme 2%", "Dermatofitoses / candidíase cutânea: 2x/dia por 2–4 semanas."],
+  ["Neomicina + bacitracina pomada", "Impetigo localizado / feridas superficiais: 2–3x/dia por 5–7 dias."],
+  ["Sulfadiazina de prata 1%", "Queimaduras: camada fina 1–2x/dia. Evitar em < 2 meses e na face."],
+  ["Hidrocortisona 1% creme", "Dermatites leves / face e dobras: 1–2x/dia por até 7 dias."],
+  ["Dexametasona 0,1% creme", "Dermatites, picadas de inseto: 1–2x/dia por até 5–7 dias; evitar face, dobras e área de fraldas."],
+];
+
+const CATS = ["Todos", ...new Set(MEDS.map(m => m.cat)), "Tópicos"];
+
+/* ---------- Formatação e cálculo ---------- */
+function fmt(n) {
+  const a = Math.abs(n);
+  const dec = a >= 100 ? 0 : a >= 1 ? 1 : 2;
+  return n.toLocaleString("pt-BR", { maximumFractionDigits: dec });
+}
+function faixa(a, b, sufixo) {
+  const fa = fmt(a), fb = fmt(b);
+  return (fa === fb ? fa : fa + " – " + fb) + " " + sufixo;
+}
+function num(txt) {
+  const v = parseFloat(String(txt).replace(",", "."));
+  return isFinite(v) && v > 0 ? v : null;
+}
+
+/* Retorna { linhas: [[rótulo, valor]], teto: bool, piso: bool } */
+function calcular(m, w) {
+  if (m.fn) return { linhas: m.fn(w) };
+  if (m.faixas) {
+    const f = m.faixas.find(x => w < x.ate);
+    return { linhas: [["Dose", f.txt], ["Frequência", m.freq]] };
+  }
+  const un = m.un || "mg";
+  const n = m.modo === "dia" ? m.div : 1;
+  let a = w * m.min / n, b = w * m.max / n;
+  let cap = Infinity;
+  if (m.maxDose != null) cap = m.maxDose;
+  if (m.maxDia != null && m.modo === "dia") cap = Math.min(cap, m.maxDia / n);
+  const teto = b > cap;
+  a = Math.min(a, cap); b = Math.min(b, cap);
+  let piso = false;
+  if (m.minDose != null && a < m.minDose) { piso = true; a = m.minDose; b = Math.max(b, m.minDose); }
+  const linhas = [["Dose", faixa(a, b, un)]];
+  if (m.conc) linhas.push(["Volume", faixa(a / m.conc, b / m.conc, "mL")]);
+  if (m.conc && m.gotas) {
+    const ga = Math.round(a / m.conc * m.gotas), gb = Math.round(b / m.conc * m.gotas);
+    linhas.push(["Gotas", (ga === gb ? ga : ga + " – " + gb) + " gotas"]);
+  }
+  linhas.push(["Frequência", m.freq]);
+  if (m.modo === "dia") linhas.push(["Total/dia", faixa(a * n, b * n, un)]);
+  return { linhas, teto, piso };
+}
+
+function regra(m) {
+  if (m.fn || m.faixas) return "";
+  const un = m.un || "mg";
+  const r = (m.min === m.max ? fmt(m.min) : fmt(m.min) + "–" + fmt(m.max)) + " " + un + "/kg/" +
+            (m.modo === "dia" ? "dia ÷ " + m.div : "dose");
+  const tetos = [];
+  if (m.maxDose != null) tetos.push("máx. " + fmt(m.maxDose) + " " + un + "/dose");
+  if (m.maxDia != null) tetos.push("máx. " + fmt(m.maxDia) + " " + un + "/dia");
+  return r + (tetos.length ? " · " + tetos.join(" · ") : "");
+}
+
+function idadeTxt(meses) {
+  return meses >= 24 ? (meses / 12) + " anos" : meses === 12 ? "1 ano" : meses + " meses";
+}
+
+/* ---------- Interface ---------- */
+const $ = id => document.getElementById(id);
+let catAtual = "Todos";
+
+function el(tag, cls, txt) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt != null) e.textContent = txt;
+  return e;
+}
+
+function montarChips() {
+  const box = $("chips");
+  CATS.forEach(c => {
+    const b = el("button", "chip" + (c === catAtual ? " on" : ""), c);
+    b.type = "button";
+    b.onclick = () => {
+      catAtual = c;
+      [...box.children].forEach(x => x.classList.toggle("on", x.textContent === c));
+      render();
+    };
+    box.appendChild(b);
+  });
+}
+
+function render() {
+  const w = num($("peso").value);
+  const idadeV = num($("idade").value);
+  const idadeMeses = idadeV == null ? null : ($("idadeUn").value === "a" ? idadeV * 12 : idadeV);
+  const q = $("busca").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+  const alertas = $("alertas");
+  alertas.textContent = "";
+  if ($("peso").value.trim() && w == null) alertas.appendChild(el("div", "alert danger", "Peso inválido."));
+  if (w != null && w > 150) alertas.appendChild(el("div", "alert danger", "Peso acima de 150 kg: confira o valor digitado."));
+  if (w != null && w < 3) alertas.appendChild(el("div", "alert danger", "Peso < 3 kg: provável neonato/prematuro — esta calculadora não se aplica."));
+  if (idadeMeses != null && idadeMeses < 1) alertas.appendChild(el("div", "alert danger", "Neonato: doses e intervalos são diferentes — esta calculadora não se aplica."));
+  if (w != null && w >= 40 && w <= 150) alertas.appendChild(el("div", "alert warn", "Peso ≥ 40 kg: em geral usa-se a dose de adulto. Os tetos por dose já limitam o cálculo, mas confira."));
+
+  const lista = $("lista");
+  lista.textContent = "";
+  let total = 0;
+  const pesoOk = w != null && w <= 150;
+
+  CATS.slice(1, -1).forEach(cat => {
+    if (catAtual !== "Todos" && catAtual !== cat) return;
+    const itens = MEDS.filter(m => m.cat === cat && (!q || norm(m.nome + " " + m.apres).includes(q)));
+    if (!itens.length) return;
+    lista.appendChild(el("h2", null, cat));
+    itens.forEach(m => {
+      total++;
+      const card = el("div", "card");
+      const h = el("h3", null, m.nome);
+      h.appendChild(el("span", "via", m.via));
+      card.appendChild(h);
+      const r = regra(m);
+      card.appendChild(el("div", "apres", m.apres + (r ? " — " + r : "")));
+
+      if (pesoOk) {
+        const res = calcular(m, w);
+        const box = el("div", "res");
+        res.linhas.forEach(([k, v], i) => {
+          const principal = k === "Volume" || (i === 0 && !res.linhas.some(l => l[0] === "Volume"));
+          const ln = el("div", "line" + (principal ? " big" : ""));
+          ln.appendChild(el("span", "k", k));
+          ln.appendChild(el("span", "v", v));
+          box.appendChild(ln);
+        });
+        card.appendChild(box);
+        if (res.teto) card.appendChild(el("span", "tag warn", "Dose máxima atingida"));
+        if (res.piso) card.appendChild(el("span", "tag warn", "Dose mínima aplicada"));
+      }
+      if (m.idadeMin) {
+        const abaixo = idadeMeses != null && idadeMeses < m.idadeMin;
+        card.appendChild(el("span", "tag " + (abaixo ? "danger" : "warn"),
+          (abaixo ? "ABAIXO da idade mínima: " : "Idade mínima: ") + idadeTxt(m.idadeMin)));
+      }
+      if (m.obs) card.appendChild(el("div", "obs", m.obs));
+      lista.appendChild(card);
+    });
+  });
+
+  if (catAtual === "Todos" || catAtual === "Tópicos") {
+    const itens = TOPICOS.filter(t => !q || norm(t[0] + " " + t[1]).includes(q));
+    if (itens.length) {
+      total += itens.length;
+      lista.appendChild(el("h2", null, "Tópicos (referência — sem cálculo por peso)"));
+      const card = el("div", "card");
+      const ul = el("ul", "ref");
+      itens.forEach(([n, t]) => {
+        const li = el("li");
+        li.appendChild(el("strong", null, n + ": "));
+        li.appendChild(document.createTextNode(t));
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      lista.appendChild(card);
+    }
+  }
+
+  if (!total) lista.appendChild(el("div", "empty", "Nenhum medicamento encontrado."));
+  else if (!pesoOk && !alertas.children.length)
+    alertas.appendChild(el("div", "alert warn", "Digite o peso para calcular as doses."));
+}
+
+montarChips();
+["peso", "idade", "busca"].forEach(id => $(id).addEventListener("input", render));
+$("idadeUn").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
