@@ -103,9 +103,11 @@
   .card select { margin: 2px 0 6px; padding: 7px 8px; font-size: 14px; }
   .apres { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
   .res { border-top: 1px dashed var(--line); padding-top: 8px; }
-  .line { display: flex; justify-content: space-between; padding: 2px 0; }
-  .line .k { color: var(--muted); font-size: 14px; flex: 0 0 auto; margin-right: 12px; }
-  .line .v { font-weight: 700; text-align: right; overflow-wrap: anywhere; word-break: break-word; }
+  .line { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 2px 0; }
+  .line .k { color: var(--muted); font-size: 14px; flex: 0 1 auto; margin-right: 12px; }
+  .line .v { font-weight: 700; text-align: right; overflow-wrap: anywhere; word-break: break-word; flex: 1 0 auto; max-width: 100%; }
+  .pslinha { font-size: 13px; font-weight: 700; background: var(--accent-soft); border-radius: 8px; padding: 6px 8px; margin: 2px 0 6px; overflow-wrap: anywhere; }
+  .fgrupo { font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 2px; }
   .line.big .v { font-size: 19px; color: var(--accent); }
   .obs { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .fonte { font-size: 11.5px; color: var(--muted); margin-top: 6px; font-style: italic; }
@@ -1219,7 +1221,7 @@ const ADULTO = [
     ind: "Estado de mal epiléptico (2ª linha, alternativa à fenitoína).",
     obs: "Infundir a no máximo 50–60 mg/min. A AES usa 15 mg/kg em dose única. Depressão respiratória e hipotensão, sobretudo após benzodiazepínico: preparar via aérea.",
     sus: SUS_B, fonte: "Bula Fenocris (Cristália); algoritmo da AES 2016." },
-  { cat: "Neurológico", nome: "Manitol 20%", via: "IV", un: "g", apres: "Frasco de 250 mL a 20% (0,2 g/mL)",
+  { cat: "Neurológico", nome: "Manitol 20%", nvDose: true, via: "IV", un: "g", apres: "Frasco de 250 mL a 20% (0,2 g/mL)",
     modo: "dose", min: 0.5, max: 1, conc: 0.2, freq: "em 15–20 min",
     ind: "Hipertensão intracraniana com sinais de herniação.",
     obs: "Usar equipo com filtro e verificar cristais. A bula traz 0,25 g/kg a cada 6–8 h ou 1,5–2 g/kg em 30–60 min. Contraindicado em insuficiência cardíaca grave ou congestão pulmonar, desidratação grave, anúria e hemorragia intracraniana ativa. Evitar em hipovolemia e hipotensão.",
@@ -1229,7 +1231,7 @@ const ADULTO = [
     ind: "Agitação psicomotora e delirium hiperativo.",
     obs: "Prolonga o QT (a via IV é fora de bula e exige monitor). Distonia aguda: tratar com biperideno. Contraindicado na doença de Parkinson e na demência com corpos de Lewy. Na abstinência alcoólica, preferir benzodiazepínico. Associação habitual no Brasil: prometazina 25–50 mg IM.",
     sus: SUS_B, fonte: "Bula haloperidol (Fresenius Kabi); EMA, revisão do Haldol.", nv: "Associação com prometazina." },
-  { cat: "Neurológico", nome: "Dexametasona injetável", via: "IV", apres: "Frasco-ampola 10 mg/2,5 mL (4 mg/mL); ampola 2 mg/mL (1 mL)",
+  { cat: "Neurológico", nome: "Dexametasona injetável", nvDose: true, via: "IV", apres: "Frasco-ampola 10 mg/2,5 mL (4 mg/mL); ampola 2 mg/mL (1 mL)",
     fx: [["Meningite bacteriana", "0,15 mg/kg (≈ 10 mg) a cada 6 h por 4 dias, antes ou junto da 1ª dose de antibiótico"], ["Edema cerebral tumoral", "10 mg; depois 4 mg a cada 6 h"], ["COVID-19 com oxigênio", "6 mg/dia por até 10 dias"]],
     ind: "Meningite bacteriana (suspender se o agente não for pneumococo ou hemófilo), edema vasogênico tumoral, COVID-19 com necessidade de oxigênio.",
     obs: "Hiperglicemia. Sem benefício no AVC e no TCE.",
@@ -1311,7 +1313,7 @@ const ADULTO = [
     ind: "Estabilização de membrana na hipercalemia; hipocalcemia sintomática; intoxicação por bloqueador de canal de cálcio; hipermagnesemia.",
     obs: "Efeito em minutos, duração de 30–60 min: não reduz o potássio. A diretriz britânica dá os 30 mL de uma vez, em 10 min. Não misturar com bicarbonato. Em uso de digoxina, a cautela se apoia em relatos de caso e não deve atrasar o cálcio. Extravasamento causa necrose.",
     sus: SUS_H, fonte: "UK Kidney Association 2026; Society for Endocrinology (hipocalcemia).", nv: "Esquema de 10 mL em 2–3 min." },
-  { cat: "Metabólico e eletrólitos", nome: "Bicarbonato de sódio 8,4%", via: "IV", un: "mEq", apres: "Solução a 8,4% (1 mEq/mL)",
+  { cat: "Metabólico e eletrólitos", nome: "Bicarbonato de sódio 8,4%", nvDose: true, via: "IV", un: "mEq", apres: "Solução a 8,4% (1 mEq/mL)",
     modo: "dose", min: 1, max: 2, conc: 1, freq: "bólus; repetir conforme gasometria ou ECG",
     ind: "Intoxicação por antidepressivo tricíclico com QRS alargado; PCR por hipercalemia ou por tricíclico; acidose metabólica com pH ≤ 7,2 e lesão renal aguda.",
     obs: "Na hipercalemia não é rotina. Na acidose lática por hipoperfusão não é recomendado. Na cetoacidose, só com pH < 7,0, diluído (100 mEq em 400 mL em 2 h). Hipernatremia, hipocalemia, alcalose e sobrecarga de volume. Não infundir na mesma via que cálcio ou catecolaminas.",
@@ -1934,11 +1936,11 @@ const ADULTO_PS = [
     obs: "IM profunda, nunca IV. Reação anafilática rara: ter adrenalina disponível. Na sífilis, pode ocorrer reação de Jarisch-Herxheimer.",
     ps: ["Penicilina benzatina 1.200.000 UI (1 fr) IM profunda", "Penicilina benzatina 2.400.000 UI (2 fr; 1 em cada glúteo) IM profunda"] },
   { cat: "Antibióticos injetáveis", nome: "Ampicilina + sulbactam", via: "IV", apres: "Frasco 3 g (2 g + 1 g); também 1,5 g",
-    sus: "não consta na RENAME 2024; compra hospitalar.", fonte: "bula Unasyn injetável (cópia).", nv: "volume de diluente (a bula não fixa; infusão em 15–30 min).",
+    sus: "não consta na RENAME 2024; compra hospitalar.", fonte: "bula Unasyn injetável (cópia).", nv: "volume de diluente (a bula não fixa; na linha, vem entre colchetes para confirmar).",
     ind: "Pneumonia aspirativa, infecção de pele e partes moles, infecção intra-abdominal e ginecológica, mordeduras.",
     fx: [["Dose", "1,5–3 g a cada 6 h; máx. 12 g/dia"]],
     obs: "Contraindicada na alergia a penicilinas. Ajustar com depuração de creatinina < 30 mL/min.",
-    ps: ["Ampicilina + sulbactam 3 g (1 fr) + SF 0,9% 100 mL EV em 30 min"] },
+    ps: ["Ampicilina + sulbactam 3 g (1 fr) + SF 0,9% [100 mL] EV em 30 min"] },
   { cat: "Antibióticos injetáveis", nome: "Piperacilina + tazobactam", via: "IV", apres: "Frasco 4,5 g (4 g + 0,5 g)",
     sus: "não consta na RENAME 2024; compra hospitalar.", fonte: "bula Tazocin (cópia); Surviving Sepsis Campaign 2021.",
     ind: "Sepse de foco abdominal, urinário ou pulmonar com risco de Pseudomonas; pneumonia hospitalar; neutropenia febril.",
@@ -1946,11 +1948,11 @@ const ADULTO_PS = [
     obs: "Contraindicada na alergia a penicilinas. Depuração de 20–40 mL/min: 4,5 g a cada 8 h; < 20 mL/min: 4,5 g a cada 12 h. Na sepse, primeira dose na primeira hora, após culturas.",
     ps: ["Piperacilina + tazobactam 4,5 g (1 fr) + SF 0,9% 100 mL EV em 30 min"] },
   { cat: "Antibióticos injetáveis", nome: "Cefepima", via: "IV", apres: "Frascos de 1 g e 2 g",
-    sus: "não consta na RENAME 2024; compra hospitalar.", fonte: "bula Maxcef (cópia).", nv: "volume de diluente (a bula não fixa; infusão em cerca de 30 min).",
+    sus: "não consta na RENAME 2024; compra hospitalar.", fonte: "bula Maxcef (cópia).", nv: "volume de diluente (a bula não fixa; na linha, vem entre colchetes para confirmar).",
     ind: "Pneumonia hospitalar, neutropenia febril, infecção urinária complicada, sepse com risco de Pseudomonas.",
     fx: [["Dose", "1–2 g a cada 8–12 h"], ["Neutropenia febril ou Pseudomonas", "2 g a cada 8 h"]],
     obs: "Neurotoxicidade (confusão, mioclonia, crise não convulsiva), sobretudo na insuficiência renal: ajustar a dose.",
-    ps: ["Cefepima 2 g (1 fr de 2 g) + SF 0,9% 100 mL EV em 30 min", "Cefepima 1 g (1 fr de 1 g) + SF 0,9% 100 mL EV em 30 min"] },
+    ps: ["Cefepima 1 g (1 fr de 1 g) + SF 0,9% [100 mL] EV em 30 min", "Cefepima 2 g (1 fr de 2 g) + SF 0,9% [100 mL] EV em 30 min"] },
   { cat: "Antibióticos injetáveis", nome: "Meropenem", via: "IV", apres: "Frascos de 500 mg e 1 g",
     sus: "não consta na RENAME 2024; compra hospitalar.", fonte: "bula de meropenem (cópia).",
     ind: "Sepse por germe multirresistente, infecção intra-abdominal complicada, meningite hospitalar, neutropenia febril de alto risco.",
@@ -1969,7 +1971,7 @@ const ADULTO_PS = [
     ind: "Infecção por estafilococo sensível à meticilina: celulite grave, abscesso, osteomielite, endocardite.",
     fx: [["Dose", "1–2 g a cada 4–6 h"]],
     obs: "Flebite frequente. Pela bula: IV direta lenta (cada frasco de 500 mg em 5 mL de água destilada, em cerca de 10 min) ou infusão diluída a 0,5–2 mg/mL. Contraindicada na alergia a penicilinas.",
-    ps: ["Oxacilina 1 g (2 fr de 500 mg, cada um + AD 5 mL) EV lento em 10 min", "Oxacilina 2 g (4 fr de 500 mg, cada um + AD 5 mL) EV lento em 10 min"] },
+    ps: ["Oxacilina 1 g (2 fr de 500 mg, cada um + AD 5 mL) EV lento em 10 min", "Oxacilina 2 g (4 fr de 500 mg, cada um + AD 5 mL) EV lento em 20 min"] },
   { cat: "Antibióticos injetáveis", nome: "Clindamicina injetável", via: "IV", apres: "Ampolas de 300 mg/2 mL, 600 mg/4 mL e 900 mg/6 mL (150 mg/mL)",
     sus: "não consta na RENAME 2024; compra hospitalar.", fonte: "bula de fosfato de clindamicina (cópias brasileiras); resumo das características do produto britânico (limites de 18 mg/mL e 30 mg/min).",
     ind: "Infecção de pele e partes moles grave, fasciíte necrosante (associada), pneumonia aspirativa, alergia a betalactâmico.",
@@ -2339,7 +2341,7 @@ const ADULTO_PS = [
     sus: SUS_N, fonte: "bula Xarelto (cópia).",
     ind: "Trombose venosa profunda e embolia pulmonar de baixo risco, tratadas sem internação; não precisa de heparina antes.",
     fx: [["Primeiros 21 dias", "15 mg a cada 12 h, com alimento"], ["Do 22º dia em diante", "20 mg 1 vez ao dia, com alimento"], ["Insuficiência renal moderada ou grave (bula)", "15 mg a cada 12 h por 21 dias; depois 15 mg 1 vez ao dia"]],
-    obs: "Tomar sempre com alimento. Contraindicada com depuração de creatinina < 15 mL/min, na gestação, na lactação, na síndrome antifosfolípide e com sangramento ativo. Interage com azóis, ritonavir, rifampicina, carbamazepina e fenitoína. Sem ajuste por peso. A receita de alta precisa das duas etapas: marque as duas apresentações ou garanta o retorno antes do 21º dia.",
+    obs: "Tomar sempre com alimento. Contraindicada com depuração de creatinina < 15 mL/min, na gestação, na lactação, na síndrome antifosfolípide e com sangramento ativo. Interage com azóis, ritonavir, rifampicina, carbamazepina e fenitoína. Sem ajuste por peso. A receita de alta precisa das duas etapas: marque “+ Receita” nas duas apresentações, ou garanta o retorno antes do 21º dia.",
     aps: [
       { rot: "Comprimido 15 mg (primeiros 21 dias)", ps: ["Rivaroxabana 15 mg (1 cp) VO, com alimento"],
         rx: { nome: "Rivaroxabana 15 mg, comprimido — 42 comprimidos", opc: [["15 mg 12/12 h por 21 dias", "Tomar 1 comprimido por via oral de 12 em 12 horas, junto com alimento, por 21 dias. A partir do 22º dia, passar para 20 mg 1 vez ao dia."]] } },
@@ -2414,13 +2416,12 @@ const ADULTO_PS = [
     obs: "Tabela da SBD 2026 para paciente internado não crítico: coluna de sensibilidade usual e, entre parênteses, a de sensíveis (idosos frágeis, doença renal, magros); nos resistentes, o dobro da usual. Correção com insulina regular a cada 6 h. Escala isolada só serve para quem tem no máximo uma glicemia acima de 180 por dia, nenhuma acima de 250 e não usa insulina em casa; nos demais, ajustar o esquema de base. Hiperglicemia assintomática sem critério de gravidade não precisa ser normalizada no pronto-socorro.",
     ps: ["Insulina regular 1 UI SC", "Insulina regular 2 UI SC", "Insulina regular 3 UI SC", "Insulina regular 4 UI SC", "Insulina regular 5 UI SC", "Insulina regular 6 UI SC", "Insulina regular 7 UI SC", "Insulina regular 8 UI SC"] },
   { cat: "Metabólico e hidratação", nome: "Cloreto de potássio oral", via: "VO",
-    sus: SUS_N, fonte: "bula de cloreto de potássio drágea (cópia).", nv: "posologia de bula do xarope (vista só em resumo); a equivalência em mEq é cálculo.",
+    sus: SUS_N, fonte: "bula de cloreto de potássio drágea (cópia).", nv: "posologia de bula do xarope (vista só em resumo).",
     ind: "Hipocalemia leve a moderada (K 3,0–3,4 mEq/L) sem alteração de ECG, com via oral.",
     fx: [["Dose", "40–100 mEq/dia, divididos; no máximo 20 mEq por tomada"], ["Equivalência", "xarope 6%: 15 mL = 12 mEq; comprimido de 600 mg = 8 mEq"]],
     obs: "Irritação gástrica: tomar após as refeições, com bastante água. Cautela na doença renal e com inibidor da ECA, losartana e espironolactona. Dosar também o magnésio.",
     aps: [
-      { rot: "Xarope 6% (60 mg/mL = 0,8 mEq/mL)", ps: ["Cloreto de potássio xarope 6% 15 mL (12 mEq) VO", "Cloreto de potássio xarope 6% 20 mL (16 mEq) VO"],
-        rx: { nome: "Cloreto de potássio 60 mg/mL (6%), xarope — 3 frascos de 100 mL", opc: [["20 mL 3x/dia por 5 dias", "Tomar 20 mL por via oral 3 vezes ao dia, após as refeições, diluídos em água ou suco, por 5 dias."]] } },
+      { rot: "Xarope 6% (60 mg/mL = 0,8 mEq/mL)", obsAp: "Sem linha nem receita prontas para o xarope: a posologia de bula não foi lida. Pela equivalência, 15 mL = 12 mEq e 20 mL = 16 mEq." },
       { rot: "Comprimido de liberação prolongada 600 mg (8 mEq)", ps: ["Cloreto de potássio 1.200 mg (2 cp de 600 mg = 16 mEq) VO"],
         rx: { nome: "Cloreto de potássio 600 mg, comprimido de liberação prolongada", opc: [["2 cp 3x/dia por 5 dias", "Tomar 2 comprimidos por via oral 3 vezes ao dia, após as refeições, com um copo cheio de água, por 5 dias. Não mastigar."]] } },
     ] },
@@ -2607,9 +2608,7 @@ const CTRL_ROT = {
   c1: "RECEITA DE CONTROLE ESPECIAL — 2 VIAS (1ª VIA RETIDA NA FARMÁCIA), COM CPF DO PACIENTE — VÁLIDA POR 30 DIAS",
   b1: "NOTIFICAÇÃO DE RECEITA B (AZUL) — PREENCHER A NOTIFICAÇÃO NUMERADA, 1 MEDICAMENTO POR NOTIFICAÇÃO — VÁLIDA POR 30 DIAS",
 };
-const NV_DOSE = ["Dexametasona injetável", "Manitol 20%", "Bicarbonato de sódio 8,4%"];
 ADULTO.forEach(m => {
-  if (NV_DOSE.indexOf(m.nome) >= 0) m.nvDose = true;
   if (PS_ADULTO[m.nome]) m.ps = PS_ADULTO[m.nome];
   if (PS_INF[m.nome] && m.inf) m.inf.ps = PS_INF[m.nome];
   if (RX_ADULTO[m.nome]) m.rx = RX_ADULTO[m.nome];
@@ -2669,9 +2668,9 @@ function comAlvo(nome, rx) {
 }
 
 /* Funde o medicamento com a apresentação escolhida. */
-function efetivo(m) {
+function efetivo(m, k) {
   if (!m.aps) return m.rx && m.rx.alvos ? Object.assign({}, m, { rx: comAlvo(m.nome, m.rx) }) : m;
-  const ap = m.aps[apSel[chave(m)] || 0];
+  const ap = m.aps[k != null ? k : apSel[chave(m)] || 0];
   const e = Object.assign({}, m, ap);
   e.apres = ap.rot;
   if (m.rx) e.rx = comAlvo(m.nome, Object.assign({}, m.rx, ap.rx));
@@ -2760,6 +2759,11 @@ const precisaPesoInf = inf => inf.un.indexOf("/kg") >= 0;
 /* O bólus deste medicamento depende do peso? */
 const precisaPeso = m => !!(m.kg || m.faixas || (m.modo === "dose" && m.min != null));
 
+/* Peso digitado, só se estiver na faixa de adulto (30 a 300 kg): é o que vale para as linhas de conduta por kg. */
+function pesoAdulto() { const w = lerEntradas().w; return w != null && w >= 30 && w <= 300 ? w : null; }
+/* Alguma linha deste item (já fundido) depende do peso? */
+function psPorPeso(m) { return (m.ps || []).some(l => typeof l === "function") || !!(m.inf && m.inf.ps && precisaPesoInf(m.inf)); }
+
 /* Linhas prontas de prescrição na unidade para o item (já fundido por `efetivo`), em maiúsculas. */
 function linhasPS(m, w) {
   if (m.nvDose) return [];
@@ -2827,8 +2831,10 @@ function itemReceita(m, w, i) {
 const selecionados = {};   // nome -> true
 const opSel = {};          // chave do medicamento -> índice da opção de receita escolhida
 
+/* No adulto, a receita é marcada por apresentação: assim a ampola usada na unidade e o comprimido da alta convivem. */
+function chaveRx(m0, k) { return chave(m0) + (modoApp !== "ped" && m0.aps ? "|" + (k != null ? k : apSel[chave(m0)] || 0) : ""); }
 /* Instrução da receita do item (já fundido por `efetivo`): opção escolhida, texto fixo ou função do peso. */
-function instrucaoRx(m) { const rx = m.rx; return rx.opc ? (rx.opc[opSel[chave(m)] || 0] || rx.opc[0])[1] : rx.txt; }
+function instrucaoRx(m, ch) { const rx = m.rx; return rx.opc ? (rx.opc[opSel[ch] || 0] || rx.opc[0])[1] : rx.txt; }
 
 function gerarReceita(w, i) {
   const ordem = ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"], grupos = {}, especiais = {};
@@ -2841,11 +2847,15 @@ function gerarReceita(w, i) {
   });
   TOPICOS.forEach(t => { if (selecionados[t[0]]) grupos[t[2]].push({ titulo: t[0], texto: t[3] }); });
   ADULTO.forEach(m0 => {
-    if (!m0.rx || !selecionados[chave(m0)]) return;
-    const m = efetivo(m0), rx = m.rx;
-    if (!rx.nome) return;
-    const t = instrucaoRx(m), it = { titulo: rx.nome, texto: typeof t === "function" ? (w ? t(w) : "[informe o peso para calcular]") : t };
-    if (rx.ctrl) (especiais[rx.ctrl] = especiais[rx.ctrl] || []).push(it); else (grupos[rx.uso || "ORAL"] = grupos[rx.uso || "ORAL"] || []).push(it);
+    if (!m0.rx) return;
+    (m0.aps ? m0.aps.map((ap, k) => k) : [null]).forEach(k => {
+      const ch = chave(m0) + (k != null ? "|" + k : "");
+      if (!selecionados[ch]) return;
+      const m = efetivo(m0, k), rx = m.rx;
+      if (!rx.nome) return;
+      const t = instrucaoRx(m, ch), it = { titulo: rx.nome, texto: typeof t === "function" ? (w ? t(w) : "[informe o peso para calcular]") : t };
+      if (rx.ctrl) (especiais[rx.ctrl] = especiais[rx.ctrl] || []).push(it); else (grupos[rx.uso || "ORAL"] = grupos[rx.uso || "ORAL"] || []).push(it);
+    });
   });
   const lista = (itens, de) => itens.map((it, k) => (de + k) + ") " + it.titulo + "\n   " + it.texto).join("\n\n");
   let n = 1;
@@ -2934,7 +2944,7 @@ let ficha = fichaNova(true);   // o que foi digitado na ficha
 
 /* Itens da conduta: uma linha cada, sem a numeração que o médico tenha digitado e sem linhas vazias. */
 function itensConduta() {
-  return (ficha.cd || "").split("\n").map(l => l.replace(/^\s*(\d+\s*[.)]|[-•])\s*/, "").trim()).filter(Boolean);
+  return (ficha.cd || "").split("\n").map(l => l.replace(/^\s*(\d{1,2}[.)]\s*(?=\D)|[-•]\s*)/, "").trim()).filter(Boolean);
 }
 /* Acrescenta um item ao fim da conduta. */
 function addConduta(texto) {
@@ -2963,9 +2973,10 @@ function buscarPS(texto, w) {
       apSel[chave(m0)] = k;
       const m = efetivo(m0), nome = m0.nome + (m0.aps && m0.aps.length > 1 ? " — " + m.apres : "");
       if (!(m.ps || (m.inf && m.inf.ps))) continue;
-      const ls = linhasPS(m, w);
-      if (!ls.length) out.push({ item: m0.nome, nome: nome, linha: null });
-      ls.forEach(l => { if (out.length < 12) out.push({ item: m0.nome, nome: nome, linha: l }); });
+      const ls = linhasPS(m, w), pp = psPorPeso(m);
+      ls.forEach(l => { if (out.length < 12) out.push({ item: m0.nome, nome: nome, linha: l, porPeso: pp }); });
+      /* Sem peso, as linhas por kg ficam de fora: a entrada sem linha avisa disso. */
+      if ((!ls.length || (!w && pp)) && out.length < 12) out.push({ item: m0.nome, nome: nome, linha: null });
     }
     apSel[chave(m0)] = guarda;
   });
@@ -3010,10 +3021,15 @@ function atualizarFicha() {
 
 /* Desenha os resultados da busca de medicamento dentro da aba Ficha. */
 function resultadosPS() {
-  const box = $("f-res"), w = lerEntradas().w;
+  const box = $("f-res"), bruto = lerEntradas().w, w = pesoAdulto(), res = buscarPS($("f-busca-med").value, w);
   box.textContent = "";
-  buscarPS($("f-busca-med").value, w).forEach(r => {
-    if (r.linha === null) { box.appendChild(el("div", "apres", r.nome + ": informe o peso no topo da página para calcular.")); return; }
+  if (!res.length) return;
+  if (bruto != null && w == null) box.appendChild(el("div", "alert danger", "Peso fora da faixa de adulto (30 a 300 kg): as linhas por kg não foram calculadas."));
+  else if (w != null && res.some(r => r.porPeso)) box.appendChild(el("div", "apres", "Linhas por kg calculadas para " + fmt(w) + " kg."));
+  let ultimo = null;
+  res.forEach(r => {
+    if (r.nome !== ultimo) { box.appendChild(el("div", "fgrupo", r.nome)); ultimo = r.nome; }
+    if (r.linha === null) { box.appendChild(el("div", "apres", "Informe o peso (30 a 300 kg) no topo da página para calcular as linhas por kg.")); return; }
     const b = el("button", "btn", r.linha); b.type = "button"; b.title = r.nome;
     b.onclick = () => { addConduta(r.linha); };
     box.appendChild(b);
@@ -3181,7 +3197,7 @@ function cartao(m0, w, i, pesoOk) {
   card.appendChild(h);
   const r = regra(m, i);
   if (m0.aps && m0.aps.length > 1) {
-    card.appendChild(seletor(m0.aps.map(a => a.rot), apSel[chave(m)] || 0, "Apresentação de " + m.nome, k => { apSel[chave(m)] = k; durSel[m.nome] = 0; opSel[chave(m)] = 0; render(); }));
+    card.appendChild(seletor(m0.aps.map(a => a.rot), apSel[chave(m)] || 0, "Apresentação de " + m.nome, k => { apSel[chave(m)] = k; durSel[m.nome] = 0; render(); }));
     if (r) card.appendChild(el("div", "apres", r));
   } else card.appendChild(el("div", "apres", m.apres + (r ? " — " + r : "")));
 
@@ -3217,22 +3233,30 @@ function cartao(m0, w, i, pesoOk) {
   if (m.obs || m.obsAp) card.appendChild(el("div", "obs", [m.obs, m.obsAp].filter(Boolean).join(" ")));
   if (m.sus || m.fonte || m.nv) card.appendChild(el("div", "fonte", [m.sus ? "SUS: " + m.sus : "", m.fonte ? "Fonte: " + m.fonte : "", m.nv ? "Não verificado em fonte: " + m.nv : ""].filter(Boolean).join(" ")));
   if (temPS(m0)) {
-    const ls = linhasPS(m, pesoOk ? w : null), k = chave(m);
-    if (ls.length > 1) { const sp = seletor(ls, Math.min(psSel[k] || 0, ls.length - 1), "Linha para a conduta", n => { psSel[k] = n; }); sp.className = "ps"; card.appendChild(sp); }
+    const k = chave(m), wPs = pesoAdulto(), ls = linhasPS(m, wPs), pv = el("div", "pslinha");
+    const escolhida = () => ls[Math.min(psSel[k] || 0, ls.length - 1)] || "";
+    if (ls.length > 1) { const sp = seletor(ls, Math.min(psSel[k] || 0, ls.length - 1), "Linha para a conduta", n => { psSel[k] = n; pv.textContent = escolhida(); }); sp.className = "ps"; card.appendChild(sp); }
+    /* A linha escolhida aparece por extenso: é exatamente o texto que o botão acrescenta à conduta. */
+    if (ls.length) { pv.textContent = escolhida(); card.appendChild(pv); }
     const bc = el("button", "btn", "+ Conduta"); bc.type = "button"; bc.disabled = !ls.length;
-    bc.onclick = () => { const agora = linhasPS(efetivo(m0), lerEntradas().w), l = agora[Math.min(psSel[k] || 0, agora.length - 1)];
-      if (!l) return; addConduta(l); bc.textContent = "Adicionado à conduta ✓"; setTimeout(() => { bc.textContent = "+ Conduta"; }, 2000); };
+    bc.onclick = () => { const l = pv.textContent; if (!l) return; addConduta(l); bc.textContent = "Adicionado à conduta ✓"; setTimeout(() => { bc.textContent = "+ Conduta"; }, 2000); };
     card.appendChild(bc);
-    if (!ls.length) card.appendChild(el("span", "tag warn", "Digite o peso para gerar a linha da conduta"));
+    if (wPs == null && psPorPeso(m)) card.appendChild(el("span", "tag warn", ls.length ? "Há linhas por kg: digite o peso (30 a 300 kg)" : "Digite o peso (30 a 300 kg) para gerar a linha da conduta"));
+    else if (!ls.length) card.appendChild(el("span", "tag warn", "Esta apresentação não tem linha de conduta"));
   }
   if (m.rx) {
     if (m.rx.alvos)
       card.appendChild(seletor(m.rx.alvos.map(d => "Receita: " + d[1]), alvoSel[m.nome] || 0, "Dose na receita", k => { alvoSel[m.nome] = k; render(); }));
     if (m.rx.durs && m.rx.durs.length > 1)
       card.appendChild(seletor(m.rx.durs.map(d => "Receita: " + d[1]), durSel[m.nome] || 0, "Duração na receita", k => { durSel[m.nome] = k; render(); }));
+    const ch = chaveRx(m0);
     if (m.rx.opc && m.rx.opc.length > 1)
-      card.appendChild(seletor(m.rx.opc.map(o => "Receita: " + o[0]), Math.min(opSel[chave(m)] || 0, m.rx.opc.length - 1), "Opção da receita", k => { opSel[chave(m)] = k; render(); }));
-    if (m.rx.nome) card.appendChild(botaoRx(chave(m), pesoOk || typeof instrucaoRx(m) === "string"));
+      card.appendChild(seletor(m.rx.opc.map(o => "Receita: " + o[0]), Math.min(opSel[ch] || 0, m.rx.opc.length - 1), "Opção da receita", k => { opSel[ch] = k; render(); }));
+    if (m.rx.nome) card.appendChild(botaoRx(ch, pesoOk || typeof instrucaoRx(m, ch) === "string"));
+    /* Outras apresentações deste item que já estão na receita. */
+    if (modoApp !== "ped" && m0.aps) m0.aps.forEach((ap, k) => {
+      if (k !== (apSel[chave(m0)] || 0) && selecionados[chave(m0) + "|" + k]) card.appendChild(el("span", "tag", "Na receita: " + ap.rot));
+    });
   }
   return card;
 }
@@ -3325,7 +3349,7 @@ $("fecharRx").onclick = () => { $("painel").className = ""; };
 $("painel").onclick = ev => { if (ev.target.id === "painel") $("painel").className = ""; };
 $("limparRx").onclick = () => {
   $("painel").className = "";
-  if (modoApp === "ficha") { ficha = fichaNova(ficha.caixa); montarFicha(); atualizarFicha(); return; }
+  if (modoApp === "ficha") { ficha = fichaNova(ficha.caixa); $("peso").value = ""; montarFicha(); atualizarFicha(); return; }   // paciente novo: o peso também sai
   Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); render();
 };
 $("copiarRx").onclick = () => {

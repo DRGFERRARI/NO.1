@@ -220,8 +220,8 @@ Ordem das opções: a menor dose vem primeiro em tudo o que é titulável ou rep
 
 - 132 medicamentos novos em 17 categorias; o modo Adulto passa a ter 215 itens.
 - 107 itens novos têm receita de alta e 82 têm linha de conduta.
-- 18 itens novos trazem a linha "Não verificado em fonte" no cartão, quase sempre por detalhe (duração que a bula não fixa, volume de diluente, disponibilidade comercial). Nenhuma dose não verificada tem linha ou receita.
-- Testes automáticos: 84 verificações em `tests/app.test.js`.
+- 18 itens novos trazem a linha "Não verificado em fonte" no cartão, quase sempre por detalhe (duração que a bula não fixa, disponibilidade comercial). Onde o detalhe não confirmado entraria numa linha, ele sai entre colchetes (volume de diluente da ampicilina + sulbactam e da cefepima) ou a linha foi retirada (xarope de cloreto de potássio).
+- Testes automáticos: 103 verificações em `tests/app.test.js`.
 
 ## Diferenças em relação ao hábito, para o médico decidir
 
@@ -234,3 +234,22 @@ Ordem das opções: a menor dose vem primeiro em tudo o que é titulável ou rep
 ## Sugestões dos revisores não incluídas nesta fase
 
 Salbutamol spray como receita de alta; gentamicina colírio, tetraciclina pomada oftálmica e hipromelose (as opções da RENAME); gota otológica da RENAME (polimixina B + neomicina + fluocinolona + lidocaína); colírio anestésico e fluoresceína; enoxaparina profilática; tenecteplase em meia dose para maiores de 75 anos; fenitoína de manutenção; pantoprazol em infusão contínua. As doses desses itens não foram conferidas.
+
+## Revisão final do conjunto
+
+Um revisor independente examinou o ramo inteiro, comparou 6.267 saídas com a versão publicada (pediatria e emergência inalteradas, exceto a alteplase no IAM) e exercitou a página em 1366×768. Achou um problema crítico e sete importantes, todos no caminho entre o clique e o texto final; foram corrigidos, cada um com teste automático.
+
+| Achado | Como ficou |
+|---|---|
+| Rivaroxabana: trocar a apresentação para 20 mg tirava da receita os 21 dias de 15 mg | A receita passa a ser marcada **por apresentação**: 15 mg e 20 mg entram juntas |
+| Item sumia da receita ao trocar a apresentação para marcar a conduta (ampola na unidade, comprimido para casa) | Trocar a apresentação exibida não mexe na receita; o cartão avisa "Na receita: …" |
+| Linhas por kg aceitavam qualquer peso na aba Ficha (700 kg, 12 kg, "1.200") | Só há linha por kg entre 30 e 300 kg, no cartão e na Ficha; a Ficha mostra o peso usado; "Limpar" apaga o peso |
+| Busca da Ficha sem o nome do item em cada grupo de linhas | Nome do item acima de cada grupo; aviso quando faltam linhas por falta de peso |
+| Linha de conduta cortada no seletor em 1366 px (asma e torsades pareciam iguais) | A linha escolhida aparece por extenso acima do botão; o botão insere exatamente esse texto |
+| Dose máxima da lidocaína espremida na vertical | Valor passa para a linha de baixo quando o rótulo é longo |
+| Numeração da conduta cortava doses digitadas ("2.400.000 UI" virava "400.000 UI") | Só é retirado número de lista de 1 ou 2 dígitos |
+| Itens com detalhe não verificado tinham linha ou receita | Xarope de potássio sem linha nem receita; volume de diluente entre colchetes; dose não verificada marcada no próprio item |
+
+Também ajustado: oxacilina 2 g em IV direta passa a "em 20 min" (a bula fala em cerca de 10 min por injeção de até 1 g).
+
+Ficaram registrados como menores, sem correção nesta fase: aviso "acima de 150 kg" com limite de 300; arredondamento que passa em até 5 mg do máximo do cartão (etomidato, succinilcolina, enoxaparina); busca da Ficha limitada a 12 linhas sem aviso; busca dentro de uma categoria aberta não procura nas outras; foco do teclado ao trocar de filtro; impressão de todos os blocos de receituário na mesma folha; "Limpar" não reinicia apresentações nem a busca; trocar a apresentação de um item de adulto zera a duração escolhida do homônimo pediátrico.

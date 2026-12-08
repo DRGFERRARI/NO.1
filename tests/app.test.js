@@ -185,7 +185,11 @@ async function testeReceitaAdulto(browser) {
   checa("receita de adulto com texto fixo", r1 === "USO ORAL\n\n1) Prednisona 20 mg, comprimido\n   Tomar 2 comprimidos (40 mg) por via oral 1 vez ao dia por 5 dias.", JSON.stringify(r1));
   await card.locator("select").first().selectOption("1");
   const r2 = await page.inputValue("#rxTexto");
-  checa("receita acompanha a apresentação escolhida", r2.indexOf("1) Prednisona 5 mg, comprimido\n   Tomar 8 comprimidos (40 mg)") >= 0, JSON.stringify(r2));
+  checa("trocar a apresentação exibida não mexe no que já está na receita", r2 === r1 && (await card.locator(".btn", { hasText: "+ Receita" }).count()) === 1 && /Na receita: Comprimido 20 mg/.test(await card.innerText()), JSON.stringify(r2));
+  await card.locator(".btn", { hasText: "+ Receita" }).click();
+  const r2b = await page.inputValue("#rxTexto");
+  checa("cada apresentação marcada vira um item da receita", r2b.indexOf("1) Prednisona 20 mg, comprimido") >= 0 && r2b.indexOf("2) Prednisona 5 mg, comprimido\n   Tomar 8 comprimidos (40 mg)") >= 0, JSON.stringify(r2b));
+  await card.locator(".btn", { hasText: "✓ Na receita" }).click();
   const r3 = await page.evaluate(() => {
     const m = ADULTO.filter(x => x.nome === "Captopril")[0];
     m.rx = { nome: "Antibiótico de teste 500 mg", txt: "Tomar 1 comprimido de 8 em 8 horas por 7 dias.", ctrl: "atm" };
@@ -291,10 +295,10 @@ async function testeFase2Tela(browser) {
   checa("trocar a opção muda o texto da receita", /após as refeições, se dor\.$/.test(r2), JSON.stringify(r2));
   await ibu.locator("select").first().selectOption("2");
   const r3 = await page.inputValue("#rxTexto");
-  checa("trocar a apresentação volta à primeira opção dela", r3 === "USO ORAL\n\n1) Ibuprofeno 300 mg, comprimido\n   Tomar 2 comprimidos (600 mg) por via oral de 8 em 8 horas, após as refeições, por 5 dias.", JSON.stringify(r3));
+  checa("a receita guarda a apresentação e a opção marcadas", r3 === r2 && (await ibu.locator("select[aria-label='Opção da receita']").count()) === 0, JSON.stringify(r3));
 
   /* Receituários próprios, na ordem: comum, antimicrobiano, controle especial, notificação B. */
-  const r4 = await page.evaluate(() => { ["Amoxicilina", "Tramadol oral", "Diazepam oral"].forEach(n => { selecionados["A:" + n] = true; }); return gerarReceita(null, null); });
+  const r4 = await page.evaluate(() => { ["Amoxicilina|0", "Tramadol oral|0", "Diazepam oral"].forEach(n => { selecionados["A:" + n] = true; }); return gerarReceita(null, null); });
   checa("blocos de receituário próprio", /^USO ORAL\n\n1\) Ibuprofeno[\s\S]*\n\n\nANTIMICROBIANOS — RECEITA EM 2 VIAS[^\n]*\n\n1\) Amoxicilina[\s\S]*\n\n\nRECEITA DE CONTROLE ESPECIAL[^\n]*\n\n1\) Cloridrato de tramadol[\s\S]*\n\n\nNOTIFICAÇÃO DE RECEITA B[^\n]*\n\n1\) Diazepam/.test(r4), JSON.stringify(r4));
 
   /* Linha por peso em item novo e na busca da Ficha. */
@@ -338,7 +342,98 @@ async function testeFase2Emergencia(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia];
+/* ---------- Achados da revisão final ---------- */
+async function testeRevisaoFinal(browser) {
+  const { page, erros } = await abrir(browser, 1366);
+  await page.click("#modoAdu");
+  const cartao = nome => page.locator(".card", { has: page.locator("h3", { hasText: nome }) });
+
+  /* 1. Rivaroxabana: as duas etapas na mesma receita. */
+  await page.locator(".abrecat", { hasText: /^Cardiovascular oral/ }).click();
+  const riva = cartao(/^Rivaroxabana/);
+  await riva.locator(".btn", { hasText: "+ Receita" }).click();
+  await riva.locator("select").first().selectOption("1");
+  const a1 = await page.inputValue("#rxTexto");
+  checa("rivaroxabana: trocar para 20 mg não tira os 21 dias de 15 mg da receita", /Rivaroxabana 15 mg/.test(a1) && !/Rivaroxabana 20 mg/.test(a1), JSON.stringify(a1));
+  await riva.locator(".btn", { hasText: "+ Receita" }).click();
+  const a2 = await page.inputValue("#rxTexto");
+  checa("rivaroxabana: as duas apresentações entram na receita", /1\) Rivaroxabana 15 mg[\s\S]*2\) Rivaroxabana 20 mg/.test(a2) && (await page.locator("#abrirRx").textContent()) === "Ver receita (2)", JSON.stringify(a2));
+  await page.click("#limparRx");
+  await page.locator("#chips .chip", { hasText: /^Todos$/ }).click();
+
+  /* 2. IM na unidade + VO para casa. */
+  await page.fill("#busca", "cetoprofeno"); await page.waitForTimeout(300);
+  const ceto = cartao(/^Cetoprofeno(?! injet)/);
+  await ceto.locator("select").first().selectOption("1");
+  await ceto.locator(".btn", { hasText: "+ Receita" }).click();
+  await ceto.locator("select").first().selectOption("0");
+  await ceto.locator(".btn", { hasText: "+ Conduta" }).click();
+  const b1 = await page.inputValue("#rxTexto"), b2 = await page.evaluate(() => ficha.cd);
+  checa("receita oral permanece ao escolher a ampola para a conduta", /Cetoprofeno 100 mg, comprimido revestido/.test(b1) && /CETOPROFENO 100 MG \(1 AMP\) IM PROFUNDA/.test(b2) && /Na receita: Comprimido revestido 100 mg/.test(await ceto.innerText()), JSON.stringify([b1, b2]));
+  await page.click("#limparRx");
+
+  /* 5. A linha escolhida aparece por extenso no cartão. */
+  await page.fill("#busca", "sulfato de magnésio"); await page.waitForTimeout(300);
+  const mg = cartao(/^Sulfato de magnésio/);
+  const p0 = await mg.locator(".pslinha").innerText();
+  await mg.locator("select.ps").selectOption("3");
+  const p3 = await mg.locator(".pslinha").innerText();
+  checa("prévia da linha de conduta acompanha o seletor", /\(ASMA GRAVE\)$/.test(p0.trim()) && /\(TORSADES OU PCR\)$/.test(p3.trim()), JSON.stringify([p0, p3]));
+  await page.fill("#busca", "deslanosídeo"); await page.waitForTimeout(300);
+  checa("item de linha única também mostra a prévia", (await cartao(/^Deslanosídeo/).locator(".pslinha").innerText()).trim() === "DESLANOSÍDEO 0,4 MG (1 AMP) EV LENTO");
+
+  /* 6. Rótulo longo não espreme o valor. */
+  await page.fill("#peso", "70"); await page.fill("#busca", "anestesia local"); await page.waitForTimeout(300);
+  const larg = await cartao(/^Lidocaína — anestesia local/).locator(".res .line .v").first().evaluate(e => e.getBoundingClientRect().width);
+  await page.fill("#busca", "alteplase — iam"); await page.waitForTimeout(300);
+  const larg2 = await cartao(/^Alteplase — IAM/).locator(".res .line .v").nth(1).evaluate(e => e.getBoundingClientRect().width);
+  checa("valores legíveis com rótulo longo em 1366 px", larg >= 110 && larg2 >= 110, larg + " / " + larg2);
+
+  /* 3. Peso fora da faixa não gera linha por kg, nem no cartão nem na Ficha. */
+  await page.fill("#peso", "400"); await page.fill("#busca", "clorpromazina"); await page.waitForTimeout(300);
+  const clor = cartao(/^Clorpromazina injetável/);
+  const visto = (await clor.locator(".pslinha").innerText()).trim();
+  await clor.locator(".btn", { hasText: "+ Conduta" }).click();
+  const posto = (await page.evaluate(() => ficha.cd)).split("\n").pop();
+  checa("com peso inválido, o clique insere exatamente a linha exibida", visto === "CLORPROMAZINA 25 MG (1 AMP) IM PROFUNDA" && posto === visto, JSON.stringify([visto, posto]));
+  await page.click("#modoFicha");
+  const res = async (peso, busca) => { await page.fill("#peso", peso); await page.fill("#f-busca-med", busca); await page.waitForTimeout(100); return (await page.locator("#f-res").innerText()); };
+  const f700 = await res("700", "rocuronio"), f12 = await res("12", "enoxaparina"), f1200 = await res("1.200", "rocuronio"), f70 = await res("70", "rocuronio");
+  checa("Ficha: peso fora de 30–300 kg não calcula linha por kg", !/ROCURÔNIO \d/.test(f700) && !/ENOXAPARINA \d/.test(f12) && !/ROCURÔNIO \d/.test(f1200) && /30 a 300 kg/.test(f700), JSON.stringify([f700, f12, f1200]));
+  checa("Ficha: mostra o peso usado no cálculo", /ROCURÔNIO 85 MG/.test(f70) && /calculad[ao]s? para 70 kg/i.test(f70), JSON.stringify(f70));
+
+  /* 4. Busca da Ficha agrupada por item. */
+  const fa = await res("70", "alteplase");
+  const grupos = await page.locator("#f-res .fgrupo").allTextContents();
+  checa("Ficha: cada grupo de linhas traz o nome do item", grupos.join("|") === "Alteplase — IAM com supra|Alteplase — TEP|Alteplase — AVC isquêmico", grupos.join("|"));
+  const fc = await res("", "clorpromazina");
+  checa("Ficha: avisa quando há linhas por kg escondidas por falta de peso", /CLORPROMAZINA 25 MG/.test(fc) && /informe o peso/i.test(fc), JSON.stringify(fc));
+
+  /* 7. Numeração não corta doses digitadas. */
+  await page.fill("#f-cd", "1. ANAMNESE + EXAME FÍSICO\n2.400.000 UI PENICILINA BENZATINA IM\n12.5 MG CAPTOPRIL VO\n1.000 ML SF 0,9% EV\n3) raio x\n4.HEMOGRAMA\n- urina 1");
+  const it = await page.evaluate(() => itensConduta());
+  checa("numeração manual sai sem cortar doses", it.join("|") === "ANAMNESE + EXAME FÍSICO|2.400.000 UI PENICILINA BENZATINA IM|12.5 MG CAPTOPRIL VO|1.000 ML SF 0,9% EV|raio x|HEMOGRAMA|urina 1", it.join("|"));
+  await page.fill("#peso", "70");
+  await page.click("#limparRx");
+  checa("Limpar na Ficha apaga também o peso", (await page.inputValue("#peso")) === "");
+
+  /* 8. O que não foi verificado não vira linha nem receita. */
+  const d = await page.evaluate(() => {
+    const item = (nome, ap) => { const m0 = ADULTO.filter(x => x.nome === nome)[0]; if (ap != null) apSel[chave(m0)] = ap; const e = efetivo(m0); delete apSel[chave(m0)]; return e; };
+    const k = item("Cloreto de potássio oral", 0);
+    return { kPs: linhasPS(k, 70), kRx: !!(k.rx && k.rx.nome), amp: linhasPS(item("Ampicilina + sulbactam"), 70), cef: linhasPS(item("Cefepima"), 70),
+      nv: ADULTO.filter(m => m.nvDose).map(m => m.nome).sort().join("|") };
+  });
+  checa("xarope de potássio sem linha nem receita (posologia não lida em bula)", d.kPs.length === 0 && !d.kRx, JSON.stringify(d));
+  checa("volume de diluente não confirmado sai entre colchetes", /\+ SF 0,9% \[100 ML\] EV EM 30 MIN$/.test(d.amp[0]) && d.cef.every(l => /\[100 ML\]/.test(l)), JSON.stringify([d.amp, d.cef]));
+  const ox = await page.evaluate(() => linhasPS(efetivo(ADULTO.filter(x => x.nome === "Oxacilina")[0]), 70));
+  checa("oxacilina IV direta: cerca de 10 min por grama", /^OXACILINA 1 G .* EV LENTO EM 10 MIN$/.test(ox[0]) && /^OXACILINA 2 G .* EV LENTO EM 20 MIN$/.test(ox[1]), JSON.stringify(ox));
+  checa("dose não verificada é marcada no próprio item", d.nv === "Bicarbonato de sódio 8,4%|Dexametasona injetável|Manitol 20%", d.nv);
+  checa("revisão final sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal];
 
 (async () => {
   const browser = await chromium.launch();
