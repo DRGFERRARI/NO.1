@@ -137,3 +137,52 @@ Esta fase traz o mecanismo de prescrição, sem medicamentos novos.
 - **Sem linha por enquanto:** itens cuja dose ou cuja diluição usual ainda depende de conferência (dexametasona, manitol, bicarbonato, dipirona injetável, cetoprofeno, escopolamina, drogas de intubação por kg, entre outros). Entram na fase 2.
 - **Receita de alta no modo Adulto**, por ora só para AAS, clopidogrel e prednisona. Antimicrobianos e controlados sairão em blocos separados; os cabeçalhos desses blocos serão conferidos na fase 2.
 - **Testes automáticos** em `tests/app.test.js` (48 verificações).
+
+# Prescrição de adulto — fase 2 (08/12/2026)
+
+O modo Adulto ganhou os medicamentos de uso comum no pronto-socorro e na alta. Cada cartão traz apresentações, dose usual, indicação, cuidados, a linha pronta para a conduta (só o que é feito na unidade) e o texto da receita de alta, com opções de posologia e duração. O rodapé do cartão mostra a disponibilidade no SUS (RENAME 2024), a fonte e o que não foi confirmado em fonte lida.
+
+## Como foi conferido
+
+Rascunho redigido por categoria e enviado a cinco revisores independentes: quatro conferiram, item por item, apresentações, doses, linhas de conduta e receitas em bulas brasileiras, RENAME 2024 e diretrizes; o quinto conferiu o receituário exigido para antimicrobianos e controlados. As bulas foram lidas, na maioria, em cópias de agregador (Consulta Remédios), e não no bulário da Anvisa; algumas em PDF do fabricante. Regra aplicada às divergências: **quando hábito e bula divergem, a linha segue a bula**, e o que ficou sem fonte perdeu a linha ou a receita.
+
+## Receituário
+
+Fontes: Portaria SVS/MS 344/1998 e suas listas atualizadas (RDC 1.036/2026), RDC 1.000/2025 (receituários e receita eletrônica), RDC 471/2021 e IN 360/2025 (antimicrobianos), IN 285/2024 (isentos de prescrição).
+
+| Bloco da receita | Entram | Regra |
+|---|---|---|
+| Antimicrobianos — receita em 2 vias | Antibióticos sistêmicos e também tópicos, colírios, otológicos e vaginais (mupirocina, ácido fusídico, sulfadiazina de prata, tobramicina, ciprofloxacino, cloranfenicol, polimixina B + neomicina, metronidazol) | Válida por 10 dias; a 2ª via fica na farmácia |
+| Receita de controle especial — 2 vias | Tramadol, paracetamol + codeína, haloperidol | Válida por 30 dias; exige CPF do paciente |
+| Notificação de receita B (azul) | Diazepam, clonazepam | Válida por 30 dias; uma substância por notificação; o texto gerado serve como a receita que acompanha a notificação |
+| Receita simples | Antifúngicos, antivirais, antiparasitários (fluconazol, aciclovir, valaciclovir, oseltamivir, ivermectina, albendazol, secnidazol, nistatina), prometazina, ciclobenzaprina, neomicina + bacitracina (isento de prescrição) | — |
+
+Não foram incluídos na receita de alta: morfina oral (exigiria notificação A) e misoprostol (uso restrito a hospitais cadastrados). Regras próprias do estado de São Paulo não foram consultadas.
+
+## Principais correções feitas após a conferência
+
+| Item | Problema no rascunho | Como ficou |
+|---|---|---|
+| Ciprofloxacino otológico | A associação com hidrocortisona aparecia como utilizável com tímpano perfurado | Duas apresentações: com corticoide (contraindicada na perfuração e na otite média) e sem corticoide (a indicada nesses casos) |
+| Vancomicina | Volumes de diluente davam 5,5–8 mg/mL em pacientes pesados (limite: 5 mg/mL) | Volume passa a 500 ou 1.000 mL conforme a dose; tempo de infusão calculado a 10 mg/min |
+| Clorpromazina na enxaqueca | Linha IV diluída, sem fonte; repetição a cada 15–30 min | Via IM, 0,1–0,25 mg/kg, repetir após 1 h até 3 doses (protocolo ABN/SBCe 2018); a via IV é fora de bula |
+| Cetorolaco injetável | Só 30 mg; "1 ampola" ambíguo (há ampola de 60 mg) | Linhas de 15 e 30 mg em mL; teto de 60 mg/dia para 65 anos ou mais e menos de 50 kg |
+| Formoterol + budesonida | "No máximo 12 por dia" | 8 cápsulas por dia (bula da cápsula); 12 inalações só no inalador multidose |
+| Ivermectina | "3 comprimidos" para todo paciente acima de 80 kg (subdose a partir de 95 kg) | Faixas de 15 kg até 140 kg (200 mcg/kg) |
+| Ciprofloxacino e norfloxacino | Cistite entre as indicações | Quinolonas fora da cistite não complicada (SBI/Febrasgo/SBU 2020 e EAU); norfloxacino mantido com alerta no cartão |
+| Oxacilina | 1–2 g em 100 mL (fora da faixa de concentração da bula lida) | IV direta lenta, 5 mL de água destilada por frasco, em 10 min |
+| Fluconazol | 150 mg em dose única na candidíase oral | 100 mg/dia por 7–14 dias; via oral contraindicada na gestação |
+| Lactulose na encefalopatia | 30–45 mL, 3 a 4 vezes ao dia | 60 mL/dia, até 150 mL/dia (bula) |
+| Enema de fosfato | 130 mL (frasco inteiro) | 100 mL, dose única em 24 h |
+| Metoclopramida e bromoprida em gotas | 50 gotas; gotas pediátricas de bromoprida no adulto | 53 gotas (21 gotas/mL); bromoprida em solução de 1 mg/mL (10 mL) |
+| Simeticona | 40 gotas; "comprimido de 125 mg" | 16 gotas; cápsula de 125 mg |
+| Tenoxicam | 20–40 mg para qualquer indicação | 20 mg; 40 mg só no pós-operatório e na gota; reconstituição descrita |
+| Dexametasona no pronto-socorro | Dose única de 10 mg para tudo, inclusive asma e DPOC | Alergia 4–8 mg IM (bula); enxaqueca 10 mg IV e faringoamigdalite até 10 mg (fora de bula, com fonte); asma e DPOC retiradas |
+| Colchicina | Esquema sem fonte declarada | Dose baixa da diretriz ACR 2020, adaptada ao comprimido de 0,5 mg; ajuste renal da bula; esquema horário antigo desaconselhado |
+| Hidroxizina | "Evitar" com drogas que prolongam o QT | Contraindicada (bula); máximo de 10 dias |
+| Oximetazolina | Até 5 dias | Até 3 dias (bula) |
+| Cetoconazol creme | 2 vezes ao dia | 1 vez ao dia (bula) |
+| Nitrofurantoína | Contraindicada só com depuração abaixo de 30 | Evitar abaixo de 60 mL/min |
+| Ceftriaxona na gonorreia | Sem a azitromicina | 500 mg IM mais azitromicina 1 g VO (PCDT 2022) |
+| Secnidazol | Vaginose entre as indicações; receita em 2 vias | Indicação retirada; receita simples |
+| Neomicina + bacitracina | Receita em 2 vias | Isento de prescrição: receita simples |
