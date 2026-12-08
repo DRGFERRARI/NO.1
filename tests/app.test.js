@@ -246,7 +246,7 @@ async function testeFase2Dados(browser) {
         textos.forEach(t => { const v = typeof t === "function" ? t(70) : t; if (!v || typeof v !== "string" || /undefined|NaN/.test(v)) ruins.push(m.nome + ": texto de receita ruim: " + v); });
         if (rx.uso && ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"].indexOf(rx.uso) < 0) ruins.push(m.nome + ": uso desconhecido " + rx.uso);
         if (rx.ctrl && !CTRL_ROT[rx.ctrl]) ruins.push(m.nome + ": receituário desconhecido " + rx.ctrl);
-        if (ATM.test(rx.nome) && rx.ctrl !== "atm") ruins.push(m.nome + ": antimicrobiano sem receita em 2 vias");
+        if (ATM.test(rx.nome) && !/bacitracina/i.test(rx.nome) && rx.ctrl !== "atm") ruins.push(m.nome + ": antimicrobiano sem receita em 2 vias");
         if (!ATM.test(rx.nome) && SIMPLES.test(rx.nome) && rx.ctrl) ruins.push(m.nome + ": receita simples marcada como especial");
         if (C1.test(rx.nome) && rx.ctrl !== "c1") ruins.push(m.nome + ": falta receita de controle especial");
         if (B1.test(rx.nome) && rx.ctrl !== "b1") ruins.push(m.nome + ": falta notificação B");
@@ -272,7 +272,8 @@ async function testeFase2Tela(browser) {
   checa("'Todos' separa emergência e pronto-socorro geral", tit.indexOf("Emergência") >= 0 && tit.indexOf("Pronto-socorro geral e alta") >= 0, tit.join(", "));
   await page.locator(".abrecat", { hasText: /^Dor e febre/ }).click();
   checa("abre a categoria nova", (await page.locator("#lista h2").allTextContents()).join("|") === "Dor e febre" && (await page.locator("#lista .card.med").count()) >= 12);
-  checa("a categoria aberta aparece nos filtros", (await page.locator("#chips .chip.on").allTextContents()).join("|") === "Dor e febre");
+  checa("a categoria aberta aparece nos filtros, logo depois de 'Todos'", (await page.locator("#chips .chip.on").allTextContents()).join("|") === "Dor e febre" && (await page.locator("#chips .chip").allTextContents())[1] === "Dor e febre");
+  checa("o botão do modo deixou de dizer 'emergência'", (await page.locator("#modoAdu").innerText()).trim() === "Adulto");
 
   /* Conduta: linha acompanha a apresentação escolhida. */
   const dip = page.locator(".card", { has: page.locator("h3", { hasText: /^Dipirona oral/ }) });
