@@ -152,7 +152,38 @@ async function testeMarcar(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar];
+/* ---------- Receita de alta no modo Adulto ---------- */
+async function testeReceitaAdulto(browser) {
+  const { page, erros } = await abrir(browser);
+  await page.fill("#peso", "14"); await page.fill("#idade", "3");
+  await page.locator(".card", { has: page.locator("h3", { hasText: "Amoxicilina — dose padrão" }) }).locator(".btn", { hasText: "+ Receita" }).click();
+  const ped = await page.inputValue("#rxTexto");
+  checa("receita pediátrica inalterada", ped === "USO ORAL\n\n1) Amoxicilina 250 mg/5 mL, suspensão oral — 95 mL no total\n   Dar 4,5 mL por via oral de 8 em 8 horas por 7 dias.", JSON.stringify(ped));
+  await page.click("#limparRx");
+
+  await page.click("#modoAdu"); await page.fill("#peso", "");
+  checa("sem itens marcados, o painel fica oculto no modo Adulto", !(await page.locator("#painel").isVisible()));
+  await page.fill("#busca", "prednisona");
+  const card = page.locator(".card", { has: page.locator("h3", { hasText: /^Prednisona/ }) });
+  await card.locator(".btn", { hasText: "+ Receita" }).click();
+  checa("painel de receita visível no modo Adulto", await page.locator("#painel").isVisible());
+  const r1 = await page.inputValue("#rxTexto");
+  checa("receita de adulto com texto fixo", r1 === "USO ORAL\n\n1) Prednisona 20 mg, comprimido\n   Tomar 2 comprimidos (40 mg) por via oral 1 vez ao dia, pela manhã, por 5 dias.", JSON.stringify(r1));
+  await card.locator("select").first().selectOption("1");
+  const r2 = await page.inputValue("#rxTexto");
+  checa("receita acompanha a apresentação escolhida", r2.indexOf("1) Prednisona 5 mg, comprimido\n   Tomar 8 comprimidos (40 mg)") >= 0, JSON.stringify(r2));
+  const r3 = await page.evaluate(() => {
+    const m = ADULTO.filter(x => x.nome === "Captopril")[0];
+    m.rx = { nome: "Antibiótico de teste 500 mg", txt: "Tomar 1 comprimido de 8 em 8 horas por 7 dias.", ctrl: "atm" };
+    selecionados["A:Captopril"] = true;
+    return gerarReceita(null, null);
+  });
+  checa("antimicrobiano sai em bloco próprio, com numeração própria", /USO ORAL\n\n1\) Prednisona[\s\S]*\n\n\nANTIMICROBIANO — RECEITA EM 2 VIAS\n\n1\) Antibiótico de teste 500 mg\n   Tomar 1 comprimido/.test(r3), JSON.stringify(r3));
+  checa("receita de adulto sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto];
 
 (async () => {
   const browser = await chromium.launch();

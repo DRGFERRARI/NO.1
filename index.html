@@ -59,7 +59,7 @@
   details.prompt { margin-top: 4px; font-size: 14px; }
   details.prompt summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.prompt textarea { font: 12.5px/1.45 Menlo, Consolas, monospace; height: 240px; margin-top: 8px; }
-  body.adulto #campoIdade, body.adulto #painel, body.adulto #barra { display: none !important; }
+  body.adulto #campoIdade, body.adulto:not(.temrx) #painel { display: none !important; }
   .obs.ind { margin: 0 0 8px; }
   .line.fx { display: block; }
   .line.fx .k { display: block; }
@@ -153,7 +153,7 @@
     .field { flex: 0 0 150px; }
     .field.busca { flex: 1 1 auto; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-gap: 18px; align-items: start; }
-    body.adulto .layout { grid-template-columns: minmax(0, 1fr); }
+    body.adulto:not(.temrx) .layout { grid-template-columns: minmax(0, 1fr); }
     body.fichamodo .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); grid-gap: 10px; align-items: start; }
     .grade .card { margin-bottom: 0; }
@@ -1264,7 +1264,7 @@ const ADULTO = [
     ind: "Exacerbação grave de asma ou DPOC sem via oral.",
     obs: "Passar para a via oral assim que possível. Hiperglicemia. O frasco de 40 mg é contraindicado na alergia à proteína do leite de vaca.",
     sus: "o frasco de 500 mg consta na RENAME 2024 (Especializado); os de 40 e 125 mg não.", fonte: "GOLD 2026; GINA 2025; bula Solu-Medrol (cópia)." },
-  { cat: "Respiratório e anafilaxia", nome: "Prednisona", via: "VO", apres: "Comprimidos de 5 e 20 mg",
+  { cat: "Respiratório e anafilaxia", nome: "Prednisona", via: "VO", aps: [{ rot: "Comprimido 20 mg" }, { rot: "Comprimido 5 mg" }],
     fx: [["Asma", "40–50 mg/dia por 5–7 dias"], ["DPOC", "40 mg/dia por 5 dias"]],
     ind: "Exacerbação de asma ou DPOC com via oral disponível.",
     obs: "Não é preciso reduzir gradualmente em cursos de menos de 2 semanas.",
@@ -1486,14 +1486,26 @@ const PS_INF = {
   "Insulina regular — cetoacidose e estado hiperosmolar|1": "Insulina regular 50 U (0,5 mL) + SF 0,9% 250 mL",
   "Octreotida": "Octreotida 500 mcg (5 amp de 0,1 mg) + SF 0,9% 245 mL",
 };
+/* RECEITA DE ALTA dos itens de adulto. Mesmas chaves de PS_ADULTO.
+   nome: como sai na receita; txt: instrução (texto ou função do peso); uso: grupo (padrão ORAL);
+   ctrl: receituário próprio — "atm" antimicrobiano, "c1" controle especial, "b1" notificação B. */
+const RX_ADULTO = {
+  "AAS": { nome: "Ácido acetilsalicílico 100 mg, comprimido", txt: "Tomar 1 comprimido por via oral 1 vez ao dia, após o almoço." },
+  "Clopidogrel": { nome: "Clopidogrel 75 mg, comprimido", txt: "Tomar 1 comprimido por via oral 1 vez ao dia." },
+  "Prednisona|0": { nome: "Prednisona 20 mg, comprimido", txt: "Tomar 2 comprimidos (40 mg) por via oral 1 vez ao dia, pela manhã, por 5 dias." },
+  "Prednisona|1": { nome: "Prednisona 5 mg, comprimido", txt: "Tomar 8 comprimidos (40 mg) por via oral 1 vez ao dia, pela manhã, por 5 dias." },
+};
+const CTRL_ROT = { atm: "ANTIMICROBIANO — RECEITA EM 2 VIAS", c1: "RECEITA DE CONTROLE ESPECIAL — 2 VIAS", b1: "NOTIFICAÇÃO DE RECEITA B" };
 const NV_DOSE = ["Dexametasona injetável", "Manitol 20%", "Bicarbonato de sódio 8,4%"];
 ADULTO.forEach(m => {
   if (NV_DOSE.indexOf(m.nome) >= 0) m.nvDose = true;
   if (PS_ADULTO[m.nome]) m.ps = PS_ADULTO[m.nome];
   if (PS_INF[m.nome] && m.inf) m.inf.ps = PS_INF[m.nome];
+  if (RX_ADULTO[m.nome]) m.rx = RX_ADULTO[m.nome];
   (m.aps || []).forEach((ap, k) => {
     if (PS_ADULTO[m.nome + "|" + k]) ap.ps = PS_ADULTO[m.nome + "|" + k];
     if (PS_INF[m.nome + "|" + k] && ap.inf) ap.inf.ps = PS_INF[m.nome + "|" + k];
+    if (RX_ADULTO[m.nome + "|" + k]) { ap.rx = RX_ADULTO[m.nome + "|" + k]; if (!m.rx) m.rx = {}; }
   });
 });
 
@@ -1700,7 +1712,7 @@ function itemReceita(m, w, i) {
 const selecionados = {};   // nome -> true
 
 function gerarReceita(w, i) {
-  const ordem = ["ORAL", "INALATÓRIO", "NASAL", "TÓPICO"], grupos = {};
+  const ordem = ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"], grupos = {}, especiais = {};
   ordem.forEach(g => { grupos[g] = []; });
   MEDS.forEach(m0 => {
     if (!m0.rx || !selecionados[m0.nome]) return;
@@ -1709,12 +1721,23 @@ function gerarReceita(w, i) {
     grupos[m.rx.uso || "ORAL"].push(it);
   });
   TOPICOS.forEach(t => { if (selecionados[t[0]]) grupos[t[2]].push({ titulo: t[0], texto: t[3] }); });
-  let n = 0;
+  ADULTO.forEach(m0 => {
+    if (!m0.rx || !selecionados[chave(m0)]) return;
+    const rx = efetivo(m0).rx;
+    if (!rx.nome) return;
+    const it = { titulo: rx.nome, texto: typeof rx.txt === "function" ? (w ? rx.txt(w) : "[informe o peso para calcular]") : rx.txt };
+    if (rx.ctrl) (especiais[rx.ctrl] = especiais[rx.ctrl] || []).push(it); else (grupos[rx.uso || "ORAL"] = grupos[rx.uso || "ORAL"] || []).push(it);
+  });
+  const lista = (itens, de) => itens.map((it, k) => (de + k) + ") " + it.titulo + "\n   " + it.texto).join("\n\n");
+  let n = 1;
   const partes = [];
   ordem.forEach(g => {
     if (!grupos[g].length) return;
-    partes.push("USO " + g + "\n\n" + grupos[g].map(it => (++n) + ") " + it.titulo + "\n   " + it.texto).join("\n\n"));
+    partes.push("USO " + g + "\n\n" + lista(grupos[g], n));
+    n += grupos[g].length;
   });
+  /* Receituário próprio: bloco separado, com numeração própria. */
+  Object.keys(CTRL_ROT).forEach(c => { if (especiais[c]) partes.push(CTRL_ROT[c] + "\n\n" + lista(especiais[c], 1)); });
   return partes.join("\n\n\n");
 }
 
@@ -2083,7 +2106,7 @@ function cartao(m0, w, i, pesoOk) {
       card.appendChild(seletor(m.rx.alvos.map(d => "Receita: " + d[1]), alvoSel[m.nome] || 0, "Dose na receita", k => { alvoSel[m.nome] = k; render(); }));
     if (m.rx.durs && m.rx.durs.length > 1)
       card.appendChild(seletor(m.rx.durs.map(d => "Receita: " + d[1]), durSel[m.nome] || 0, "Duração na receita", k => { durSel[m.nome] = k; render(); }));
-    card.appendChild(botaoRx(m.nome, pesoOk));
+    if (m.rx.nome) card.appendChild(botaoRx(chave(m), pesoOk || typeof m.rx.txt === "string"));
   }
   return card;
 }
@@ -2144,7 +2167,7 @@ function render() {
 
   /* Receita: sempre refeita a partir dos itens marcados. */
   const n = contaSel();
-  document.body.className = (ped ? "" : "adulto ") + (n && ped ? "temrx" : "");
+  document.body.className = (ped ? "" : "adulto ") + (n ? "temrx" : "");
   $("painelTitulo").textContent = "Receita";
   $("rxTexto").placeholder = "Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir.";
   $("abrirRx").textContent = "Ver receita (" + n + ")";
