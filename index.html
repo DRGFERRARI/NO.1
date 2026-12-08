@@ -40,7 +40,23 @@
   .modo { display: flex; margin: 4px 0; }
   .modo .btn { border-radius: 0; margin: 0; padding: 6px 12px; }
   .modo .btn:first-child { border-radius: 10px 0 0 10px; }
-  .modo .btn:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+  .modo .btn:last-child { border-radius: 0 10px 10px 0; }
+  .modo .btn + .btn { border-left: 0; }
+  body.fichamodo .inputs, body.fichamodo .chips { display: none; }
+  .fcampo { margin-bottom: 12px; }
+  .fcampo label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+  .fcampo textarea { resize: vertical; min-height: 44px; }
+  .card .fcampo .btn { font-size: 12px; padding: 3px 9px; margin: 4px 6px 0 0; display: inline-block; }
+  .fcampo .ftopo { margin-bottom: 3px; }
+  .fcampo .ftopo label { display: inline; margin-right: 8px; }
+  .card .fcampo .ftopo .btn { margin-top: 0; }
+  .vitais { display: flex; flex-wrap: wrap; margin: 0 -4px 8px; }
+  .vitais .fcampo { flex: 1 1 90px; margin: 0 4px 8px; }
+  .caixa { font-size: 14px; display: block; margin-bottom: 4px; }
+  .caixa input { width: auto; margin-right: 6px; }
+  details.prompt { margin-top: 4px; font-size: 14px; }
+  details.prompt summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.prompt textarea { font: 12.5px/1.45 Menlo, Consolas, monospace; height: 240px; margin-top: 8px; }
   body.adulto #campoIdade, body.adulto #painel, body.adulto #barra { display: none !important; }
   .obs.ind { margin: 0 0 8px; }
   .line.fx { display: block; }
@@ -136,6 +152,7 @@
     .field.busca { flex: 1 1 auto; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-gap: 18px; align-items: start; }
     body.adulto .layout { grid-template-columns: minmax(0, 1fr); }
+    body.fichamodo .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); grid-gap: 10px; align-items: start; }
     .grade .card { margin-bottom: 0; }
     #barra, body.temrx #barra { display: none; }
@@ -165,6 +182,7 @@
       <div class="modo" role="group" aria-label="Seção">
         <button class="btn on" id="modoPed" type="button">Pediatria</button>
         <button class="btn" id="modoAdu" type="button">Adulto — emergência</button>
+        <button class="btn" id="modoFicha" type="button">Ficha</button>
       </div>
     </div>
     <div class="inputs">
@@ -202,7 +220,7 @@
   </main>
   <aside id="painel" aria-label="Receita">
     <div class="folha">
-      <h2>Receita</h2>
+      <h2 id="painelTitulo">Receita</h2>
       <p id="rxInfo"></p>
       <textarea id="rxTexto" spellcheck="false" placeholder="Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir."></textarea>
       <div class="acoes">
@@ -1598,6 +1616,161 @@ function gerarReceita(w, i) {
   return partes.join("\n\n\n");
 }
 
+/* ====================================================================
+   FICHA DE ATENDIMENTO — monta o texto para colar no prontuário.
+   Nada é enviado nem gravado: os valores ficam só na memória desta aba.
+   Para mudar as frases de exame normal, edite o campo `normal` abaixo.
+   ==================================================================== */
+const FICHA_ANAMNESE = [
+  { id: "qd", sig: "QD", rot: "Queixa e duração", ph: "ex.: dor abdominal há 2 dias" },
+  { id: "hma", sig: "HMA", rot: "História da moléstia atual", area: 4 },
+  { id: "ant", sig: "ANTECEDENTES", rot: "Antecedentes pessoais", area: 2, rapido: ["Nega comorbidades"] },
+  { id: "muc", sig: "MUC", rot: "Medicações de uso contínuo", area: 2, rapido: ["Nega"] },
+  { id: "ale", sig: "ALERGIAS", rot: "Alergias medicamentosas", rapido: ["Nega alergias medicamentosas"] },
+];
+/* [id, rótulo, unidade, exemplo] */
+const FICHA_VITAIS = [["pa", "PA", "mmHg", "120x80"], ["fc", "FC", "bpm", "80"], ["fr", "FR", "irpm", "16"], ["sat", "SatO2", "%", "98"], ["tax", "Tax", "°C", "36,5"], ["hgt", "HGT", "mg/dL", "100"]];
+const FICHA_EXAME = [
+  { id: "geral", pre: "AO EXAME", rot: "Geral", normal: "BEG, CHAAA, EUPNEIA" },
+  { id: "acv", pre: "ACV", rot: "Cardiovascular", normal: "BRNF 2T S/S" },
+  { id: "ap", pre: "AP", rot: "Pulmonar", normal: "MV+ BILATERAL S/RA" },
+  { id: "abd", pre: "ABDOME", rot: "Abdome", normal: "FLÁCIDO, RHA+, S/VCM, INDOLOR À PALPAÇÃO SUPERFICIAL E PROFUNDA, DB -, MURPHY -, GIORDANO AUSENTE" },
+  { id: "mmii", pre: "MMII", rot: "Membros", normal: "SIMÉTRICOS, S/ EDEMA, PULSOS PRESENTES E CHEIOS BILATERALMENTE, TEC < 3 S" },
+  { id: "neuro", pre: "NEUROLÓGICO", rot: "Neurológico", normal: "ECG 15, PIFR, S/ SINAL MENÍNGEO, S/ SINAL LOCALIZATÓRIO" },
+  { id: "oro", pre: "OROSCOPIA", rot: "Oroscopia (se avaliada)", normal: "S/ HIPEREMIA, S/ EXSUDATO, TONSILAS EUTRÓFICAS" },
+  { id: "oto", pre: "OTOSCOPIA", rot: "Otoscopia (se avaliada)", normal: "MT ÍNTEGRAS E TRANSLÚCIDAS BILATERALMENTE, CAE S/ ALTERAÇÕES" },
+];
+const FICHA_FIM = [
+  { id: "hd", sig: "HD", rot: "Hipótese diagnóstica (opcional)" },
+  { id: "cd", sig: "CONDUTA", rot: "Conduta (opcional)", area: 4, semCaixa: true },   // doses e unidades ficam como digitadas
+];
+const PROMPT_FICHA = `Você vai organizar anotações soltas de um atendimento de pronto-socorro em uma ficha de atendimento. As anotações chegam abreviadas, fora de ordem e com erros de digitação.
+
+REGRAS
+1. Use somente o que está nas anotações. Não invente, não deduza achados e não complete exame físico que não foi descrito.
+2. Copie números, doses, datas e tempos exatamente como foram escritos.
+3. Corrija ortografia e organize as frases, sem mudar o sentido. Mantenha as abreviaturas médicas usuais.
+4. Escreva tudo em MAIÚSCULAS.
+5. Se QD, HMA, antecedentes, medicações de uso contínuo ou alergias não forem mencionados, escreva "NÃO INFORMADO" no item.
+6. No exame físico, inclua apenas os sistemas citados. Se as anotações disserem que um sistema está normal, use a frase padrão abaixo. Se disserem só "exame físico normal" ou equivalente, use as frases padrão de AO EXAME, ACV, AP, ABDOME, MMII e NEUROLÓGICO. Oroscopia e otoscopia só entram se forem citadas.
+7. Se houver nome, documento ou número de prontuário nas anotações, não os reproduza e avise.
+
+FORMATO DA FICHA (nesta ordem)
+QD: queixa principal e duração
+HMA: história da moléstia atual, em texto corrido
+ANTECEDENTES: antecedentes pessoais
+MUC: medicações de uso contínuo
+ALERGIAS: alergias medicamentosas
+Exame físico em um único parágrafo, nesta ordem: AO EXAME, SSVV (se houver sinais vitais), ACV, AP, ABDOME, MMII, NEUROLÓGICO, OROSCOPIA, OTOSCOPIA
+HD: hipótese diagnóstica (só se estiver nas anotações)
+CONDUTA: conduta (só se estiver nas anotações)
+
+FRASES PADRÃO DE EXAME NORMAL
+AO EXAME: BEG, CHAAA, EUPNEIA.
+ACV: BRNF 2T S/S.
+AP: MV+ BILATERAL S/RA.
+ABDOME: FLÁCIDO, RHA+, S/VCM, INDOLOR À PALPAÇÃO SUPERFICIAL E PROFUNDA, DB -, MURPHY -, GIORDANO AUSENTE.
+MMII: SIMÉTRICOS, S/ EDEMA, PULSOS PRESENTES E CHEIOS BILATERALMENTE, TEC < 3 S.
+NEUROLÓGICO: ECG 15, PIFR, S/ SINAL MENÍNGEO, S/ SINAL LOCALIZATÓRIO.
+OROSCOPIA: S/ HIPEREMIA, S/ EXSUDATO, TONSILAS EUTRÓFICAS.
+OTOSCOPIA: MT ÍNTEGRAS E TRANSLÚCIDAS BILATERALMENTE, CAE S/ ALTERAÇÕES.
+
+SAÍDA
+Devolva a ficha dentro de um bloco de código, pronta para copiar. Depois do bloco, em uma lista curta chamada "PENDÊNCIAS", aponte o que faltou ou ficou ambíguo nas anotações. Não escreva mais nada.
+
+ANOTAÇÕES:
+`;
+
+let ficha = { caixa: true };   // o que foi digitado na ficha
+
+function textoFicha() {
+  const cx = t => ficha.caixa ? t.toLocaleUpperCase("pt-BR") : t;
+  const v = id => (ficha[id] || "").trim();
+  const ponto = t => /[.!?]$/.test(t) ? t : t + ".";
+  const item = c => { const t = v(c.id); if (t) out.push(c.sig + ":" + (t.indexOf("\n") >= 0 ? "\n" : " ") + (c.semCaixa ? t : cx(t))); };
+  const out = [];
+  FICHA_ANAMNESE.forEach(item);
+  const vit = FICHA_VITAIS.filter(x => v(x[0])).map(x => x[1] + " " + v(x[0]) + (/^[\d.,x\/ ]+$/i.test(v(x[0])) ? (x[2] === "%" ? "" : " ") + x[2] : ""));
+  const ex = [];
+  FICHA_EXAME.forEach(c => {
+    if (v(c.id)) ex.push(c.pre + ": " + ponto(cx(v(c.id))));
+    if (c.id === "geral" && vit.length) ex.push("SSVV: " + vit.join(", ") + ".");
+  });
+  if (ex.length) out.push(ex.join(" "));
+  FICHA_FIM.forEach(item);
+  return out.join("\n");
+}
+
+function atualizarFicha() {
+  const t = textoFicha();
+  document.body.className = "fichamodo temrx";
+  $("painelTitulo").textContent = "Ficha de atendimento";
+  $("abrirRx").textContent = "Ver ficha";
+  $("rxTexto").placeholder = "Preencha os campos ao lado. O texto da ficha aparece aqui, pronto para copiar.";
+  $("rxTexto").value = t;
+  $("rxInfo").textContent = "Só entra na ficha o que você preencher. Edite este texto por último: ele é refeito quando você muda um campo.";
+  $("copiarRx").textContent = "Copiar";
+}
+
+function campoFicha(c) {
+  const d = el("div", "fcampo"), rot = el("label", null, c.rot);
+  const e = c.area ? el("textarea") : el("input");
+  if (c.area) e.rows = c.area; else e.type = "text";
+  e.id = "f-" + c.id; rot.htmlFor = e.id; e.value = ficha[c.id] || ""; e.setAttribute("autocomplete", "off");
+  if (c.ph) e.placeholder = c.ph;
+  e.addEventListener("input", () => { ficha[c.id] = e.value; atualizarFicha(); });
+  d.appendChild(rot); d.appendChild(e);
+  (c.rapido || []).forEach(txt => { const b = el("button", "btn", txt); b.type = "button"; b.onclick = () => { e.value = txt; ficha[c.id] = txt; atualizarFicha(); }; d.appendChild(b); });
+  return d;
+}
+
+function montarFicha() {
+  const lista = $("lista");
+  lista.textContent = ""; $("alertas").textContent = "";
+  $("alertas").appendChild(el("div", "alert warn", "O que você digita aqui não é enviado nem gravado: fica só nesta aba e some ao fechar a página ou ao clicar em Limpar. Não inclua nome nem documento do paciente."));
+
+  const c1 = el("div", "card"); c1.appendChild(el("h3", null, "Anamnese"));
+  FICHA_ANAMNESE.forEach(c => c1.appendChild(campoFicha(c)));
+  lista.appendChild(c1);
+
+  const c2 = el("div", "card"); c2.appendChild(el("h3", null, "Exame físico"));
+  c2.appendChild(el("div", "apres", "Nenhum sistema vem preenchido. Clique em “Normal” só no que você examinou e edite o que estiver alterado; o que ficar em branco não entra na ficha."));
+  const vit = el("div", "vitais");
+  FICHA_VITAIS.forEach(x => vit.appendChild(campoFicha({ id: x[0], rot: x[1] + " (" + x[2] + ")", ph: x[3] })));
+  FICHA_EXAME.forEach(c => {
+    const d = el("div", "fcampo"), topo = el("div", "ftopo"), rot = el("label", null, c.rot + " — " + c.pre), e = el("textarea");
+    e.rows = 2; e.id = "f-" + c.id; rot.htmlFor = e.id; e.value = ficha[c.id] || "";
+    const poe = t => { e.value = t; ficha[c.id] = t; atualizarFicha(); };
+    e.addEventListener("input", () => { ficha[c.id] = e.value; atualizarFicha(); });
+    const bn = el("button", "btn", "Normal"), bl = el("button", "btn", "Apagar");
+    bn.type = bl.type = "button"; bn.onclick = () => poe(c.normal); bl.onclick = () => poe("");
+    topo.appendChild(rot); topo.appendChild(bn); topo.appendChild(bl);
+    d.appendChild(topo); d.appendChild(e); c2.appendChild(d);
+    if (c.id === "geral") c2.appendChild(vit);
+  });
+  lista.appendChild(c2);
+
+  const c3 = el("div", "card"); c3.appendChild(el("h3", null, "Conclusão"));
+  FICHA_FIM.forEach(c => c3.appendChild(campoFicha(c)));
+  const n = contaSel(), br = el("button", "btn", "Inserir na conduta os medicamentos marcados na receita (" + n + ")");
+  br.type = "button"; br.disabled = !n;
+  br.onclick = () => { const e = lerEntradas(), t = gerarReceita(e.w, e.i), cd = $("f-cd"); cd.value = (cd.value.trim() ? cd.value.trim() + "\n" : "") + t; ficha.cd = cd.value; atualizarFicha(); };
+  c3.appendChild(br);
+  const cxl = el("label", "caixa"), cxi = el("input"); cxi.type = "checkbox"; cxi.checked = !!ficha.caixa;
+  cxi.onchange = () => { ficha.caixa = cxi.checked; atualizarFicha(); };
+  cxl.appendChild(cxi); cxl.appendChild(document.createTextNode("Texto em MAIÚSCULAS")); cxl.style.marginTop = "12px";
+  c3.appendChild(cxl);
+  lista.appendChild(c3);
+
+  const c4 = el("div", "card"), det = el("details", "prompt"), ta = el("textarea"), bc = el("button", "btn", "Copiar prompt");
+  det.appendChild(el("summary", null, "Anotações muito soltas? Prompt para o Claude ou o ChatGPT"));
+  det.appendChild(el("div", "obs", "Cole este prompt numa conversa e, logo abaixo dele, as suas anotações. O texto sai do seu computador: não inclua nome, data de nascimento nem número de prontuário. Confira a ficha devolvida antes de usar."));
+  ta.readOnly = true; ta.value = PROMPT_FICHA; bc.type = "button"; bc.style.marginTop = "8px";
+  bc.onclick = () => { const ok = () => { bc.textContent = "Copiado ✓"; }; const antigo = () => { ta.focus(); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) {} };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, antigo); else antigo(); };
+  det.appendChild(ta); det.appendChild(bc); c4.appendChild(det); lista.appendChild(c4);
+}
+
 /* ---------- Interface ---------- */
 const $ = id => document.getElementById(id);
 let catAtual = "Todos";
@@ -1727,6 +1900,7 @@ function cartao(m0, w, i, pesoOk) {
 }
 
 function render() {
+  if (modoApp === "ficha") { atualizarFicha(); return; }
   const e = lerEntradas(), w = e.w, i = e.i;
   const q = semAcento($("busca").value.trim());
 
@@ -1782,6 +1956,8 @@ function render() {
   /* Receita: sempre refeita a partir dos itens marcados. */
   const n = contaSel();
   document.body.className = (ped ? "" : "adulto ") + (n && ped ? "temrx" : "");
+  $("painelTitulo").textContent = "Receita";
+  $("rxTexto").placeholder = "Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir.";
   $("abrirRx").textContent = "Ver receita (" + n + ")";
   $("rxTexto").value = n ? gerarReceita(w, i) : "";
   $("rxInfo").textContent = n ? "Calculada para " + (w ? fmt(w) + " kg" : "peso não informado") + (i != null ? ", " + idadeTxt(i) : "") +
@@ -1793,7 +1969,11 @@ function render() {
 $("abrirRx").onclick = () => { $("painel").className = "aberto"; };
 $("fecharRx").onclick = () => { $("painel").className = ""; };
 $("painel").onclick = ev => { if (ev.target.id === "painel") $("painel").className = ""; };
-$("limparRx").onclick = () => { Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); $("painel").className = ""; render(); };
+$("limparRx").onclick = () => {
+  $("painel").className = "";
+  if (modoApp === "ficha") { ficha = { caixa: ficha.caixa }; montarFicha(); atualizarFicha(); return; }
+  Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); render();
+};
 $("copiarRx").onclick = () => {
   const t = $("rxTexto");
   const ok = () => { $("copiarRx").textContent = "Copiado ✓"; };
@@ -1809,11 +1989,14 @@ function trocarModo(novo) {
   modoApp = novo; catAtual = "Todos";
   $("modoPed").className = "btn" + (novo === "ped" ? " on" : "");
   $("modoAdu").className = "btn" + (novo === "adu" ? " on" : "");
+  $("modoFicha").className = "btn" + (novo === "ficha" ? " on" : "");
   $("busca").placeholder = novo === "ped" ? "ex.: amoxicilina" : "ex.: noradrenalina, hipercalemia";
-  montarChips(); render(); medirCabecalho(); window.scrollTo(0, 0);
+  if (novo === "ficha") montarFicha(); else montarChips();
+  render(); medirCabecalho(); window.scrollTo(0, 0);
 }
 $("modoPed").onclick = () => trocarModo("ped");
 $("modoAdu").onclick = () => trocarModo("adu");
+$("modoFicha").onclick = () => trocarModo("ficha");
 
 montarChips();
 ["peso", "idade", "busca"].forEach(id => $(id).addEventListener("input", render));
