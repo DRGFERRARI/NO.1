@@ -73,7 +73,7 @@ CONCLUSÃO: ALTA
 
 ## Decisões minhas (o médico pode corrigir)
 
-1. **Entrega em duas fases.** Fase 1: o mecanismo (conduta em lista, busca na ficha, botões nos cartões, receita no modo Adulto) e as linhas de prescrição dos 83 itens de emergência que já estão conferidos. Fase 2: os medicamentos novos, depois da conferência das doses. Assim a ficha já ganha a conduta nova sem esperar a revisão.
+1. **Entrega em duas fases, as duas neste plano.** Fase 1: o mecanismo (conduta em lista, busca na ficha, botões nos cartões, receita no modo Adulto), os exames e medidas, e as linhas de prescrição só dos itens de emergência cujo cartão já conferido traz dose fixa, via e preparo. Fase 2: os medicamentos novos e as demais linhas, depois da conferência. Cada fase é publicada com o aval do médico.
 2. **Onde se marca.** Na aba Ficha, um campo "adicionar medicamento" busca em todos os medicamentos de adulto e acrescenta a linha com um clique. O botão "+ Conduta" nos cartões do modo Adulto faz o mesmo.
 3. **Conduta editável.** A lista é um campo de texto em que cada linha é um item; a numeração é aplicada na ficha final. Reordenar ou corrigir é editar o texto.
 4. **Exames e medidas.** Botões rápidos para os mais pedidos: raio X de tórax, raio X (outro), hemograma, urina 1, eletrólitos e função renal, ECG, glicemia capilar, tomografia, ultrassom, troponina, hidratação venosa, oxigênio, observação. Mais uma linha livre.
@@ -81,6 +81,13 @@ CONCLUSÃO: ALTA
 6. **Receita de alta no modo Adulto.** O painel de receita, hoje escondido nesse modo, passa a aparecer. Medicamentos de receituário próprio (antimicrobianos e controlados) saem em blocos separados, com o aviso de qual receituário usar.
 7. **Linhas que dependem do peso.** Nos poucos medicamentos de adulto com dose por kg, a linha usa o peso digitado; sem peso, o botão fica desabilitado.
 8. **Diluição padrão na linha.** Quando a prática usual é diluir (por exemplo, dipirona em 20 mL de AD), a linha já traz a diluição.
+9. **Várias linhas prontas por medicamento.** Cada medicamento tem uma lista de linhas, uma para cada combinação usual de dose, via e apresentação (por exemplo, tramadol 50 mg e 100 mg; dipirona EV e IM). A primeira é a padrão. Na busca da Ficha, cada linha aparece como uma opção; no cartão, um seletor escolhe a linha antes do botão. O mesmo vale para a receita quando a dose ou a duração muda com a indicação.
+10. **Infusões contínuas.** A linha é montada com o preparo do cartão e a vazão calculada a partir da "dose desejada"; sem dose digitada, sai com a vazão em branco para preencher.
+11. **Toda linha de conduta é conferida.** Diluente, volume, velocidade e via de cada linha passam pela mesma revisão das doses, inclusive nos itens de emergência. Linha sem fonte para algum desses dados não entra, ou entra com o trecho entre colchetes para o médico completar.
+12. **Quando o hábito diverge da bula, a linha segue a bula.** Exemplo: a bula da dipirona injetável pede infusão lenta e diluída, então a linha sai como "EV LENTO" e não "EM BÓLUS". O médico edita o texto se quiser.
+13. **Item com dose não verificada não ganha botão** de conduta nem de receita até ser confirmado.
+14. **Desempenho.** Com cerca de 220 itens, a lista passa a desenhar só a categoria aberta ou o resultado da busca, e a busca espera a pausa da digitação.
+15. **Compatibilidade.** O alvo é o que o arquivo atual já usa e que já abre nos computadores do médico; nada mais recente que isso.
 
 ## Lista proposta de medicamentos novos
 
@@ -110,7 +117,7 @@ São cerca de 140 itens novos.
 
 ## Como as doses serão conferidas
 
-Mesmo método das etapas anteriores: revisores independentes, por grupo de categorias, comparam cada item com bulas profissionais brasileiras, RENAME 2024 e diretrizes; um revisor confere o receituário exigido para antimicrobianos e controlados. Cada cartão mostra a fonte e o que não foi confirmado, e o `REVISAO.md` registra o resultado.
+Eu redijo o rascunho das doses e das linhas; os revisores conferem; o médico é a conferência final. Mesmo método das etapas anteriores: revisores independentes, por grupo de categorias, comparam cada item com bulas profissionais brasileiras, RENAME 2024 e diretrizes; um revisor confere o receituário exigido para antimicrobianos e controlados. Cada cartão mostra a fonte e o que não foi confirmado, e o `REVISAO.md` registra o resultado.
 
 ## O que fica a cargo de quem constrói
 
