@@ -137,3 +137,119 @@ Esta fase traz o mecanismo de prescrição, sem medicamentos novos.
 - **Sem linha por enquanto:** itens cuja dose ou cuja diluição usual ainda depende de conferência (dexametasona, manitol, bicarbonato, dipirona injetável, cetoprofeno, escopolamina, drogas de intubação por kg, entre outros). Entram na fase 2.
 - **Receita de alta no modo Adulto**, por ora só para AAS, clopidogrel e prednisona. Antimicrobianos e controlados sairão em blocos separados; os cabeçalhos desses blocos serão conferidos na fase 2.
 - **Testes automáticos** em `tests/app.test.js` (48 verificações).
+
+# Prescrição de adulto — fase 2 (08/12/2026)
+
+O modo Adulto ganhou os medicamentos de uso comum no pronto-socorro e na alta. Cada cartão traz apresentações, dose usual, indicação, cuidados, a linha pronta para a conduta (só o que é feito na unidade) e o texto da receita de alta, com opções de posologia e duração. O rodapé do cartão mostra a disponibilidade no SUS (RENAME 2024), a fonte e o que não foi confirmado em fonte lida.
+
+## Como foi conferido
+
+Rascunho redigido por categoria e enviado a cinco revisores independentes: quatro conferiram, item por item, apresentações, doses, linhas de conduta e receitas em bulas brasileiras, RENAME 2024 e diretrizes; o quinto conferiu o receituário exigido para antimicrobianos e controlados. As bulas foram lidas, na maioria, em cópias de agregador (Consulta Remédios), e não no bulário da Anvisa; algumas em PDF do fabricante. Regra aplicada às divergências: **quando hábito e bula divergem, a linha segue a bula**, e o que ficou sem fonte perdeu a linha ou a receita.
+
+## Receituário
+
+Fontes: Portaria SVS/MS 344/1998 e suas listas atualizadas (RDC 1.036/2026), RDC 1.000/2025 (receituários e receita eletrônica), RDC 471/2021 e IN 360/2025 (antimicrobianos), IN 285/2024 (isentos de prescrição).
+
+| Bloco da receita | Entram | Regra |
+|---|---|---|
+| Antimicrobianos — receita em 2 vias | Antibióticos sistêmicos e também tópicos, colírios, otológicos e vaginais (mupirocina, ácido fusídico, sulfadiazina de prata, tobramicina, ciprofloxacino, cloranfenicol, polimixina B + neomicina, metronidazol) | Válida por 10 dias; a 2ª via fica na farmácia |
+| Receita de controle especial — 2 vias | Tramadol, paracetamol + codeína, haloperidol | Válida por 30 dias; exige CPF do paciente |
+| Notificação de receita B (azul) | Diazepam, clonazepam | Válida por 30 dias; uma substância por notificação; o texto gerado serve como a receita que acompanha a notificação |
+| Receita simples | Antifúngicos, antivirais, antiparasitários (fluconazol, aciclovir, valaciclovir, oseltamivir, ivermectina, albendazol, secnidazol, nistatina), prometazina, ciclobenzaprina, neomicina + bacitracina (isento de prescrição) | — |
+
+Não foram incluídos na receita de alta: morfina oral (exigiria notificação A) e misoprostol (uso restrito a hospitais cadastrados). Regras próprias do estado de São Paulo não foram consultadas.
+
+## Principais correções feitas após a conferência
+
+| Item | Problema no rascunho | Como ficou |
+|---|---|---|
+| Ciprofloxacino otológico | A associação com hidrocortisona aparecia como utilizável com tímpano perfurado | Duas apresentações: com corticoide (contraindicada na perfuração e na otite média) e sem corticoide (a indicada nesses casos) |
+| Vancomicina | Volumes de diluente davam 5,5–8 mg/mL em pacientes pesados (limite: 5 mg/mL) | Volume passa a 500 ou 1.000 mL conforme a dose; tempo de infusão calculado a 10 mg/min |
+| Clorpromazina na enxaqueca | Linha IV diluída, sem fonte; repetição a cada 15–30 min | Via IM, 0,1–0,25 mg/kg, repetir após 1 h até 3 doses (protocolo ABN/SBCe 2018); a via IV é fora de bula |
+| Cetorolaco injetável | Só 30 mg; "1 ampola" ambíguo (há ampola de 60 mg) | Linhas de 15 e 30 mg em mL; teto de 60 mg/dia para 65 anos ou mais e menos de 50 kg |
+| Formoterol + budesonida | "No máximo 12 por dia" | 8 cápsulas por dia (bula da cápsula); 12 inalações só no inalador multidose |
+| Ivermectina | "3 comprimidos" para todo paciente acima de 80 kg (subdose a partir de 95 kg) | Faixas de 15 kg até 140 kg (200 mcg/kg) |
+| Ciprofloxacino e norfloxacino | Cistite entre as indicações | Quinolonas fora da cistite não complicada (SBI/Febrasgo/SBU 2020 e EAU); norfloxacino mantido com alerta no cartão |
+| Oxacilina | 1–2 g em 100 mL (fora da faixa de concentração da bula lida) | IV direta lenta, 5 mL de água destilada por frasco, em 10 min |
+| Fluconazol | 150 mg em dose única na candidíase oral | 100 mg/dia por 7–14 dias; via oral contraindicada na gestação |
+| Lactulose na encefalopatia | 30–45 mL, 3 a 4 vezes ao dia | 60 mL/dia, até 150 mL/dia (bula) |
+| Enema de fosfato | 130 mL (frasco inteiro) | 100 mL, dose única em 24 h |
+| Metoclopramida e bromoprida em gotas | 50 gotas; gotas pediátricas de bromoprida no adulto | 53 gotas (21 gotas/mL); bromoprida em solução de 1 mg/mL (10 mL) |
+| Simeticona | 40 gotas; "comprimido de 125 mg" | 16 gotas; cápsula de 125 mg |
+| Tenoxicam | 20–40 mg para qualquer indicação | 20 mg; 40 mg só no pós-operatório e na gota; reconstituição descrita |
+| Dexametasona no pronto-socorro | Dose única de 10 mg para tudo, inclusive asma e DPOC | Alergia 4–8 mg IM (bula); enxaqueca 10 mg IV e faringoamigdalite até 10 mg (fora de bula, com fonte); asma e DPOC retiradas |
+| Colchicina | Esquema sem fonte declarada | Dose baixa da diretriz ACR 2020, adaptada ao comprimido de 0,5 mg; ajuste renal da bula; esquema horário antigo desaconselhado |
+| Hidroxizina | "Evitar" com drogas que prolongam o QT | Contraindicada (bula); máximo de 10 dias |
+| Oximetazolina | Até 5 dias | Até 3 dias (bula) |
+| Cetoconazol creme | 2 vezes ao dia | 1 vez ao dia (bula) |
+| Nitrofurantoína | Contraindicada só com depuração abaixo de 30 | Evitar abaixo de 60 mL/min |
+| Ceftriaxona na gonorreia | Sem a azitromicina | 500 mg IM mais azitromicina 1 g VO (PCDT 2022) |
+| Secnidazol | Vaginose entre as indicações; receita em 2 vias | Indicação retirada; receita simples |
+| Neomicina + bacitracina | Receita em 2 vias | Isento de prescrição: receita simples |
+| Insulina regular de correção | Escala habitual de 2 a 10 UI, sem fonte e mais agressiva acima de 300 mg/dL; repetição em 4 h | Tabela da SBD 2026 (colunas usual e sensível); correção a cada 6 h; limites de uso da escala isolada |
+| Profilaxia do tétano | "Nunca imunoglobulina" no ferimento limpo; faltavam ferida puntiforme e politrauma | Texto conforme o quadro do Guia de Vigilância em Saúde; imunoglobulina humana para imunodeprimidos |
+| Haloperidol oral | Repetir após 1 h; teto de 20 mg/dia | Repetir só após 8–12 h; máximo de 15 mg/dia e de 5 mg/dia no idoso |
+| Clonidina | Comprimido de 0,200 mg; repetição horária até 0,6 mg | Comprimidos de 0,100 e 0,150 mg; 0,1–0,2 mg, sem repetição horária; conduta da diretriz de 2025 |
+| Rivaroxabana | Receita só dos primeiros 21 dias | Duas apresentações: 15 mg (21 dias, 42 comprimidos) e 20 mg a partir do 22º dia; ajuste renal da bula |
+| Levonorgestrel | Repetir se vomitar em 2 h; frase sobre IMC | Repetir se vomitar em 4 h (bula); contraindicações da bula; frase sobre IMC retirada |
+| Midazolam IM na agitação | Repetir após 10–20 min | Repetir após 30 min; evitar na intoxicação alcoólica |
+| Clonazepam em gotas | Sem orientação de diluir | Gotas diluídas em água (bula); repetir após 1 h |
+| Soro glicosado 5% | 200 kcal por litro; linha de 1.000 mL em 8 h | 170 kcal por litro; linha única de 500 mL; alerta de hiponatremia |
+
+## Linhas de conduta dos itens de emergência
+
+Os itens de emergência que tinham ficado sem linha na fase 1 ganharam a sua, conferida contra o cartão e a bula: drogas de intubação, trombolíticos, eletrólitos, anticonvulsivantes, antídotos e sintomáticos. Dos 83 itens de emergência, 79 têm linha; ficam sem linha dexametasona injetável, manitol e bicarbonato (dose não verificada) e protamina (dose depende da heparina recebida).
+
+| Item | Problema na primeira redação | Como ficou |
+|---|---|---|
+| Fenobarbital | "Em 30 min" fixo passava de 60 mg/min em pacientes pesados | Tempo calculado para nunca passar de 50 mg/min; sem diluente (a bula não traz) |
+| Fenitoína | SF 250 mL deixava a solução abaixo de 5 mg/mL | SF 100 mL até 1.000 mg e 150 mL acima disso; tempo calculado a 50 mg/min |
+| Sulfato de magnésio | Linhas sem indicação (2 g em 2 min poderia ser escolhida para asma) | Cada linha termina com a indicação; asma vem primeiro |
+| Cloreto de potássio | Vazão fixa; linha para acesso central | Só a linha periférica, "a até 250 mL/h (máx. 10 mEq/h)" |
+| Dipirona injetável | Água destilada; "EV lento" sem tempo | SF 0,9% e 5 min (bula: no máximo 1 mL por minuto) |
+| Etomidato | "Em bólus" | "EV lento em 30–60 s" (bula) |
+| Enoxaparina | Doses que a seringa não entrega (64, 65 mg) | Arredondada para 10 mg; linha de 1 vez ao dia para depuração abaixo de 30 mL/min |
+| Alteplase no IAM | Entre 65 e 66 kg o cartão dava 48,8 e 32,5 mg | Dose cheia (50 e 35 mg) a partir de 65 kg, no cartão e na linha |
+| Drogas de intubação | mg e mL não fechavam após o arredondamento | Dose arredondada para um volume mensurável; succinilcolina e rocurônio informam o número de frascos |
+| Salina a 3% | Preparo de 133,5 mL, que não se mede | Preparo de 500 mL e infusão de 150 mL |
+| Ácido tranexâmico | Só 10 min (ensaios) | Linha de 20 min (limite de bula) primeiro; a de 10 min continua disponível |
+
+Ordem das opções: a menor dose vem primeiro em tudo o que é titulável ou repetível. Na sequência rápida de intubação a dose plena vem primeiro, porque o risco é a subdose; a exceção é a dextrocetamina, em que 0,5 mg/kg vem antes.
+
+## Números da fase 2
+
+- 132 medicamentos novos em 17 categorias; o modo Adulto passa a ter 215 itens.
+- 107 itens novos têm receita de alta e 82 têm linha de conduta.
+- 18 itens novos trazem a linha "Não verificado em fonte" no cartão, quase sempre por detalhe (duração que a bula não fixa, disponibilidade comercial). Onde o detalhe não confirmado entraria numa linha, ele sai entre colchetes (volume de diluente da ampicilina + sulbactam e da cefepima) ou a linha foi retirada (xarope de cloreto de potássio).
+- Testes automáticos: 103 verificações em `tests/app.test.js`.
+
+## Diferenças em relação ao hábito, para o médico decidir
+
+- **Dipirona EV:** a linha sai com SF 0,9% e "em 5 min"; a bula não cita água destilada como diluente.
+- **Dexametasona 10 mg IM:** mantida como opção, mas a bula traz 4–8 mg IM na alergia aguda, e a evidência na enxaqueca e na faringoamigdalite é sobretudo com as vias IV e oral.
+- **Clorpromazina na enxaqueca:** só a via IM; quem usa a via IV diluída precisa digitar a linha.
+- **Oxacilina:** linha de IV direta lenta, e não a infusão em 100 mL.
+- **Norfloxacino:** mantido, com alerta de que as diretrizes desaconselham quinolona na cistite simples.
+
+## Sugestões dos revisores não incluídas nesta fase
+
+Salbutamol spray como receita de alta; gentamicina colírio, tetraciclina pomada oftálmica e hipromelose (as opções da RENAME); gota otológica da RENAME (polimixina B + neomicina + fluocinolona + lidocaína); colírio anestésico e fluoresceína; enoxaparina profilática; tenecteplase em meia dose para maiores de 75 anos; fenitoína de manutenção; pantoprazol em infusão contínua. As doses desses itens não foram conferidas.
+
+## Revisão final do conjunto
+
+Um revisor independente examinou o ramo inteiro, comparou 6.267 saídas com a versão publicada (pediatria e emergência inalteradas, exceto a alteplase no IAM) e exercitou a página em 1366×768. Achou um problema crítico e sete importantes, todos no caminho entre o clique e o texto final; foram corrigidos, cada um com teste automático.
+
+| Achado | Como ficou |
+|---|---|
+| Rivaroxabana: trocar a apresentação para 20 mg tirava da receita os 21 dias de 15 mg | A receita passa a ser marcada **por apresentação**: 15 mg e 20 mg entram juntas |
+| Item sumia da receita ao trocar a apresentação para marcar a conduta (ampola na unidade, comprimido para casa) | Trocar a apresentação exibida não mexe na receita; o cartão avisa "Na receita: …" |
+| Linhas por kg aceitavam qualquer peso na aba Ficha (700 kg, 12 kg, "1.200") | Só há linha por kg entre 30 e 300 kg, no cartão e na Ficha; a Ficha mostra o peso usado; "Limpar" apaga o peso |
+| Busca da Ficha sem o nome do item em cada grupo de linhas | Nome do item acima de cada grupo; aviso quando faltam linhas por falta de peso |
+| Linha de conduta cortada no seletor em 1366 px (asma e torsades pareciam iguais) | A linha escolhida aparece por extenso acima do botão; o botão insere exatamente esse texto |
+| Dose máxima da lidocaína espremida na vertical | Valor passa para a linha de baixo quando o rótulo é longo |
+| Numeração da conduta cortava doses digitadas ("2.400.000 UI" virava "400.000 UI") | Só é retirado número de lista de 1 ou 2 dígitos |
+| Itens com detalhe não verificado tinham linha ou receita | Xarope de potássio sem linha nem receita; volume de diluente entre colchetes; dose não verificada marcada no próprio item |
+
+Também ajustado: oxacilina 2 g em IV direta passa a "em 20 min" (a bula fala em cerca de 10 min por injeção de até 1 g).
+
+Ficaram registrados como menores, sem correção nesta fase: aviso "acima de 150 kg" com limite de 300; arredondamento que passa em até 5 mg do máximo do cartão (etomidato, succinilcolina, enoxaparina); busca da Ficha limitada a 12 linhas sem aviso; busca dentro de uma categoria aberta não procura nas outras; foco do teclado ao trocar de filtro; impressão de todos os blocos de receituário na mesma folha; "Limpar" não reinicia apresentações nem a busca; trocar a apresentação de um item de adulto zera a duração escolhida do homônimo pediátrico.
