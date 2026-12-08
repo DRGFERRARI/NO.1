@@ -76,6 +76,37 @@
   .empty { color: var(--muted); text-align: center; padding: 30px 10px; }
   ul.ref { margin: 0; padding-left: 18px; font-size: 14px; }
   ul.ref li { margin-bottom: 6px; }
+  .btn {
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 10px;
+    border: 1px solid var(--accent); background: transparent; color: var(--accent); padding: 7px 12px;
+  }
+  .btn.on, .btn.solid { background: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.on, .btn.solid { color: #06121f; } }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .card .btn { margin-top: 10px; }
+  ul.ref .btn { font-size: 12px; padding: 3px 8px; margin: 4px 0 0; display: block; }
+  #barra {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: none;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: var(--card); border-top: 1px solid var(--line);
+  }
+  #barra .btn { width: 100%; padding: 12px; font-size: 16px; }
+  body.temrx #barra { display: block; }
+  body.temrx main { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+  #painel { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: none; }
+  #painel.aberto { display: flex; align-items: flex-end; justify-content: center; }
+  #painel .folha {
+    background: var(--card); width: 100%; max-width: 760px; max-height: 92vh; display: flex; flex-direction: column;
+    border-radius: 16px 16px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  #painel h2 { margin: 0 0 4px; font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--text); }
+  #painel p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+  #rxTexto {
+    font: 14px/1.45 ui-monospace, Menlo, monospace; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px; width: 100%; flex: 1 1 auto; min-height: 42vh; resize: none;
+  }
+  #painel .acoes { display: flex; gap: 8px; margin-top: 10px; }
+  #painel .acoes .btn { flex: 1; }
   footer { font-size: 12px; color: var(--muted); margin-top: 22px; }
 </style>
 </head>
@@ -114,6 +145,20 @@
     </footer>
   </div>
 </main>
+
+<div id="barra"><div class="wrap"><button class="btn solid" id="abrirRx" type="button">Ver receita</button></div></div>
+<div id="painel" role="dialog" aria-modal="true" aria-label="Receita">
+  <div class="folha">
+    <h2>Receita</h2>
+    <p id="rxInfo"></p>
+    <textarea id="rxTexto" spellcheck="false"></textarea>
+    <div class="acoes">
+      <button class="btn solid" id="copiarRx" type="button">Copiar</button>
+      <button class="btn" id="limparRx" type="button">Limpar</button>
+      <button class="btn" id="fecharRx" type="button">Fechar</button>
+    </div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -313,7 +358,21 @@ const MEDS = [
       return [["Volume/dia", fmt(v) + " mL" + (teto ? " (teto)" : "")], ["Vazão", fmt(v / 24) + " mL/h"]]; },
     obs: "100 mL/kg até 10 kg + 50 mL/kg de 10–20 kg + 20 mL/kg acima de 20 kg (teto habitual de 2.400 mL/dia)." },
 
+  { cat: "Hidratação", nome: "Soro de reidratação oral — Plano A (domicílio)", via: "VO", apres: "SRO (1 envelope em 1 L de água filtrada/fervida)",
+    fn: () => [["< 1 ano", "50–100 mL após cada evacuação"], ["1–10 anos", "100–200 mL após cada evacuação"], ["> 10 anos", "à vontade"]],
+    obs: "Manter alimentação habitual e aleitamento. Solução preparada vale por 24 h. Orientar sinais de alarme para retorno." },
+  { cat: "Hidratação", nome: "Zinco", via: "VO", apres: "Sulfato de zinco 4 mg/mL (zinco elementar)",
+    fn: () => [["< 6 meses", "10 mg (2,5 mL)"], ["≥ 6 meses", "20 mg (5 mL)"], ["Frequência", "1x/dia por 10–14 dias"]],
+    obs: "Diarreia aguda em < 5 anos (Ministério da Saúde/OMS)." },
+
   /* ---------- Outros ---------- */
+  { cat: "Outros", nome: "Oseltamivir", via: "VO", apres: "Cápsulas de 30, 45 e 75 mg",
+    faixas: [ { ate: 15.01, txt: "30 mg" }, { ate: 23.01, txt: "45 mg" }, { ate: 40.01, txt: "60 mg (2 cáps. de 30 mg)" }, { ate: Infinity, txt: "75 mg" } ],
+    freq: "12/12 h por 5 dias",
+    obs: "Faixas para ≥ 1 ano. Em < 1 ano: 3 mg/kg/dose de 12/12 h. Indicado em SRAG e em síndrome gripal com fator de risco (inclui < 5 anos), de preferência nas primeiras 48 h. A cápsula pode ser aberta e diluída em líquido adocicado." },
+  { cat: "Outros", nome: "Lactulose", via: "VO", apres: "Xarope 667 mg/mL",
+    modo: "dia", min: 1, max: 3, div: 1, un: "mL", maxDia: 60, freq: "1x/dia (ou dividir em 2 tomadas)",
+    obs: "Constipação. Ajustar a dose até obter fezes pastosas; pode causar flatulência e cólicas." },
   { cat: "Outros", nome: "Ivermectina", via: "VO", apres: "Comprimido 6 mg (≈ 200 mcg/kg)",
     faixas: [ { ate: 15, txt: "Não recomendada (< 15 kg)" }, { ate: 25, txt: "½ comprimido (3 mg)" },
               { ate: 36, txt: "1 comprimido (6 mg)" }, { ate: 51, txt: "1½ comprimido (9 mg)" },
@@ -329,17 +388,86 @@ const MEDS = [
 ];
 
 const TOPICOS = [
-  ["Permetrina 5% loção", "Escabiose (≥ 2 meses): aplicar do pescoço para baixo à noite, enxaguar após 8–14 h; repetir em 7 dias. Tratar contactantes."],
-  ["Permetrina 1% loção", "Pediculose: aplicar no cabelo limpo e úmido por 10 min, enxaguar; repetir em 7–10 dias."],
-  ["Nistatina creme 100.000 UI/g", "Dermatite de fraldas por Candida: a cada troca (3–4x/dia)."],
-  ["Miconazol creme 2%", "Dermatofitoses / candidíase cutânea: 2x/dia por 2–4 semanas."],
-  ["Neomicina + bacitracina pomada", "Impetigo localizado / feridas superficiais: 2–3x/dia por 5–7 dias."],
-  ["Sulfadiazina de prata 1%", "Queimaduras: camada fina 1–2x/dia. Evitar em < 2 meses e na face."],
-  ["Hidrocortisona 1% creme", "Dermatites leves / face e dobras: 1–2x/dia por até 7 dias."],
-  ["Dexametasona 0,1% creme", "Dermatites, picadas de inseto: 1–2x/dia por até 5–7 dias; evitar face, dobras e área de fraldas."],
+  ["Permetrina 5% loção", "Escabiose (≥ 2 meses): aplicar do pescoço para baixo à noite, enxaguar após 8–14 h; repetir em 7 dias. Tratar contactantes.",
+   "TÓPICO", "Aplicar em todo o corpo, do pescoço para baixo, à noite, e enxaguar no banho pela manhã (após 8 a 14 horas). Repetir a aplicação após 7 dias."],
+  ["Permetrina 1% loção", "Pediculose: aplicar no cabelo limpo e úmido por 10 min, enxaguar; repetir em 7–10 dias.",
+   "TÓPICO", "Aplicar no couro cabeludo e nos cabelos limpos e úmidos, deixar agir por 10 minutos e enxaguar. Remover as lêndeas com pente fino. Repetir após 7 dias."],
+  ["Nistatina creme 100.000 UI/g", "Dermatite de fraldas por Candida: a cada troca (3–4x/dia).",
+   "TÓPICO", "Aplicar fina camada na área afetada a cada troca de fralda (3 a 4 vezes ao dia) por 7 a 10 dias."],
+  ["Miconazol creme 2%", "Dermatofitoses / candidíase cutânea: 2x/dia por 2–4 semanas.",
+   "TÓPICO", "Aplicar fina camada na área afetada 2 vezes ao dia por 14 dias."],
+  ["Neomicina + bacitracina pomada", "Impetigo localizado / feridas superficiais: 2–3x/dia por 5–7 dias.",
+   "TÓPICO", "Aplicar fina camada na lesão, após limpeza com água e sabão, 3 vezes ao dia por 7 dias."],
+  ["Sulfadiazina de prata 1% creme", "Queimaduras: camada fina 1–2x/dia. Evitar em < 2 meses e na face.",
+   "TÓPICO", "Aplicar camada fina sobre a queimadura, após limpeza, 1 vez ao dia, e cobrir com gaze."],
+  ["Hidrocortisona 1% creme", "Dermatites leves / face e dobras: 1–2x/dia por até 7 dias.",
+   "TÓPICO", "Aplicar fina camada na área afetada 2 vezes ao dia por 5 dias."],
+  ["Dexametasona 0,1% creme", "Dermatites, picadas de inseto: 1–2x/dia por até 5–7 dias; evitar face, dobras e área de fraldas.",
+   "TÓPICO", "Aplicar fina camada na área afetada 2 vezes ao dia por 5 dias. Não aplicar no rosto."],
+  ["Cloreto de sódio 0,9% solução nasal", "Obstrução nasal / IVAS: lavagem nasal várias vezes ao dia, sobretudo antes das mamadas e do sono.",
+   "NASAL", "Aplicar 3 a 5 mL em cada narina, com seringa, 4 a 6 vezes ao dia e antes de dormir."],
 ];
 
-const CATS = ["Todos", ...new Set(MEDS.map(m => m.cat)), "Tópicos"];
+/* ====================================================================
+   RECEITA — texto gerado para os itens de uso domiciliar.
+     nome: como aparece na receita     uso: grupo (ORAL / INALATÓRIO / ...)
+     alvo: dose escolhida dentro da faixa (mesma unidade do medicamento)
+     vezes: tomadas por dia (se modo "dose")   int: intervalo por extenso
+     dur / dias: duração padrão (editável no texto final)
+     gotas: true = prescrever em gotas          maxGotas: teto de bula
+     txt: (peso, idadeMeses) => instrução pronta, para casos especiais
+   ==================================================================== */
+const RX = {
+  "Dipirona gotas": { nome: "Dipirona 500 mg/mL, solução oral (gotas)", alvo: 25, gotas: true, maxGotas: 40, int: "de 6 em 6 horas, se dor ou febre" },
+  "Dipirona solução oral": { nome: "Dipirona 50 mg/mL, solução oral", alvo: 20, int: "de 6 em 6 horas, se dor ou febre" },
+  "Paracetamol gotas": { nome: "Paracetamol 200 mg/mL, solução oral (gotas)", alvo: 200 / 15, gotas: true, maxGotas: 35, int: "de 6 em 6 horas, se dor ou febre" },
+  "Ibuprofeno gotas": { nome: "Ibuprofeno 50 mg/mL, suspensão oral (gotas)", alvo: 10, gotas: true, maxGotas: 40, int: "de 8 em 8 horas, se dor ou febre, após alimentação" },
+  "Amoxicilina — dose padrão": { nome: "Amoxicilina 250 mg/5 mL, suspensão oral", alvo: 50, int: "de 8 em 8 horas", dur: "por 7 dias", dias: 7 },
+  "Amoxicilina — dose alta": { nome: "Amoxicilina 250 mg/5 mL, suspensão oral", alvo: 90, int: "de 12 em 12 horas", dur: "por 7 dias", dias: 7 },
+  "Amoxicilina + clavulanato (8/8 h)": { nome: "Amoxicilina + clavulanato de potássio 250 mg + 62,5 mg/5 mL, suspensão oral", alvo: 50, int: "de 8 em 8 horas, no início das refeições", dur: "por 7 dias", dias: 7 },
+  "Amoxicilina + clavulanato (12/12 h)": { nome: "Amoxicilina + clavulanato de potássio 400 mg + 57 mg/5 mL, suspensão oral", alvo: 45, int: "de 12 em 12 horas, no início das refeições", dur: "por 7 dias", dias: 7 },
+  "Cefalexina": { nome: "Cefalexina 250 mg/5 mL, suspensão oral", alvo: 50, int: "de 6 em 6 horas", dur: "por 7 dias", dias: 7 },
+  "Azitromicina": { nome: "Azitromicina 200 mg/5 mL, suspensão oral", alvo: 10, vezes: 1, int: "1 vez ao dia", dur: "por 5 dias", dias: 5 },
+  "Sulfametoxazol + trimetoprima": { nome: "Sulfametoxazol + trimetoprima 200 mg + 40 mg/5 mL, suspensão oral", alvo: 8, int: "de 12 em 12 horas", dur: "por 7 dias", dias: 7 },
+  "Claritromicina": { nome: "Claritromicina 250 mg/5 mL, suspensão oral", alvo: 15, int: "de 12 em 12 horas", dur: "por 7 dias", dias: 7 },
+  "Metronidazol — giardíase": { nome: "Metronidazol (benzoilmetronidazol) 40 mg/mL, suspensão oral", alvo: 15, int: "de 8 em 8 horas", dur: "por 5 dias", dias: 5 },
+  "Metronidazol — anaeróbios / amebíase": { nome: "Metronidazol (benzoilmetronidazol) 40 mg/mL, suspensão oral", alvo: 35, int: "de 8 em 8 horas", dur: "por 7 dias", dias: 7 },
+  "Dexclorfeniramina": { nome: "Maleato de dexclorfeniramina 2 mg/5 mL, solução oral", alvo: 0.15, int: "de 8 em 8 horas", dur: "por 5 dias", dias: 5 },
+  "Loratadina": { nome: "Loratadina 1 mg/mL, xarope",
+    txt: w => "Dar " + (w < 30 ? "5 mL" : "10 mL") + " por via oral 1 vez ao dia por 5 dias." },
+  "Hidroxizina": { nome: "Cloridrato de hidroxizina 2 mg/mL, solução oral", alvo: 2, int: "de 8 em 8 horas", dur: "por 5 dias", dias: 5 },
+  "Ondansetrona oral": { nome: "Ondansetrona 4 mg, comprimido orodispersível",
+    txt: w => w < 8 ? "[< 8 kg: preferir via injetável no serviço]" :
+      "Dissolver " + (w < 15 ? "meio comprimido" : w < 30 ? "1 comprimido" : "2 comprimidos") + " sobre a língua de 8 em 8 horas, se náuseas ou vômitos, por até 2 dias." },
+  "Bromoprida gotas": { nome: "Bromoprida 4 mg/mL, solução oral (gotas pediátricas)", alvo: 0.5, gotas: true, int: "de 8 em 8 horas, se náuseas ou vômitos", dur: "por até 3 dias" },
+  "Dimenidrinato gotas": { nome: "Dimenidrinato + piridoxina 25 mg + 5 mg/mL, solução oral (gotas)", alvo: 1.25, gotas: true, maxGotas: 40, int: "de 8 em 8 horas, se náuseas ou vômitos", dur: "por até 3 dias" },
+  "Prednisolona": { nome: "Fosfato sódico de prednisolona 3 mg/mL, solução oral", alvo: 1, vezes: 1, int: "1 vez ao dia, pela manhã", dur: "por 5 dias", dias: 5 },
+  "Salbutamol spray": { nome: "Sulfato de salbutamol 100 mcg/jato, aerossol — 1 frasco", uso: "INALATÓRIO",
+    txt: () => "Aplicar 4 jatos, com espaçador, de 4 em 4 horas por 2 dias; depois de 6 em 6 horas por mais 3 dias. Aplicar um jato por vez, agitando o frasco antes de cada jato." },
+  "Soro de reidratação oral — Plano A (domicílio)": { nome: "Sais para reidratação oral, envelope — 6 envelopes",
+    txt: (w, i) => "Dissolver 1 envelope em 1 litro de água filtrada ou fervida. Oferecer " +
+      (i == null ? "[50 a 100 mL se < 1 ano | 100 a 200 mL se 1 a 10 anos]" : i < 12 ? "50 a 100 mL" : i <= 120 ? "100 a 200 mL" : "à vontade") +
+      " após cada evacuação ou vômito, em pequenos goles. Desprezar a solução após 24 horas." },
+  "Zinco": { nome: "Sulfato de zinco 4 mg/mL, solução oral",
+    txt: (w, i) => "Dar " + (i == null ? "[2,5 mL se < 6 meses | 5 mL se ≥ 6 meses]" : i < 6 ? "2,5 mL" : "5 mL") + " por via oral 1 vez ao dia por 10 dias." },
+  "Oseltamivir": { nome: "Fosfato de oseltamivir, cápsula",
+    txt: w => "Tomar " + (w <= 15 ? "1 cápsula de 30 mg" : w <= 23 ? "1 cápsula de 45 mg" : w <= 40 ? "2 cápsulas de 30 mg" : "1 cápsula de 75 mg") +
+      " por via oral de 12 em 12 horas por 5 dias. [< 1 ano: 3 mg/kg/dose]" },
+  "Lactulose": { nome: "Lactulose 667 mg/mL, xarope", alvo: 1, int: "1 vez ao dia", dur: "por 14 dias; ajustar até fezes pastosas", dias: 14 },
+  "Ivermectina": { nome: "Ivermectina 6 mg, comprimido",
+    txt: w => w < 15 ? "[não recomendada em < 15 kg]" :
+      "Tomar " + (w < 25 ? "meio comprimido" : w < 36 ? "1 comprimido" : w < 51 ? "1 comprimido e meio" : w < 66 ? "2 comprimidos" : w < 80 ? "2 comprimidos e meio" : "[200 mcg/kg]") +
+      " por via oral em dose única. Repetir após 7 dias." },
+  "Albendazol": { nome: "Albendazol 40 mg/mL, suspensão oral", txt: () => "Dar 10 mL por via oral em dose única." },
+  "Nistatina suspensão oral": { nome: "Nistatina 100.000 UI/mL, suspensão oral",
+    txt: w => "Aplicar " + (w < 10 ? "1 mL" : "2,5 mL") + " em cada lado da boca 4 vezes ao dia, após as mamadas ou refeições, por 7 a 14 dias." },
+};
+MEDS.forEach(m => { if (RX[m.nome]) m.rx = RX[m.nome]; });
+
+
+const CATS_MED = [...new Set(MEDS.map(m => m.cat))];
+const DOMI = "Uso domiciliar";
+const CATS = ["Todos", DOMI, ...CATS_MED, "Tópicos"];
 
 /* ---------- Formatação e cálculo ---------- */
 function fmt(n) {
@@ -382,6 +510,53 @@ function calcular(m, w) {
   linhas.push(["Frequência", m.freq]);
   if (m.modo === "dia") linhas.push(["Total/dia", faixa(a * n, b * n, un)]);
   return { linhas, teto, piso };
+}
+
+/* Arredonda para um volume que dá para medir na seringa dosadora. */
+function arred(v) { return v < 2 ? Math.max(0.1, Math.round(v * 10) / 10) : Math.round(v * 2) / 2; }
+
+/* Instrução de uso de um medicamento na receita. Retorna { titulo, texto }. */
+function itemReceita(m, w, idadeMeses) {
+  const rx = m.rx;
+  if (!w) return { titulo: rx.nome, texto: "[informe o peso para calcular]" };
+  if (rx.txt) return { titulo: rx.nome, texto: rx.txt(w, idadeMeses) };
+  const n = m.modo === "dia" ? m.div : 1;
+  const vezes = m.modo === "dia" ? m.div : rx.vezes;
+  let cap = Infinity;
+  if (m.maxDose != null) cap = m.maxDose;
+  if (m.maxDia != null && m.modo === "dia") cap = Math.min(cap, m.maxDia / n);
+  const dose = Math.min(w * rx.alvo / n, cap);
+  const conc = m.conc || 1;                       // un "mL": a dose já é o volume
+  const cauda = " por via oral " + rx.int + (rx.dur ? (rx.int.includes(",") ? ", " : " ") + rx.dur : "") + ".";
+  if (rx.gotas) {
+    let g = Math.max(1, Math.round(dose / conc * m.gotas));
+    if (rx.maxGotas) g = Math.min(g, rx.maxGotas);
+    return { titulo: rx.nome, texto: "Dar " + g + (g === 1 ? " gota" : " gotas") + cauda };
+  }
+  let v = arred(dose / conc);
+  if (v * conc > cap) v = Math.floor(cap / conc * 2) / 2;
+  const total = rx.dias && vezes ? Math.ceil(v * vezes * rx.dias) : null;
+  return { titulo: rx.nome + (total ? " — " + fmt(total) + " mL no total" : ""), texto: "Dar " + fmt(v) + " mL" + cauda };
+}
+
+const selecionados = new Set();   // nomes dos itens marcados para a receita
+
+function gerarReceita(w, idadeMeses) {
+  const grupos = { "ORAL": [], "INALATÓRIO": [], "NASAL": [], "TÓPICO": [] };
+  MEDS.forEach(m => { if (m.rx && selecionados.has(m.nome)) {
+    const it = itemReceita(m, w, idadeMeses);
+    if (m.idadeMin && idadeMeses != null && idadeMeses < m.idadeMin)
+      it.texto += "\n   [ATENÇÃO: abaixo da idade mínima (" + idadeTxt(m.idadeMin) + ")]";
+    grupos[m.rx.uso || "ORAL"].push(it);
+  } });
+  TOPICOS.forEach(t => { if (selecionados.has(t[0])) grupos[t[2]].push({ titulo: t[0], texto: t[3] }); });
+  let n = 0;
+  const partes = [];
+  Object.keys(grupos).forEach(g => {
+    if (!grupos[g].length) return;
+    partes.push("USO " + g + "\n\n" + grupos[g].map(it => (++n) + ") " + it.titulo + "\n   " + it.texto).join("\n\n"));
+  });
+  return partes.join("\n\n\n");
 }
 
 function regra(m) {
@@ -444,9 +619,9 @@ function render() {
   let total = 0;
   const pesoOk = w != null && w <= 150;
 
-  CATS.slice(1, -1).forEach(cat => {
-    if (catAtual !== "Todos" && catAtual !== cat) return;
-    const itens = MEDS.filter(m => m.cat === cat && (!q || norm(m.nome + " " + m.apres).includes(q)));
+  CATS_MED.forEach(cat => {
+    if (catAtual !== "Todos" && catAtual !== DOMI && catAtual !== cat) return;
+    const itens = MEDS.filter(m => m.cat === cat && (catAtual !== DOMI || m.rx) && (!q || norm(m.nome + " " + m.apres).includes(q)));
     if (!itens.length) return;
     lista.appendChild(el("h2", null, cat));
     itens.forEach(m => {
@@ -478,21 +653,23 @@ function render() {
           (abaixo ? "ABAIXO da idade mínima: " : "Idade mínima: ") + idadeTxt(m.idadeMin)));
       }
       if (m.obs) card.appendChild(el("div", "obs", m.obs));
+      if (m.rx) card.appendChild(botaoRx(m.nome, pesoOk));
       lista.appendChild(card);
     });
   });
 
-  if (catAtual === "Todos" || catAtual === "Tópicos") {
+  if (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos") {
     const itens = TOPICOS.filter(t => !q || norm(t[0] + " " + t[1]).includes(q));
     if (itens.length) {
       total += itens.length;
-      lista.appendChild(el("h2", null, "Tópicos (referência — sem cálculo por peso)"));
+      lista.appendChild(el("h2", null, "Tópicos e nasais (sem cálculo por peso)"));
       const card = el("div", "card");
       const ul = el("ul", "ref");
       itens.forEach(([n, t]) => {
         const li = el("li");
         li.appendChild(el("strong", null, n + ": "));
         li.appendChild(document.createTextNode(t));
+        li.appendChild(botaoRx(n, true));
         ul.appendChild(li);
       });
       card.appendChild(ul);
@@ -500,10 +677,45 @@ function render() {
     }
   }
 
+  atualizarBarra();
   if (!total) lista.appendChild(el("div", "empty", "Nenhum medicamento encontrado."));
   else if (!pesoOk && !alertas.children.length)
     alertas.appendChild(el("div", "alert warn", "Digite o peso para calcular as doses."));
 }
+
+function botaoRx(nome, habilitado) {
+  const on = selecionados.has(nome);
+  const b = el("button", "btn" + (on ? " on" : ""), on ? "✓ Na receita" : "+ Receita");
+  b.type = "button";
+  b.disabled = !habilitado && !on;
+  b.onclick = () => { on ? selecionados.delete(nome) : selecionados.add(nome); render(); };
+  return b;
+}
+function atualizarBarra() {
+  document.body.classList.toggle("temrx", selecionados.size > 0);
+  $("abrirRx").textContent = "Ver receita (" + selecionados.size + ")";
+}
+function lerEntradas() {
+  const w = num($("peso").value), i = num($("idade").value);
+  return { w, idadeMeses: i == null ? null : ($("idadeUn").value === "a" ? i * 12 : i) };
+}
+$("abrirRx").onclick = () => {
+  const { w, idadeMeses } = lerEntradas();
+  $("rxTexto").value = gerarReceita(w, idadeMeses);
+  $("rxInfo").textContent = "Calculada para " + (w ? fmt(w) + " kg" : "peso não informado") +
+    ". Revise doses, duração e quantidades antes de usar; o texto é editável.";
+  $("copiarRx").textContent = "Copiar";
+  $("painel").classList.add("aberto");
+};
+$("fecharRx").onclick = () => $("painel").classList.remove("aberto");
+$("painel").onclick = e => { if (e.target.id === "painel") $("painel").classList.remove("aberto"); };
+$("limparRx").onclick = () => { selecionados.clear(); $("painel").classList.remove("aberto"); render(); };
+$("copiarRx").onclick = async () => {
+  const t = $("rxTexto");
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (e) { t.focus(); t.select(); document.execCommand("copy"); }
+  $("copiarRx").textContent = "Copiado ✓";
+};
 
 montarChips();
 ["peso", "idade", "busca"].forEach(id => $(id).addEventListener("input", render));
