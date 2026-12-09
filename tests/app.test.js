@@ -216,7 +216,7 @@ async function testeDesempenho(browser) {
   checa("mostra um botão por categoria", (await page.locator("#lista .abrecat").count()) === nCats, String(nCats));
   await page.locator("#lista .abrecat").first().click();
   checa("abrir a categoria desenha a lista dela e um cartão", (await page.locator("#rol .it").count()) > 0 && (await page.locator("#lista .card.med").count()) === 1);
-  checa("o filtro ativo acompanha a categoria aberta", (await page.locator(".chip.on").innerText()) === (await page.evaluate(() => catsMed()[0])));
+  checa("o filtro ativo acompanha a categoria aberta", (await page.locator(".chip.on").innerText()) === (await page.evaluate(() => catAtual)) && (await page.evaluate(() => catAtual)) !== "Todos");
   await page.locator(".chip", { hasText: /^Todos$/ }).click();
   await page.evaluate(() => { window.nDesenhos = 0; const original = window.render; window.render = function () { window.nDesenhos++; return original.apply(this, arguments); }; });
   await page.type("#busca", "noradre", { delay: 15 });
@@ -277,7 +277,7 @@ async function testeFase2Tela(browser) {
   const { page, erros } = await abrir(browser);
   await page.click("#modoAdu");
   const chips0 = await page.locator("#chips .chip").allTextContents();
-  checa("filtros do topo mantêm só as categorias de emergência", chips0.indexOf("PCR e arritmias") >= 0 && chips0.indexOf("Pele e tópicos") < 0 && chips0.length <= 12, chips0.join(", "));
+  checa("Adulto abre com as classes de pronto-socorro geral no topo", chips0.indexOf("Dor e febre") >= 0 && chips0.indexOf("Pele e tópicos") >= 0 && chips0.indexOf("PCR e arritmias") < 0, chips0.join(", "));
   const tit = await page.locator("#lista h2").allTextContents();
   checa("'Todos' separa emergência e pronto-socorro geral", tit.indexOf("Emergência") >= 0 && tit.indexOf("Pronto-socorro geral e alta") >= 0, tit.join(", "));
   await page.locator(".abrecat", { hasText: /^Dor e febre/ }).click();
@@ -565,6 +565,7 @@ async function testeRevisaoRedesenho(browser) {
 
   /* Adulto: peso fora da faixa não gera resumo calculado; filtros rolam com a roda do mouse. */
   await page.click("#modoAdu"); await page.fill("#peso", "");
+  await page.locator("#grupos .btn", { hasText: /^Emergência$/ }).click();
   await page.locator("#chips .chip", { hasText: /^Intubação e sedação$/ }).click();
   const semPeso = await page.locator("#rol").innerText();
   await page.fill("#peso", "20");
@@ -578,7 +579,35 @@ async function testeRevisaoRedesenho(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho];
+/* ---------- Adulto: grupos de classes no topo e busca em todas as classes ---------- */
+async function testeGruposAdulto(browser) {
+  const { page, erros } = await abrir(browser, 1366);
+  checa("Pediatria não mostra o seletor de grupo", (await page.locator("#grupos .btn").count()) === 0);
+  await page.click("#modoAdu");
+  const g0 = await page.locator("#grupos .btn").allTextContents(), on0 = await page.locator("#grupos .btn.on").allTextContents();
+  checa("Adulto: seletor com os dois grupos, abrindo em pronto-socorro geral", g0.join("|") === "PS geral e alta|Emergência" && on0.join("|") === "PS geral e alta", g0.join("|") + " / " + on0.join("|"));
+  await page.locator("#chips .chip", { hasText: /^Anti-infecciosos orais$/ }).click();
+  checa("classe de via oral a um clique, sem passar por 'Todos'", /^Amoxicilina/.test(await page.locator("#det h3").innerText()) && (await page.locator("#rol .it").count()) >= 20);
+  await page.locator("#grupos .btn", { hasText: /^Emergência$/ }).click();
+  const ce = await page.locator("#chips .chip").allTextContents();
+  checa("grupo Emergência troca os filtros e volta à tela de classes", ce.indexOf("PCR e arritmias") >= 0 && ce.indexOf("Dor e febre") < 0 && (await page.locator("#chips .chip.on").innerText()) === "Todos" && (await page.locator(".abrecat").count()) > 20, ce.join(", "));
+  await page.locator(".abrecat", { hasText: /^Pele e tópicos/ }).click();
+  checa("abrir pela tela de classes acerta o grupo do topo", (await page.locator("#grupos .btn.on").innerText()) === "PS geral e alta" && (await page.locator("#chips .chip.on").innerText()) === "Pele e tópicos");
+  /* A busca vale para todas as classes, mesmo com uma aberta. */
+  await page.fill("#busca", "noradrenalina"); await page.waitForTimeout(300);
+  checa("busca com uma classe aberta procura em todas", /^Noradrenalina/.test(await page.locator("#det h3").innerText()) && (await page.locator("#chips .chip.on").innerText()) === "Todos", await page.locator("#lista").innerText().then(t => t.slice(0, 80)));
+  await page.fill("#busca", ""); await page.waitForTimeout(300);
+  await page.click("#modoPed"); await page.fill("#peso", "14");
+  await page.locator("#chips .chip", { hasText: /^Antibióticos VO$/ }).click();
+  await page.fill("#busca", "dipirona"); await page.waitForTimeout(300);
+  checa("Pediatria: busca com uma classe aberta também procura em todas", /^Dipirona/.test(await page.locator("#det h3").innerText()));
+  await page.click("#modoAdu");
+  checa("o grupo escolhido é lembrado ao voltar ao Adulto", (await page.locator("#grupos .btn.on").innerText()) === "PS geral e alta");
+  checa("grupos do Adulto sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto];
 
 (async () => {
   const browser = await chromium.launch();

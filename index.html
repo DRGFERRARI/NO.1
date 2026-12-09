@@ -68,7 +68,16 @@
   input::placeholder, textarea::placeholder { color: #6f7f8f; }
   #peso { font-size: 17px; font-weight: 700; }
   #idadeUn { width: auto; flex: 0 0 auto; }
-  .chips { display: flex; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
+  /* Filtros: no Adulto, um seletor de grupo (pronto-socorro geral ou emergência) e as classes do grupo. */
+  .filtros { display: flex; flex-wrap: wrap; align-items: center; }
+  #grupos { display: flex; flex: 0 0 auto; margin: 4px 10px 0 0; }
+  #grupos:empty { display: none; }
+  #grupos .btn { border-radius: 0; margin: 0; padding: 3px 10px; font-size: 12.5px; white-space: nowrap; }
+  #grupos .btn:first-child { border-radius: 999px 0 0 999px; }
+  #grupos .btn:last-child { border-radius: 0 999px 999px 0; }
+  #grupos .btn + .btn { border-left: 0; }
+  body.fichamodo #grupos { display: none; }
+  .chips { display: flex; flex: 1 1 100%; min-width: 0; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
   .chips.rola { -webkit-mask-image: linear-gradient(to right, #000 93%, transparent); mask-image: linear-gradient(to right, #000 93%, transparent); }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
@@ -217,6 +226,8 @@
 
   @media (min-width: 980px) {
     .topo { flex-wrap: nowrap; }
+    .filtros { flex-wrap: nowrap; }
+    .chips { flex: 1 1 auto; }
     .inputs { flex-wrap: nowrap; order: 2; flex: 1 1 auto; margin: 0 10px; }
     .modo { order: 3; margin: 0; }
     .field { flex: 0 0 132px; margin: 0 4px; }
@@ -275,7 +286,10 @@
       </div>
       </div>
     </div>
-    <div class="chips" id="chips"></div>
+    <div class="filtros">
+      <div id="grupos" role="group" aria-label="Grupo de classes"></div>
+      <div class="chips" id="chips"></div>
+    </div>
   </div>
 </header>
 
@@ -2705,9 +2719,12 @@ const DOMI = "Uso domiciliar";
 let modoApp = "ped";                       // "ped" = pediatria | "adu" = adulto
 const listaAtual = () => modoApp === "ped" ? MEDS : ADULTO;
 const catsMed = () => listaAtual().map(m => m.cat).filter((c, k, a) => a.indexOf(c) === k);
-/* No adulto, os filtros do topo mostram a categoria aberta (se não for de emergência) e as de emergência. */
+/* No adulto, as classes se dividem em dois grupos; os filtros do topo mostram as do grupo escolhido. */
+let grupoAdu = "geral";   // "geral" = pronto-socorro geral e alta | "emerg" = emergência
+const GRUPOS_ADU = [["geral", "PS geral e alta"], ["emerg", "Emergência"]];
+const ehEmerg = c => CATS_EMERG.indexOf(c) >= 0;
 const cats = () => modoApp === "ped" ? ["Todos", DOMI].concat(catsMed(), ["Tópicos"])
-  : ["Todos"].concat(catAtual !== "Todos" && CATS_EMERG.indexOf(catAtual) < 0 ? [catAtual] : [], CATS_EMERG);
+  : ["Todos"].concat(catsMed().filter(c => ehEmerg(c) === (grupoAdu === "emerg")));
 const chave = m => m.chave || m.nome;
 
 /* ---------- Formatação ---------- */
@@ -3242,14 +3259,21 @@ function lerEntradas() {
 
 function escolherCat(c) {
   catAtual = c; recomecarLista();
+  if (modoApp === "adu" && c !== "Todos") grupoAdu = ehEmerg(c) ? "emerg" : "geral";   // aberta pela tela de classes: o topo acompanha
   montarChips();
   medirCabecalho();
   render();
 }
 
 function montarChips() {
-  const box = $("chips");
-  box.textContent = "";
+  const box = $("chips"), gr = $("grupos");
+  box.textContent = ""; gr.textContent = ""; box.scrollLeft = 0;
+  if (modoApp === "adu") GRUPOS_ADU.forEach(g => {
+    const b = el("button", "btn" + (g[0] === grupoAdu ? " on" : ""), g[1]);
+    b.type = "button";
+    b.onclick = () => { grupoAdu = g[0]; catAtual = "Todos"; $("busca").value = ""; recomecarLista(); montarChips(); medirCabecalho(); render(); };
+    gr.appendChild(b);
+  });
   cats().forEach(c => {
     const b = el("button", "chip" + (c === catAtual ? " on" : ""), c);
     b.type = "button";
@@ -3450,12 +3474,14 @@ function render() {
 
   const soCategorias = !ped && catAtual === "Todos" && !q;   // lista grande: abre uma categoria por vez
   if (soCategorias) {
-    [["Emergência", CATS_EMERG], ["Pronto-socorro geral e alta", catsMed().filter(c => CATS_EMERG.indexOf(c) < 0)]].forEach((g, k) => {
+    const blocos = [["Pronto-socorro geral e alta", catsMed().filter(c => !ehEmerg(c)), "Medicamentos de uso comum no pronto-socorro e na alta, com a linha para a conduta e o texto da receita."],
+                    ["Emergência", CATS_EMERG, "Drogas de emergência, com preparo, infusão e a linha para a conduta."]];
+    if (grupoAdu === "emerg") blocos.reverse();
+    blocos.forEach((g, k) => {
       if (!g[1].length) return;
       lista.appendChild(el("h2", null, g[0]));
       const card = el("div", "card");
-      card.appendChild(el("div", "apres", k === 0 ? "Escolha uma categoria ou digite na busca o nome do medicamento ou a indicação."
-        : "Medicamentos de uso comum no pronto-socorro e na alta, com a linha para a conduta e o texto da receita."));
+      card.appendChild(el("div", "apres", g[2] + (k === 0 ? " Escolha uma classe ou digite na busca o nome do medicamento ou a indicação." : "")));
       g[1].forEach(cat => {
         const n = listaAtual().filter(m => m.cat === cat).length, bt = el("button", "btn abrecat", cat + " (" + n + ")");
         bt.type = "button"; bt.onclick = () => escolherCat(cat); card.appendChild(bt); total += n;
@@ -3592,7 +3618,10 @@ $("modoFicha").onclick = () => trocarModo("ficha");
 montarChips();
 ["peso", "idade"].forEach(id => $(id).addEventListener("input", () => render()));
 let esperaBusca = null;
-$("busca").addEventListener("input", () => { clearTimeout(esperaBusca); esperaBusca = setTimeout(() => { recomecarLista(); render(); }, 150); });
+/* A busca vale para todas as classes: ao digitar, a classe aberta dá lugar a "Todos". */
+$("busca").addEventListener("input", () => { clearTimeout(esperaBusca); esperaBusca = setTimeout(() => {
+  if ($("busca").value.trim() && catAtual !== "Todos") { catAtual = "Todos"; montarChips(); medirCabecalho(); }
+  recomecarLista(); render(); }, 150); });
 $("idadeUn").addEventListener("change", render);
 render();
 medirCabecalho();
