@@ -10,6 +10,12 @@ function checa(nome, condicao, detalhe) {
   if (!condicao) falhas.push(nome + (detalhe ? " — " + detalhe : ""));
 }
 
+/* Clica no item da lista (pelo nome) e devolve o cartão de detalhe dele. */
+async function item(page, nome) {
+  await page.locator("#rol .it", { has: page.locator(".nm", { hasText: nome }) }).first().click();
+  return page.locator("#det .card.med");
+}
+
 async function abrir(browser, largura) {
   const page = await browser.newPage({ viewport: { width: largura || 1440, height: 900 } });
   const erros = [];
@@ -151,7 +157,7 @@ async function testeMarcar(browser) {
 
   await page.click("#modoAdu");
   await page.fill("#busca", "tramadol"); await page.waitForTimeout(300);
-  const card = page.locator(".card", { has: page.locator("h3", { hasText: /^Tramadol(?! oral)/ }) });
+  const card = (await item(page, /^Tramadol(?! oral)/));
   checa("cartão tem seletor de linha e botão", (await card.locator("select.ps option").count()) === 2 && (await card.locator(".btn", { hasText: "+ Conduta" }).count()) === 1);
   await card.locator("select.ps").selectOption("1");
   await card.locator(".btn", { hasText: "+ Conduta" }).click();
@@ -160,7 +166,7 @@ async function testeMarcar(browser) {
   checa("marcar no modo Adulto não troca de aba", cd2.classe.indexOf("fichamodo") < 0, cd2.classe);
   checa("aba Ficha mostra quantos itens foram marcados", cd2.aba === "Ficha (3)", cd2.aba);
   await page.fill("#peso", ""); await page.fill("#busca", "noradrenalina"); await page.waitForTimeout(300);
-  const nora = page.locator(".card", { has: page.locator("h3", { hasText: "Noradrenalina" }) });
+  const nora = (await item(page, "Noradrenalina"));
   checa("item por kg sem peso tem o botão desabilitado", await nora.locator(".btn", { hasText: "+ Conduta" }).isDisabled());
   checa("marcação sem erro de JavaScript", erros.length === 0, erros.join(" | "));
   await page.close();
@@ -170,7 +176,7 @@ async function testeMarcar(browser) {
 async function testeReceitaAdulto(browser) {
   const { page, erros } = await abrir(browser);
   await page.fill("#peso", "14"); await page.fill("#idade", "3");
-  await page.locator(".card", { has: page.locator("h3", { hasText: "Amoxicilina — dose padrão" }) }).locator(".btn", { hasText: "+ Receita" }).click();
+  await (await item(page, "Amoxicilina — dose padrão")).locator(".btn", { hasText: "+ Receita" }).click();
   const ped = await page.inputValue("#rxTexto");
   checa("receita pediátrica inalterada", ped === "USO ORAL\n\n1) Amoxicilina 250 mg/5 mL, suspensão oral — 95 mL no total\n   Dar 4,5 mL por via oral de 8 em 8 horas por 7 dias.", JSON.stringify(ped));
   await page.click("#limparRx");
@@ -178,7 +184,7 @@ async function testeReceitaAdulto(browser) {
   await page.click("#modoAdu"); await page.fill("#peso", "");
   checa("sem itens marcados, o painel fica oculto no modo Adulto", !(await page.locator("#painel").isVisible()));
   await page.fill("#busca", "prednisona"); await page.waitForTimeout(300);
-  const card = page.locator(".card", { has: page.locator("h3", { hasText: /^Prednisona/ }) });
+  const card = (await item(page, /^Prednisona/));
   await card.locator(".btn", { hasText: "+ Receita" }).click();
   checa("painel de receita visível no modo Adulto", await page.locator("#painel").isVisible());
   const r1 = await page.inputValue("#rxTexto");
@@ -209,16 +215,16 @@ async function testeDesempenho(browser) {
   checa("modo Adulto em 'Todos' não desenha cartões", (await page.locator("#lista .card.med").count()) === 0);
   checa("mostra um botão por categoria", (await page.locator("#lista .abrecat").count()) === nCats, String(nCats));
   await page.locator("#lista .abrecat").first().click();
-  checa("abrir a categoria desenha os cartões dela", (await page.locator("#lista .card.med").count()) > 0);
+  checa("abrir a categoria desenha a lista dela e um cartão", (await page.locator("#rol .it").count()) > 0 && (await page.locator("#lista .card.med").count()) === 1);
   checa("o filtro ativo acompanha a categoria aberta", (await page.locator(".chip.on").innerText()) === (await page.evaluate(() => catsMed()[0])));
   await page.locator(".chip", { hasText: /^Todos$/ }).click();
   await page.evaluate(() => { window.nDesenhos = 0; const original = window.render; window.render = function () { window.nDesenhos++; return original.apply(this, arguments); }; });
   await page.type("#busca", "noradre", { delay: 15 });
   await page.waitForTimeout(400);
   checa("digitar na busca redesenha uma vez só", (await page.evaluate(() => window.nDesenhos)) === 1, String(await page.evaluate(() => window.nDesenhos)));
-  checa("a busca desenha os cartões encontrados", (await page.locator("#lista .card.med").count()) > 0);
+  checa("a busca desenha os itens encontrados", (await page.locator("#rol .it").count()) > 0 && (await page.locator("#lista .card.med").count()) === 1);
   await page.click("#modoPed");
-  checa("a pediatria continua desenhando tudo em 'Todos'", (await page.locator("#lista .card.med").count()) > 50);
+  checa("a pediatria continua listando tudo em 'Todos'", (await page.locator("#rol .it").count()) > 50);
   checa("desempenho sem erro de JavaScript", erros.length === 0, erros.join(" | "));
   await page.close();
 }
@@ -275,18 +281,18 @@ async function testeFase2Tela(browser) {
   const tit = await page.locator("#lista h2").allTextContents();
   checa("'Todos' separa emergência e pronto-socorro geral", tit.indexOf("Emergência") >= 0 && tit.indexOf("Pronto-socorro geral e alta") >= 0, tit.join(", "));
   await page.locator(".abrecat", { hasText: /^Dor e febre/ }).click();
-  checa("abre a categoria nova", (await page.locator("#lista h2").allTextContents()).join("|") === "Dor e febre" && (await page.locator("#lista .card.med").count()) >= 12);
+  checa("abre a categoria nova", (await page.locator("#lista h2").allTextContents()).join("|") === "Dor e febre" && (await page.locator("#rol .it").count()) >= 12);
   checa("a categoria aberta aparece nos filtros, logo depois de 'Todos'", (await page.locator("#chips .chip.on").allTextContents()).join("|") === "Dor e febre" && (await page.locator("#chips .chip").allTextContents())[1] === "Dor e febre");
   checa("o botão do modo deixou de dizer 'emergência'", (await page.locator("#modoAdu").innerText()).trim() === "Adulto");
 
   /* Conduta: linha acompanha a apresentação escolhida. */
-  const dip = page.locator(".card", { has: page.locator("h3", { hasText: /^Dipirona oral/ }) });
+  const dip = (await item(page, /^Dipirona oral/));
   await dip.locator("select").first().selectOption("1");
   await dip.locator(".btn", { hasText: "+ Conduta" }).click();
   checa("linha de conduta de item novo", (await page.evaluate(() => ficha.cd)) === "ANAMNESE + EXAME FÍSICO\nDIPIRONA 1 G (2 CP DE 500 MG) VO", JSON.stringify(await page.evaluate(() => ficha.cd)));
 
   /* Receita com opções. */
-  const ibu = page.locator(".card", { has: page.locator("h3", { hasText: /^Ibuprofeno/ }) });
+  const ibu = (await item(page, /^Ibuprofeno/));
   await ibu.locator(".btn", { hasText: "+ Receita" }).click();
   const r1 = await page.inputValue("#rxTexto");
   checa("receita de item novo usa a primeira opção", r1 === "USO ORAL\n\n1) Ibuprofeno 600 mg, comprimido\n   Tomar 1 comprimido por via oral de 8 em 8 horas, após as refeições, por 5 dias.", JSON.stringify(r1));
@@ -352,11 +358,11 @@ async function testeFase2Emergencia(browser) {
 async function testeRevisaoFinal(browser) {
   const { page, erros } = await abrir(browser, 1366);
   await page.click("#modoAdu");
-  const cartao = nome => page.locator(".card", { has: page.locator("h3", { hasText: nome }) });
+  const cartao = nome => item(page, nome);
 
   /* 1. Rivaroxabana: as duas etapas na mesma receita. */
   await page.locator(".abrecat", { hasText: /^Cardiovascular oral/ }).click();
-  const riva = cartao(/^Rivaroxabana/);
+  const riva = await cartao(/^Rivaroxabana/);
   await riva.locator(".btn", { hasText: "+ Receita" }).click();
   await riva.locator("select").first().selectOption("1");
   const a1 = await page.inputValue("#rxTexto");
@@ -369,7 +375,7 @@ async function testeRevisaoFinal(browser) {
 
   /* 2. IM na unidade + VO para casa. */
   await page.fill("#busca", "cetoprofeno"); await page.waitForTimeout(300);
-  const ceto = cartao(/^Cetoprofeno(?! injet)/);
+  const ceto = await cartao(/^Cetoprofeno(?! injet)/);
   await ceto.locator("select").first().selectOption("1");
   await ceto.locator(".btn", { hasText: "+ Receita" }).click();
   await ceto.locator("select").first().selectOption("0");
@@ -380,24 +386,24 @@ async function testeRevisaoFinal(browser) {
 
   /* 5. A linha escolhida aparece por extenso no cartão. */
   await page.fill("#busca", "sulfato de magnésio"); await page.waitForTimeout(300);
-  const mg = cartao(/^Sulfato de magnésio/);
+  const mg = await cartao(/^Sulfato de magnésio/);
   const p0 = await mg.locator(".pslinha").innerText();
   await mg.locator("select.ps").selectOption("3");
   const p3 = await mg.locator(".pslinha").innerText();
   checa("prévia da linha de conduta acompanha o seletor", /\(ASMA GRAVE\)$/.test(p0.trim()) && /\(TORSADES OU PCR\)$/.test(p3.trim()), JSON.stringify([p0, p3]));
   await page.fill("#busca", "deslanosídeo"); await page.waitForTimeout(300);
-  checa("item de linha única também mostra a prévia", (await cartao(/^Deslanosídeo/).locator(".pslinha").innerText()).trim() === "DESLANOSÍDEO 0,4 MG (1 AMP) EV LENTO");
+  checa("item de linha única também mostra a prévia", (await (await cartao(/^Deslanosídeo/)).locator(".pslinha").innerText()).trim() === "DESLANOSÍDEO 0,4 MG (1 AMP) EV LENTO");
 
   /* 6. Rótulo longo não espreme o valor. */
   await page.fill("#peso", "70"); await page.fill("#busca", "anestesia local"); await page.waitForTimeout(300);
-  const larg = await cartao(/^Lidocaína — anestesia local/).locator(".res .line .v").first().evaluate(e => e.getBoundingClientRect().width);
+  const larg = await (await cartao(/^Lidocaína — anestesia local/)).locator(".res .line .v").first().evaluate(e => e.getBoundingClientRect().width);
   await page.fill("#busca", "alteplase — iam"); await page.waitForTimeout(300);
-  const larg2 = await cartao(/^Alteplase — IAM/).locator(".res .line .v").nth(1).evaluate(e => e.getBoundingClientRect().width);
+  const larg2 = await (await cartao(/^Alteplase — IAM/)).locator(".res .line .v").nth(1).evaluate(e => e.getBoundingClientRect().width);
   checa("valores legíveis com rótulo longo em 1366 px", larg >= 110 && larg2 >= 110, larg + " / " + larg2);
 
   /* 3. Peso fora da faixa não gera linha por kg, nem no cartão nem na Ficha. */
   await page.fill("#peso", "400"); await page.fill("#busca", "clorpromazina"); await page.waitForTimeout(300);
-  const clor = cartao(/^Clorpromazina injetável/);
+  const clor = await cartao(/^Clorpromazina injetável/);
   const visto = (await clor.locator(".pslinha").innerText()).trim();
   await clor.locator(".btn", { hasText: "+ Conduta" }).click();
   const posto = (await page.evaluate(() => ficha.cd)).split("\n").pop();
@@ -462,7 +468,117 @@ async function testeDengue(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue];
+/* ---------- Redesenho: lista e detalhe, tema escuro, resposta visual ---------- */
+async function testeRedesenho(browser) {
+  const { page, erros } = await abrir(browser, 1366);
+  const fundo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  checa("tema escuro é o padrão", fundo === "rgb(14, 19, 24)", fundo);
+  await page.fill("#peso", "14"); await page.fill("#idade", "3");
+  checa("Pediatria: lista de itens e um cartão de detalhe", (await page.locator("#rol .it").count()) > 50 && (await page.locator("#det .card.med").count()) === 1);
+  const corPed = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--accent").trim());
+  const dipPed = await page.locator("#rol .it", { has: page.locator(".nm", { hasText: /^Dipirona oral/ }) }).innerText();
+  checa("Pediatria: o item mostra a dose em mg, sem volume (que depende do frasco)", /140\s*–\s*250 mg/.test(dipPed) && !/mL/.test(dipPed), JSON.stringify(dipPed));
+
+  await page.click("#modoAdu"); await page.fill("#peso", "70");
+  const corAdu = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--accent").trim());
+  checa("cor de destaque diferente em Pediatria e Adulto", corPed === "#5fd4c4" && corAdu === "#6db3ff", corPed + " / " + corAdu);
+  checa("cabeçalho compacto em 1366 px", (await page.locator("header").evaluate(e => e.offsetHeight)) <= 112, String(await page.locator("header").evaluate(e => e.offsetHeight)));
+  checa("'Todos' no Adulto continua só com as categorias", (await page.locator("#rol").count()) === 0 && (await page.locator(".abrecat").count()) > 20);
+  await page.locator(".abrecat", { hasText: /^Dor e febre/ }).click();
+  const linhas = page.locator("#rol .it");
+  checa("categoria: lista à esquerda com o primeiro item escolhido", (await linhas.count()) === 14 && /\bon\b/.test(await linhas.first().getAttribute("class")) && /^Dipirona oral/.test(await page.locator("#det h3").innerText()));
+  const l0 = await linhas.first().innerText();
+  checa("item da lista traz via e resumo da dose", /VO/.test(l0) && /500 mg a 1 g por dose/.test(l0) && (await linhas.first().locator(".via.vo").count()) === 1, JSON.stringify(l0));
+  const caixas = await page.evaluate(() => { const r = document.getElementById("rol").getBoundingClientRect(), d = document.getElementById("det").getBoundingClientRect(); return [Math.round(r.width), Math.round(r.right), Math.round(d.left)]; });
+  checa("lista à esquerda do detalhe", caixas[0] >= 260 && caixas[0] <= 340 && caixas[2] >= caixas[1], caixas.join(","));
+  const ceto = await item(page, /^Cetoprofeno/);
+  checa("clicar no item troca o detalhe e o destaque", /^Cetoprofeno/.test(await ceto.locator("h3").innerText()) && (await page.locator("#rol .it.on .nm").innerText()) === "Cetoprofeno" && (await page.locator("#rol .it.on").count()) === 1);
+  const tx = await ceto.innerText();
+  checa("detalhe separa 'Na unidade', 'Para casa' e 'Cuidados'", /NA UNIDADE/i.test(tx) && /PARA CASA/i.test(tx) && /Cuidados/i.test(tx) && /não tem receita/i.test(tx), JSON.stringify(tx.slice(0, 400)));
+  await page.keyboard.press("ArrowDown");
+  checa("seta para baixo escolhe o próximo item", (await page.locator("#rol .it.on .nm").innerText()) === "Diclofenaco" && /^Diclofenaco/.test(await page.locator("#det h3").innerText()));
+  const ibu = await item(page, /^Ibuprofeno/);
+  await ibu.locator(".btn", { hasText: "+ Receita" }).click();
+  checa("item marcado mostra '✓ na receita' na lista", /na receita/i.test(await page.locator("#rol .it", { has: page.locator(".nm", { hasText: /^Ibuprofeno/ }) }).innerText()) && (await page.locator("#rol .it.on .nm").innerText()) === "Ibuprofeno");
+  checa("a idade da Pediatria não aparece na receita do Adulto", !/anos|meses/.test(await page.locator("#rxInfo").innerText()), await page.locator("#rxInfo").innerText());
+  const tr = await page.evaluate(() => ["#rol .it", "#chips .chip", "#det .btn", "#peso"].map(s => getComputedStyle(document.querySelector(s)).transitionDuration));
+  checa("elementos clicáveis têm transição visual", tr.every(t => t && t !== "0s"), tr.join(","));
+  const antes = await page.evaluate(() => getComputedStyle(document.querySelectorAll("#rol .it")[5]).backgroundColor);
+  await page.locator("#rol .it").nth(5).hover(); await page.waitForTimeout(250);
+  const depois = await page.evaluate(() => getComputedStyle(document.querySelectorAll("#rol .it")[5]).backgroundColor);
+  checa("passar o cursor muda o fundo do item", antes !== depois, antes + " → " + depois);
+  await page.click("#limparRx");
+  await page.locator("#chips .chip", { hasText: /^Todos$/ }).click();
+  await page.fill("#busca", "tramadol"); await page.waitForTimeout(300);
+  checa("busca: itens de categorias diferentes, com o primeiro aberto", (await page.locator("#rol .it").count()) >= 2 && (await page.locator("#rol h2").count()) >= 2 && /^Tramadol/.test(await page.locator("#det h3").innerText()));
+  checa("redesenho sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+
+  const m = await abrir(browser, 400);
+  await m.page.click("#modoAdu");
+  await m.page.locator(".abrecat", { hasText: /^Dor e febre/ }).click();
+  await m.page.locator("#rol .it", { has: m.page.locator(".nm", { hasText: /^Paracetamol$/ }) }).click();
+  const viz = await m.page.evaluate(() => { const d = document.getElementById("det"), a = d.previousElementSibling; return { classe: a ? a.className : "", nome: a ? a.querySelector(".nm").textContent : "", larg: document.documentElement.scrollWidth <= window.innerWidth + 1 }; });
+  checa("tela estreita: o detalhe abre logo abaixo do item escolhido, sem rolagem lateral", /\bon\b/.test(viz.classe) && viz.nome === "Paracetamol" && viz.larg, JSON.stringify(viz));
+  checa("tela estreita sem erro de JavaScript", m.erros.length === 0, m.erros.join(" | "));
+  await m.page.close();
+}
+
+/* ---------- Revisão do redesenho: resumo da lista, busca, foco e teclado ---------- */
+async function testeRevisaoRedesenho(browser) {
+  const { page, erros } = await abrir(browser, 1366);
+  const linha = nome => page.locator("#rol .it", { has: page.locator(".nm", { hasText: nome }) }).first();
+  await page.fill("#peso", "14"); await page.fill("#idade", "3");
+  const dip = await item(page, /^Dipirona oral/);
+  const antes = await linha(/^Dipirona oral/).innerText();
+  await dip.locator("select").first().selectOption("1");
+  const depois = await linha(/^Dipirona oral/).innerText();
+  checa("o resumo da lista não muda com a apresentação escolhida", antes === depois && !/mL/.test(depois), JSON.stringify([antes, depois]));
+  const dengue = await linha(/^Hidratação oral na dengue/).innerText();
+  checa("resumo sem linha de dose traz o rótulo do valor", /Volume por dia/.test(dengue) && /1\.400 mL/.test(dengue), JSON.stringify(dengue));
+  checa("resumo completo no título e em até duas linhas", (await linha(/^Dipirona oral/).locator(".rs").getAttribute("title")) !== null && (await linha(/^Dipirona oral/).locator(".rs").evaluate(e => getComputedStyle(e).whiteSpace)) !== "nowrap");
+  await page.fill("#peso", "5"); await page.fill("#idade", "2"); await page.selectOption("#idadeUn", "m");
+  const ibu = await linha(/^Ibuprofeno/).innerText();
+  checa("abaixo da idade mínima, a lista avisa em vez de mostrar dose", /abaixo da idade mínima/i.test(ibu) && !/\d\s*(mg|mL)/.test(ibu.replace(/^.*\n/, "")), JSON.stringify(ibu));
+  await page.fill("#peso", "14"); await page.fill("#idade", "3"); await page.selectOption("#idadeUn", "a");
+
+  /* Busca nova e troca de categoria começam do primeiro item. */
+  await item(page, /^Amoxicilina \+ clavulanato/);
+  await page.fill("#busca", "amox"); await page.waitForTimeout(300);
+  checa("busca nova abre o primeiro resultado", /^Amoxicilina — dose padrão/.test(await page.locator("#det h3").innerText()), await page.locator("#det h3").innerText());
+  await page.fill("#busca", ""); await page.waitForTimeout(300);
+  await page.locator("#rol .it").nth(40).click();
+  await page.locator("#chips .chip", { hasText: /^Antibióticos VO$/ }).click();
+  const cat = await page.evaluate(() => ({ topo: document.getElementById("rol").scrollTop, on: document.querySelector("#rol .it.on") === document.querySelector("#rol .it") }));
+  checa("trocar de categoria volta ao topo da lista e ao primeiro item", cat.topo === 0 && cat.on, JSON.stringify(cat));
+
+  /* Teclado e foco. */
+  checa("só o item escolhido entra na ordem do Tab", (await page.locator("#rol .it[tabindex='0']").count()) === 1 && (await page.locator("#rol .it.on[tabindex='0']").count()) === 1);
+  await page.focus("#busca"); await page.keyboard.press("ArrowDown");
+  checa("seta para baixo na busca leva o foco à lista", await page.evaluate(() => document.activeElement.classList.contains("it") && document.activeElement.classList.contains("on")));
+  const det = page.locator("#det .card.med");
+  await det.locator(".btn", { hasText: "+ Receita" }).focus(); await page.keyboard.press("Enter");
+  checa("o foco fica no botão depois de marcar a receita", await page.evaluate(() => document.activeElement.tagName === "BUTTON" && /Na receita/.test(document.activeElement.textContent)));
+  await det.locator("select").first().focus(); await det.locator("select").first().selectOption("1");
+  checa("o foco fica no seletor depois de trocar a apresentação", await page.evaluate(() => document.activeElement.tagName === "SELECT" && /^Apresentação/.test(document.activeElement.getAttribute("aria-label"))));
+  await page.click("#limparRx");
+
+  /* Adulto: peso fora da faixa não gera resumo calculado; filtros rolam com a roda do mouse. */
+  await page.click("#modoAdu"); await page.fill("#peso", "");
+  await page.locator("#chips .chip", { hasText: /^Intubação e sedação$/ }).click();
+  const semPeso = await page.locator("#rol").innerText();
+  await page.fill("#peso", "20");
+  const pesoRuim = await page.locator("#rol").innerText();
+  await page.fill("#peso", "70");
+  const pesoBom = await page.locator("#rol").innerText();
+  checa("Adulto com menos de 30 kg: a lista não mostra dose calculada", semPeso === pesoRuim && pesoBom !== semPeso, JSON.stringify(pesoRuim.slice(0, 160)));
+  await page.locator("#chips").hover(); await page.mouse.wheel(0, 400); await page.waitForTimeout(150);
+  checa("a roda do mouse rola os filtros", (await page.locator("#chips").evaluate(e => e.scrollLeft)) > 0);
+  checa("revisão do redesenho sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho];
 
 (async () => {
   const browser = await chromium.launch();

@@ -1,0 +1,261 @@
+<!-- Static snapshot of the CURRENT rendered page (Adulto mode, category "Dor e febre", weight 70 kg, one prescription item marked), dark colour scheme, viewport 1366x768. Only the first 6 of 14 cards are kept. CSS is in .superdesign/init/theme.md. Body class tells the state: "adulto temrx". -->
+<body class="adulto temrx">
+<header>
+  <div class="wrap">
+    <div class="topo">
+      <h1>Doses — PS <small>revisadas em 08/12/2026</small>
+</h1>
+      <div class="modo" role="group" aria-label="Seção">
+        <button class="btn" id="modoPed" type="button">Pediatria</button>
+        <button class="btn on" id="modoAdu" type="button">Adulto</button>
+        <button class="btn" id="modoFicha" type="button">Ficha</button>
+      </div>
+    </div>
+    <div class="inputs">
+      <div class="field">
+        <label for="peso">Peso (kg)</label>
+        <input id="peso" type="text" inputmode="decimal" placeholder="ex.: 12,5" autocomplete="off" autofocus="" value="70" style="">
+      </div>
+      <div class="field" id="campoIdade">
+        <label for="idade">Idade</label>
+        <div class="row">
+          <input id="idade" type="text" inputmode="decimal" placeholder="—" autocomplete="off" value="" style="">
+          <select id="idadeUn" aria-label="Unidade da idade">
+<option value="a" selected="">anos</option>
+<option value="m">meses</option>
+</select>
+        </div>
+      </div>
+      <div class="field busca">
+        <label for="busca">Buscar medicamento</label>
+        <input id="busca" type="search" placeholder="ex.: dipirona, noradrenalina, cólica" autocomplete="off" value="" style="">
+      </div>
+    </div>
+    <div class="chips" id="chips">
+<button class="chip" type="button">Todos</button>
+<button class="chip on" type="button">Dor e febre</button>
+<button class="chip" type="button">PCR e arritmias</button>
+<button class="chip" type="button">Drogas vasoativas</button>
+<button class="chip" type="button">Intubação e sedação</button>
+<button class="chip" type="button">Analgesia e sintomáticos</button>
+<button class="chip" type="button">Cardiovascular</button>
+<button class="chip" type="button">Neurológico</button>
+<button class="chip" type="button">Respiratório e anafilaxia</button>
+<button class="chip" type="button">Metabólico e eletrólitos</button>
+<button class="chip" type="button">Antídotos e reversores</button>
+<button class="chip" type="button">Sangramento</button>
+</div>
+  </div>
+</header>
+
+<div class="layout">
+  <main>
+    <div id="alertas">
+</div>
+    <div id="lista">
+<h2>Dor e febre</h2>
+<div class="grade">
+<div class="card med">
+<h3>Dipirona oral<span class="via">VO</span>
+</h3>
+<select aria-label="Apresentação de Dipirona oral">
+<option value="0" selected="">Comprimido 1 g</option>
+<option value="1">Comprimido 500 mg</option>
+<option value="2">Gotas 500 mg/mL (20 gotas/mL)</option>
+</select>
+<div class="obs ind">
+<strong>Indicação: </strong>Dor e febre.</div>
+<div class="res">
+<div class="line fx big">
+<span class="k">Dose</span>
+<span class="v">500 mg a 1 g por dose</span>
+</div>
+<div class="line fx">
+<span class="k">Frequência</span>
+<span class="v">até 4 vezes ao dia; máx. 4 g/dia por via oral</span>
+</div>
+</div>
+<div class="obs">Contraindicada em alergia a pirazolonas, história de agranulocitose ou disfunção medular, deficiência de G6PD, porfiria aguda intermitente e asma induzida por analgésicos. A bula também contraindica na gravidez e na amamentação.</div>
+<div class="fonte">SUS: comprimido de 500 mg e gotas constam na RENAME 2024 (Básico); o comprimido de 1 g não. Fonte: bulas Novalgina comprimidos e gotas (cópias).</div>
+<div class="pslinha">DIPIRONA 1 G (1 CP) VO</div>
+<button class="btn" type="button">+ Conduta</button>
+<button class="btn" type="button">+ Receita</button>
+</div>
+<div class="card med">
+<h3>Paracetamol<span class="via">VO</span>
+</h3>
+<select aria-label="Apresentação de Paracetamol">
+<option value="0" selected="">Comprimido 750 mg</option>
+<option value="1">Comprimido 500 mg</option>
+<option value="2">Gotas 200 mg/mL (≈ 15 gotas/mL)</option>
+</select>
+<div class="obs ind">
+<strong>Indicação: </strong>Dor leve a moderada e febre; primeira escolha na suspeita de dengue e em quem não pode usar anti-inflamatório.</div>
+<div class="res">
+<div class="line fx big">
+<span class="k">Dose</span>
+<span class="v">500 mg a 1 g por dose</span>
+</div>
+<div class="line fx">
+<span class="k">Frequência</span>
+<span class="v">a cada 4–6 h; máx. 4 g/dia</span>
+</div>
+</div>
+<div class="obs">Hepatotóxico em superdose. Em etilistas, hepatopatas e desnutridos, usar a menor dose (o limite de 2 g/dia é conduta conservadora; a bula só pede cautela). Conferir outros produtos com paracetamol em uso.</div>
+<div class="fonte">SUS: comprimido de 500 mg e gotas de 200 mg/mL constam na RENAME 2024 (Básico); o de 750 mg não. Fonte: bulas Tylenol e paracetamol genérico (cópias).</div>
+<div class="pslinha">PARACETAMOL 750 MG (1 CP) VO</div>
+<button class="btn" type="button">+ Conduta</button>
+<button class="btn" type="button">+ Receita</button>
+</div>
+<div class="card med">
+<h3>Ibuprofeno<span class="via">VO</span>
+</h3>
+<select aria-label="Apresentação de Ibuprofeno">
+<option value="0" selected="">Comprimido 600 mg</option>
+<option value="1">Cápsula 400 mg</option>
+<option value="2">Comprimido 300 mg</option>
+</select>
+<div class="obs ind">
+<strong>Indicação: </strong>Dor leve a moderada, febre, dor inflamatória e dismenorreia.</div>
+<div class="res">
+<div class="line fx big">
+<span class="k">Dose</span>
+<span class="v">400–600 mg por dose</span>
+</div>
+<div class="line fx">
+<span class="k">Frequência</span>
+<span class="v">a cada 6–8 h; máx. 2.400 mg/dia (a bula do comprimido de 600 mg admite 3.200 mg/dia)</span>
+</div>
+</div>
+<div class="obs">Tomar após alimento. Evitar na insuficiência renal, úlcera ou sangramento digestivo, uso de anticoagulante, insuficiência cardíaca, doença coronariana, 3º trimestre da gestação, suspeita de dengue e asma por anti-inflamatórios. Menor dose pelo menor tempo; cautela em idosos.</div>
+<div class="fonte">SUS: comprimidos de 300 e 600 mg constam na RENAME 2024 (Básico); a cápsula de 400 mg não. Fonte: bulas Motrin, Buprovil e Advil (cópias).</div>
+<div class="pslinha">IBUPROFENO 600 MG (1 CP) VO</div>
+<button class="btn" type="button">+ Conduta</button>
+<select aria-label="Opção da receita">
+<option value="0" selected="">Receita: 8/8 h por 5 dias</option>
+<option value="1">Receita: 8/8 h se dor</option>
+</select>
+<button class="btn on" type="button">✓ Na receita</button>
+</div>
+<div class="card med">
+<h3>Cetoprofeno<span class="via">IM / VO</span>
+</h3>
+<select aria-label="Apresentação de Cetoprofeno">
+<option value="0" selected="">Ampola IM 100 mg/2 mL</option>
+<option value="1">Comprimido revestido 100 mg</option>
+<option value="2">Cápsula 50 mg</option>
+</select>
+<div class="obs ind">
+<strong>Indicação: </strong>Dor inflamatória e musculoesquelética, cólica renal, dor pós-traumática.</div>
+<div class="res">
+<div class="line fx big">
+<span class="k">IM</span>
+<span class="v">100 mg a cada 8–12 h; máx. 300 mg/dia</span>
+</div>
+<div class="line fx">
+<span class="k">Oral</span>
+<span class="v">100 mg a cada 12 h, ou 50 mg a cada 8 h; máx. 300 mg/dia</span>
+</div>
+</div>
+<div class="obs">Mesmas restrições dos anti-inflamatórios: insuficiência renal, hipovolemia, úlcera ou sangramento digestivo, anticoagulação, insuficiência cardíaca, SCA, 3º trimestre da gestação, suspeita de dengue, asma por AAS. Anticoagulação ou distúrbio de hemostasia contraindicam a via IM. Ampola IM: no glúteo, lenta e profunda, sem misturar na seringa. A forma IV (frasco em pó) está no cartão “Cetoprofeno injetável”.</div>
+<div class="fonte">SUS: não consta na RENAME 2024. Fonte: bula Profenid (cópia).</div>
+<div class="pslinha">CETOPROFENO 100 MG (1 AMP) IM PROFUNDA</div>
+<button class="btn" type="button">+ Conduta</button>
+</div>
+<div class="card med">
+<h3>Diclofenaco<span class="via">IM / VO</span>
+</h3>
+<select aria-label="Apresentação de Diclofenaco">
+<option value="0" selected="">Ampola 75 mg/3 mL</option>
+<option value="1">Comprimido 50 mg</option>
+</select>
+<div class="obs ind">
+<strong>Indicação: </strong>Dor inflamatória e musculoesquelética, cólica renal.</div>
+<div class="res">
+<div class="line fx big">
+<span class="k">IM</span>
+<span class="v">75 mg 1 vez ao dia; por no máximo 2 dias</span>
+</div>
+<div class="line fx">
+<span class="k">Oral</span>
+<span class="v">50 mg a cada 8–12 h; máx. 150 mg/dia</span>
+</div>
+</div>
+<div class="obs">Contraindicado na insuficiência cardíaca grave e não recomendado na doença coronariana, na arterial periférica e na hipertensão não controlada, além das restrições gerais dos anti-inflamatórios (rim, úlcera, anticoagulação, gestação, dengue). IM profunda no glúteo; não usar IV.</div>
+<div class="fonte">SUS: não consta na RENAME 2024. Fonte: bulas Voltaren injetável e comprimidos (cópias).</div>
+<div class="pslinha">DICLOFENACO 75 MG (1 AMP) IM PROFUNDA (GLÚTEO)</div>
+<button class="btn" type="button">+ Conduta</button>
+</div>
+<div class="card med">
+<h3>Cetorolaco<span class="via">SL / IV / IM</span>
+</h3>
+<select aria-label="Apresentação de Cetorolaco">
+<option value="0" selected="">Ampola 30 mg/mL (1 mL = 30 mg; há também ampola de 2 mL = 60 mg)</option>
+<option value="1">Comprimido sublingual 10 mg</option>
+</select>
+<div class="obs ind">
+<strong>Indicação: </strong>Dor aguda moderada a intensa, por curto prazo.</div>
+<div class="res">
+<div class="line fx big">
+<span class="k">Injetável, &lt; 65 anos</span>
+<span class="v">10–30 mg a cada 4–6 h; máx. 90 mg/dia</span>
+</div>
+<div class="line fx">
+<span class="k">Injetável, ≥ 65 anos ou &lt; 50 kg</span>
+<span class="v">10–15 mg a cada 6 h; máx. 60 mg/dia</span>
+</div>
+<div class="line fx">
+<span class="k">Duração do injetável</span>
+<span class="v">no máximo 2 dias</span>
+</div>
+<div class="line fx">
+<span class="k">Sublingual</span>
+<span class="v">10–20 mg em dose única, ou 10 mg a cada 6–8 h; máx. 60 mg/dia (40 mg/dia em ≥ 65 anos ou &lt; 50 kg); por no máximo 5 dias</span>
+</div>
+</div>
+<div class="obs">Maior risco de sangramento digestivo e de lesão renal entre os anti-inflamatórios. Contraindicado em insuficiência renal, hipovolemia, úlcera ou sangramento, anticoagulação, risco de sangramento, insuficiência cardíaca grave, pós-operatório de revascularização miocárdica, gestação e lactação.</div>
+<div class="fonte">SUS: não consta na RENAME 2024. Fonte: bulas Toragesic injetável e sublingual (cópias).</div>
+<select aria-label="Linha para a conduta" class="ps">
+<option value="0" selected="">CETOROLACO 15 MG (0,5 ML) EV EM BÓLUS DE NO MÍNIMO 15 S</option>
+<option value="1">CETOROLACO 30 MG (1 ML) EV EM BÓLUS DE NO MÍNIMO 15 S</option>
+<option value="2">CETOROLACO 30 MG (1 ML) IM</option>
+</select>
+<div class="pslinha">CETOROLACO 15 MG (0,5 ML) EV EM BÓLUS DE NO MÍNIMO 15 S</div>
+<button class="btn" type="button">+ Conduta</button>
+</div>
+</div>
+</div>
+    <footer>
+      Ferramenta de apoio para médicos. Não substitui bula, protocolo institucional nem julgamento clínico.
+      Na seção de adulto, confira sempre a diluição realmente preparada: a vazão calculada só vale para o preparo indicado no cartão.
+      Confira sempre a concentração do frasco ou da ampola em mãos, a indicação, a função renal e hepática e alergias.
+      Neonatos (&lt; 28 dias) estão fora do escopo. Vários tetos dependem da idade: informe-a sempre que possível.
+      A origem de cada dose aparece no rodapé do cartão; o resumo da revisão está no arquivo REVISAO.md.
+    </footer>
+  </main>
+  <aside id="painel" aria-label="Receita">
+    <div class="folha">
+      <h2 id="painelTitulo">Receita</h2>
+      <p id="rxInfo">Calculada para 70 kg. Revise doses, duração e quantidades. Edite o texto por último: ele é refeito quando você muda o peso ou os itens.</p>
+      <textarea id="rxTexto" spellcheck="false" placeholder="Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir." style="">USO ORAL
+
+1) Ibuprofeno 600 mg, comprimido
+   Tomar 1 comprimido por via oral de 8 em 8 horas, após as refeições, por 5 dias.</textarea>
+      <div class="acoes">
+        <button class="btn solid" id="copiarRx" type="button">Copiar</button>
+        <button class="btn" id="imprimirRx" type="button">Imprimir</button>
+        <button class="btn" id="limparRx" type="button">Limpar</button>
+        <button class="btn" id="fecharRx" type="button">Fechar</button>
+      </div>
+    </div>
+  </aside>
+</div>
+<div id="barra">
+<button class="btn solid" id="abrirRx" type="button">Ver receita (1)</button>
+</div>
+
+
+
+
+
+</body>

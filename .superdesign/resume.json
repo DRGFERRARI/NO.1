@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "adulto-categoria": {
+      "targetKind": "existing-ui",
+      "projectId": "ab4d32f5-cff5-441c-b511-6f1253aad33c",
+      "baselineDraftId": "eec290cc-47fd-40d0-9b84-f30c33a944d4",
+      "activeDraftId": "d250940d-59ca-4921-88f8-f5c4e4c8da3d",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        ".superdesign/init/theme.md",
+        ".superdesign/init/layouts.md",
+        ".superdesign/context/adulto-dor-e-febre.html"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "138886fcde1127b726a1c2135e134bef5ab2b2b6ded2333344d486c2372d15bf",
+        ".superdesign/init/theme.md": "d90f7a627a9a601ebd0191a9867727fdaaa50d0e4150b4f8f3712bbd2c8e8cfd",
+        ".superdesign/init/layouts.md": "aed764bdad8092e31c72ff7fdc19d8da0299f464926a091353ef207b8688468b",
+        ".superdesign/context/adulto-dor-e-febre.html": "488eb4b37f0ecfc9d21968575585e2481858246dc7def582f72fdd69c7116335"
+      },
+      "drafts": {
+        "eec290cc-47fd-40d0-9b84-f30c33a944d4": {
+          "title": "Atual — Adulto, Dor e febre (esquema escuro)",
+          "visualDirection": "baseline importado da página atual (grade de cartões)",
+          "currentVersion": 1
+        },
+        "d250940d-59ca-4921-88f8-f5c4e4c8da3d": {
+          "title": "Adulto — Cetoprofeno (Workspace)",
+          "visualDirection": "três painéis: lista à esquerda, detalhe no centro, receita à direita; tema escuro; hover/active/focus",
+          "parentDraftId": "eec290cc-47fd-40d0-9b84-f30c33a944d4",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-09T12:12:27.219141Z"
+    }
+  }
+}
