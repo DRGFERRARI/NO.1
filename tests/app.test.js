@@ -477,7 +477,7 @@ async function testeRedesenho(browser) {
   checa("Pediatria: lista de itens e um cartão de detalhe", (await page.locator("#rol .it").count()) > 50 && (await page.locator("#det .card.med").count()) === 1);
   const corPed = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--accent").trim());
   const dipPed = await page.locator("#rol .it", { has: page.locator(".nm", { hasText: /^Dipirona oral/ }) }).innerText();
-  checa("Pediatria: o item mostra a dose calculada para o peso", /0,28\s*–\s*0,5 mL/.test(dipPed), JSON.stringify(dipPed));
+  checa("Pediatria: o item mostra a dose em mg, sem volume (que depende do frasco)", /140\s*–\s*250 mg/.test(dipPed) && !/mL/.test(dipPed), JSON.stringify(dipPed));
 
   await page.click("#modoAdu"); await page.fill("#peso", "70");
   const corAdu = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--accent").trim());
@@ -524,7 +524,61 @@ async function testeRedesenho(browser) {
   await m.page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho];
+/* ---------- Revisão do redesenho: resumo da lista, busca, foco e teclado ---------- */
+async function testeRevisaoRedesenho(browser) {
+  const { page, erros } = await abrir(browser, 1366);
+  const linha = nome => page.locator("#rol .it", { has: page.locator(".nm", { hasText: nome }) }).first();
+  await page.fill("#peso", "14"); await page.fill("#idade", "3");
+  const dip = await item(page, /^Dipirona oral/);
+  const antes = await linha(/^Dipirona oral/).innerText();
+  await dip.locator("select").first().selectOption("1");
+  const depois = await linha(/^Dipirona oral/).innerText();
+  checa("o resumo da lista não muda com a apresentação escolhida", antes === depois && !/mL/.test(depois), JSON.stringify([antes, depois]));
+  const dengue = await linha(/^Hidratação oral na dengue/).innerText();
+  checa("resumo sem linha de dose traz o rótulo do valor", /Volume por dia/.test(dengue) && /1\.400 mL/.test(dengue), JSON.stringify(dengue));
+  checa("resumo completo no título e em até duas linhas", (await linha(/^Dipirona oral/).locator(".rs").getAttribute("title")) !== null && (await linha(/^Dipirona oral/).locator(".rs").evaluate(e => getComputedStyle(e).whiteSpace)) !== "nowrap");
+  await page.fill("#peso", "5"); await page.fill("#idade", "2"); await page.selectOption("#idadeUn", "m");
+  const ibu = await linha(/^Ibuprofeno/).innerText();
+  checa("abaixo da idade mínima, a lista avisa em vez de mostrar dose", /abaixo da idade mínima/i.test(ibu) && !/\d\s*(mg|mL)/.test(ibu.replace(/^.*\n/, "")), JSON.stringify(ibu));
+  await page.fill("#peso", "14"); await page.fill("#idade", "3"); await page.selectOption("#idadeUn", "a");
+
+  /* Busca nova e troca de categoria começam do primeiro item. */
+  await item(page, /^Amoxicilina \+ clavulanato/);
+  await page.fill("#busca", "amox"); await page.waitForTimeout(300);
+  checa("busca nova abre o primeiro resultado", /^Amoxicilina — dose padrão/.test(await page.locator("#det h3").innerText()), await page.locator("#det h3").innerText());
+  await page.fill("#busca", ""); await page.waitForTimeout(300);
+  await page.locator("#rol .it").nth(40).click();
+  await page.locator("#chips .chip", { hasText: /^Antibióticos VO$/ }).click();
+  const cat = await page.evaluate(() => ({ topo: document.getElementById("rol").scrollTop, on: document.querySelector("#rol .it.on") === document.querySelector("#rol .it") }));
+  checa("trocar de categoria volta ao topo da lista e ao primeiro item", cat.topo === 0 && cat.on, JSON.stringify(cat));
+
+  /* Teclado e foco. */
+  checa("só o item escolhido entra na ordem do Tab", (await page.locator("#rol .it[tabindex='0']").count()) === 1 && (await page.locator("#rol .it.on[tabindex='0']").count()) === 1);
+  await page.focus("#busca"); await page.keyboard.press("ArrowDown");
+  checa("seta para baixo na busca leva o foco à lista", await page.evaluate(() => document.activeElement.classList.contains("it") && document.activeElement.classList.contains("on")));
+  const det = page.locator("#det .card.med");
+  await det.locator(".btn", { hasText: "+ Receita" }).focus(); await page.keyboard.press("Enter");
+  checa("o foco fica no botão depois de marcar a receita", await page.evaluate(() => document.activeElement.tagName === "BUTTON" && /Na receita/.test(document.activeElement.textContent)));
+  await det.locator("select").first().focus(); await det.locator("select").first().selectOption("1");
+  checa("o foco fica no seletor depois de trocar a apresentação", await page.evaluate(() => document.activeElement.tagName === "SELECT" && /^Apresentação/.test(document.activeElement.getAttribute("aria-label"))));
+  await page.click("#limparRx");
+
+  /* Adulto: peso fora da faixa não gera resumo calculado; filtros rolam com a roda do mouse. */
+  await page.click("#modoAdu"); await page.fill("#peso", "");
+  await page.locator("#chips .chip", { hasText: /^Intubação e sedação$/ }).click();
+  const semPeso = await page.locator("#rol").innerText();
+  await page.fill("#peso", "20");
+  const pesoRuim = await page.locator("#rol").innerText();
+  await page.fill("#peso", "70");
+  const pesoBom = await page.locator("#rol").innerText();
+  checa("Adulto com menos de 30 kg: a lista não mostra dose calculada", semPeso === pesoRuim && pesoBom !== semPeso, JSON.stringify(pesoRuim.slice(0, 160)));
+  await page.locator("#chips").hover(); await page.mouse.wheel(0, 400); await page.waitForTimeout(150);
+  checa("a roda do mouse rola os filtros", (await page.locator("#chips").evaluate(e => e.scrollLeft)) > 0);
+  checa("revisão do redesenho sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho];
 
 (async () => {
   const browser = await chromium.launch();

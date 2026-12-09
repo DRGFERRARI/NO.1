@@ -68,10 +68,8 @@
   input::placeholder, textarea::placeholder { color: #6f7f8f; }
   #peso { font-size: 17px; font-weight: 700; }
   #idadeUn { width: auto; flex: 0 0 auto; }
-  .chips {
-    display: flex; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 93%, transparent); mask-image: linear-gradient(to right, #000 93%, transparent);
-  }
+  .chips { display: flex; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
+  .chips.rola { -webkit-mask-image: linear-gradient(to right, #000 93%, transparent); mask-image: linear-gradient(to right, #000 93%, transparent); }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
     flex: 0 0 auto; border: 1px solid var(--line); background: var(--bg); color: var(--text);
@@ -180,7 +178,8 @@
   .it .via { margin-left: 8px; flex: 0 0 auto; vertical-align: 0; }
   .it .mk { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 6px; padding: 0 5px; margin-left: 6px; white-space: nowrap; }
   .it.on .mk { background: transparent; }
-  .it .rs { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .it .rs { display: block; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12.5px; line-height: 1.35; color: var(--muted); margin-top: 1px; overflow: hidden; }
+  .it .rs.alerta { color: var(--danger-text); font-weight: 600; }
   #det .card.med { padding: 16px 18px; }
   #det .card.med h3 { font-size: 20px; margin-bottom: 10px; }
   #det .card.med h3 .via { font-size: 12px; padding: 2px 10px; vertical-align: 3px; }
@@ -3242,7 +3241,7 @@ function lerEntradas() {
 }
 
 function escolherCat(c) {
-  catAtual = c;
+  catAtual = c; recomecarLista();
   montarChips();
   medirCabecalho();
   render();
@@ -3304,16 +3303,21 @@ function blocoInfusao(m, w, pesoOk) {
 /* Cor da etiqueta de via: venosa, intramuscular/subcutânea ou oral. */
 function viaClasse(v) { return /IV|IO|EV/.test(v) ? "iv" : /IM|SC/.test(v) ? "im" : /VO|SL|SNG/.test(v) ? "vo" : ""; }
 
-/* Resumo da dose para a lista: o valor calculado quando há peso; senão, a dose usual. */
+/* Resumo da dose para a lista. Nunca mostra volume: ele depende do frasco, e a apresentação só aparece no cartão.
+   Com peso válido, é a dose calculada (em mg ou na unidade do item); sem ela, o primeiro valor com o seu rótulo;
+   sem peso válido, a dose usual ou a regra por kg. Abaixo da idade mínima, devolve o aviso no lugar da dose. */
 function resumoDose(m0, w, i, pesoOk) {
-  const m = efetivo(m0);
-  if (pesoOk && (modoApp === "ped" || precisaPeso(m))) {
-    const ls = calcular(m, w, i).linhas, p = ls.filter(l => l[0] === "Volume" || l[0] === "Unidades")[0] || ls[0];
-    if (p && p[1]) return p[1];
+  const m = efetivo(m0), ped = modoApp === "ped";
+  if (m.idadeMin && i != null && i < m.idadeMin) return { txt: "abaixo da idade mínima: " + idadeTxt(m.idadeMin), alerta: true };
+  if (pesoOk && w >= (ped ? 3 : 30) && (ped || precisaPeso(m))) {
+    const ls = calcular(m, w, i).linhas, d = ls.filter(l => l[0] === "Dose")[0];
+    if (d && d[1]) return { txt: d[1] };
+    const p = ls.filter(l => l[0] !== "Volume" && l[0] !== "Unidades" && l[0] !== "Gotas")[0];
+    if (p && p[1]) return { txt: p[0] + ": " + p[1] };
   }
-  if (m.fx && m.fx.length) return m.fx[0][1];
-  if (m.inf) return fmt(m.inf.min) + "–" + fmt(m.inf.max) + " " + m.inf.un;
-  return regra(m, i) || m.apres || "";
+  if (m.fx && m.fx.length) return { txt: m.fx[0][1] };
+  if (m.inf) return { txt: (m.inf.min === m.inf.max ? fmt(m.inf.min) : fmt(m.inf.min) + "–" + fmt(m.inf.max)) + " " + m.inf.un };
+  return { txt: regra(m, i) || m.apres || "" };
 }
 
 function cartao(m0, w, i, pesoOk) {
@@ -3400,12 +3404,16 @@ function cartao(m0, w, i, pesoOk) {
 const selItem = {};        // modo -> identificador do item aberto no detalhe
 let focoNaLista = false;   // devolver o foco ao item escolhido depois de redesenhar
 let rolagemLista = 0;      // posição de rolagem da lista, preservada entre desenhos
+let listaNova = false;     // busca, categoria ou modo mudaram: a lista recomeça do topo
+/* Uma lista diferente (busca ou categoria nova) abre no primeiro item. */
+function recomecarLista() { delete selItem[modoApp]; listaNova = true; }
 const telaEstreita = () => window.innerWidth < 980;
 
 /* Setas para cima e para baixo percorrem a lista. */
 function teclaLista(ev) {
   if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
   const a = document.activeElement;
+  if (a && a.id === "busca" && ev.key === "ArrowDown") { const on = document.querySelector("#rol .it.on"); if (on) { ev.preventDefault(); on.focus(); } return; }
   if (!a || !a.classList || !a.classList.contains("it")) return;
   const its = Array.prototype.slice.call(document.querySelectorAll("#rol .it")), k = its.indexOf(a) + (ev.key === "ArrowDown" ? 1 : -1);
   if (k < 0 || k >= its.length) return;
@@ -3432,7 +3440,11 @@ function render() {
   if (!ped && !pesoOk && !alertas.children.length) alertas.appendChild(el("div", "alert warn", "Doses fixas já aparecem. Digite o peso para as doses por kg e para a vazão das infusões por kg."));
 
   const lista = $("lista");
-  rolagemLista = $("rol") ? $("rol").scrollTop : 0;
+  rolagemLista = listaNova || !$("rol") ? 0 : $("rol").scrollTop;
+  listaNova = false;
+  /* Guarda onde estava o foco dentro do cartão, para devolvê-lo depois de redesenhar. */
+  const controles = d => Array.prototype.slice.call(d.querySelectorAll("button, select, input"));
+  const focado = document.activeElement, posFoco = $("det") && focado && $("det").contains(focado) ? controles($("det")).indexOf(focado) : -1;
   lista.textContent = "";
   let total = 0;
 
@@ -3480,7 +3492,9 @@ function render() {
         l1.appendChild(esq);
         if (x.m) { const v = efetivo(x.m).via; l1.appendChild(el("span", "via " + viaClasse(v), v)); }
         b.appendChild(l1);
-        b.appendChild(el("span", "rs", x.m ? resumoDose(x.m, w, i, pesoOk) : "sem cálculo por peso"));
+        const rd = x.m ? resumoDose(x.m, w, i, pesoOk) : { txt: "sem cálculo por peso" }, rs = el("span", "rs" + (rd.alerta ? " alerta" : ""), rd.txt);
+        rs.title = rd.txt; b.appendChild(rs);
+        b.tabIndex = x === atual ? 0 : -1;   // só o item escolhido entra na ordem do Tab; as setas percorrem os demais
         b.onclick = () => { selItem[modoApp] = x.id; focoNaLista = true; render(); };
         rol.appendChild(b);
         if (x === atual) linhaAtual = b;
@@ -3504,7 +3518,18 @@ function render() {
     if (telaEstreita()) rol.insertBefore(det, linhaAtual.nextSibling); else md.appendChild(det);
     lista.appendChild(md);
     rol.scrollTop = rolagemLista;
-    if (focoNaLista) { focoNaLista = false; linhaAtual.focus(); if (linhaAtual.scrollIntoView && !telaEstreita()) linhaAtual.scrollIntoView({ block: "nearest" }); }
+    if (!telaEstreita()) {   // o item escolhido fica sempre à vista na lista
+      const topo = linhaAtual.offsetTop - rol.offsetTop, base = topo + linhaAtual.offsetHeight;
+      if (topo < rol.scrollTop + 30) rol.scrollTop = Math.max(0, topo - 30); else if (base > rol.scrollTop + rol.clientHeight) rol.scrollTop = base - rol.clientHeight;
+    }
+    if (focoNaLista) {
+      focoNaLista = false; linhaAtual.focus();
+      /* Em tela estreita, o item tocado sobe para logo abaixo do cabeçalho, com o cartão à vista. */
+      if (telaEstreita()) window.scrollTo(0, Math.max(0, linhaAtual.getBoundingClientRect().top + window.pageYOffset - document.querySelector("header").offsetHeight - 6));
+    } else if (posFoco >= 0) {
+      const novo = controles(det)[posFoco];
+      if (novo && novo.tagName === focado.tagName && !novo.disabled) novo.focus();
+    }
   }
 
   if (!total) lista.appendChild(el("div", "empty", "Nenhum medicamento encontrado."));
@@ -3541,13 +3566,18 @@ $("copiarRx").onclick = () => {
 };
 $("imprimirRx").onclick = () => { $("impressao").textContent = $("rxTexto").value; window.print(); };
 
-function medirCabecalho() { document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); }
+function medirCabecalho() {
+  document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px");
+  const c = $("chips"); c.className = "chips" + (c.scrollWidth > c.clientWidth + 2 && c.scrollLeft + c.clientWidth < c.scrollWidth - 2 ? " rola" : "");
+}
+$("chips").addEventListener("scroll", medirCabecalho);
+$("chips").addEventListener("wheel", ev => { const c = $("chips"); if (ev.deltaY && c.scrollWidth > c.clientWidth) { c.scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false });
 let eraEstreita = telaEstreita();
 window.addEventListener("resize", () => { medirCabecalho(); if (telaEstreita() !== eraEstreita) { eraEstreita = telaEstreita(); render(); } });
 document.addEventListener("keydown", teclaLista);
 
 function trocarModo(novo) {
-  modoApp = novo; catAtual = "Todos"; $("busca").value = "";
+  modoApp = novo; catAtual = "Todos"; $("busca").value = ""; listaNova = true;
   $("modoPed").className = "btn" + (novo === "ped" ? " on" : "");
   $("modoAdu").className = "btn" + (novo === "adu" ? " on" : "");
   $("modoFicha").className = "btn" + (novo === "ficha" ? " on" : "");
@@ -3562,7 +3592,7 @@ $("modoFicha").onclick = () => trocarModo("ficha");
 montarChips();
 ["peso", "idade"].forEach(id => $(id).addEventListener("input", () => render()));
 let esperaBusca = null;
-$("busca").addEventListener("input", () => { clearTimeout(esperaBusca); esperaBusca = setTimeout(() => render(), 150); });
+$("busca").addEventListener("input", () => { clearTimeout(esperaBusca); esperaBusca = setTimeout(() => { recomecarLista(); render(); }, 150); });
 $("idadeUn").addEventListener("change", render);
 render();
 medirCabecalho();
