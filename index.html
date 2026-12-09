@@ -5,23 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Doses PS">
-<meta name="theme-color" content="#0b5cab">
+<meta name="theme-color" content="#18212a">
 <meta name="robots" content="noindex">
 <title>Doses — Pronto-Socorro</title>
 <style>
+  /* Tema escuro único. A cor de destaque muda com o modo: Adulto azul, Pediatria verde-água. */
   :root {
-    --bg: #f3f5f8; --card: #ffffff; --text: #16202b; --muted: #5d6b7a;
-    --line: #dde3ea; --accent: #0b5cab; --accent-soft: #e4effb;
-    --warn-bg: #fff4d6; --warn-text: #6b4a00; --danger-bg: #fde5e5; --danger-text: #8f1717;
-    --hh: 150px;
+    --bg: #0e1318; --card: #18212a; --card-2: #1f2a35; --text: #e7edf3; --muted: #97a6b5;
+    --line: #27323e; --accent: #6db3ff; --accent-soft: #1a3048; --on-accent: #08131d;
+    --warn-bg: #3d3210; --warn-text: #ffdf8a; --danger-bg: #4a1c1c; --danger-text: #ffb3b3;
+    --hh: 110px; color-scheme: dark;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #10151b; --card: #1a222c; --text: #e8edf2; --muted: #9aa8b6;
-      --line: #2b3643; --accent: #6db3ff; --accent-soft: #1d3248;
-      --warn-bg: #3d3210; --warn-text: #ffdf8a; --danger-bg: #4a1c1c; --danger-text: #ffb3b3;
-    }
-  }
+  body.ped { --accent: #5fd4c4; --accent-soft: #15322f; }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
@@ -30,19 +25,66 @@
   }
   header {
     position: sticky; top: 0; z-index: 5; background: var(--card);
-    border-bottom: 1px solid var(--line);
-    padding: 10px 14px;
-    padding-top: calc(10px + env(safe-area-inset-top));
+    border-top: 3px solid var(--accent); border-bottom: 1px solid var(--line);
+    padding: 7px 14px 6px;
+    padding-top: calc(7px + env(safe-area-inset-top));
+    transition: border-color .16s ease;
   }
   .wrap { max-width: 1500px; margin: 0 auto; }
-  h1 { font-size: 18px; margin: 0; }
-  .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .modo { display: flex; margin: 4px 0; }
+  h1 { font-size: 17px; margin: 0 6px 0 0; white-space: nowrap; }
+  h1 small { display: none; font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+  .topo { display: flex; flex-wrap: wrap; align-items: center; }
+  .topo h1 { order: 1; }
+  .modo { display: flex; margin: 3px 0 3px auto; order: 2; }
   .modo .btn { border-radius: 0; margin: 0; padding: 6px 12px; }
   .modo .btn:first-child { border-radius: 10px 0 0 10px; }
   .modo .btn:last-child { border-radius: 0 10px 10px 0; }
   .modo .btn + .btn { border-left: 0; }
+  .inputs { display: flex; flex-wrap: wrap; order: 3; flex: 1 1 100%; margin: 3px -4px 0; }
+  .field {
+    display: flex; align-items: center; flex: 1 1 120px; min-width: 0; margin: 3px 4px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 4px 0 10px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field:hover { border-color: #3a4857; }
+  .field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .field label { font-size: 12.5px; color: var(--muted); margin: 0 4px 0 0; white-space: nowrap; }
+  .field.busca { flex-basis: 100%; }
+  .field.busca label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .field .row { display: flex; flex: 1 1 auto; min-width: 0; }
+  .field input, .field select { border: 0; background: transparent; padding: 8px 6px; }
+  .field input:focus, .field select:focus { outline: none; }
   body.fichamodo #campoIdade, body.fichamodo .field.busca, body.fichamodo .chips { display: none; }
+  body.adulto #campoIdade, body.adulto:not(.temrx) #painel { display: none !important; }
+  input, select, textarea {
+    font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  }
+  select { cursor: pointer; }
+  option { background: var(--card); color: var(--text); }
+  input:hover, select:hover, textarea:hover { border-color: #3a4857; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  input::placeholder, textarea::placeholder { color: #6f7f8f; }
+  #peso { font-size: 17px; font-weight: 700; }
+  #idadeUn { width: auto; flex: 0 0 auto; }
+  .chips {
+    display: flex; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 93%, transparent); mask-image: linear-gradient(to right, #000 93%, transparent);
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+    border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; margin-right: 6px;
+    transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .1s ease;
+  }
+  .chip:hover { background: var(--card-2); border-color: #3a4857; }
+  .chip:active { transform: scale(.97); }
+  .chip:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .chip.on:hover { background: var(--accent); filter: brightness(1.08); }
+
+  /* Ficha de atendimento */
   #f-res .btn { display: block; text-align: left; white-space: normal; }
   .fcampo { margin-bottom: 12px; }
   .fcampo .grupo { margin: 10px 0 0; }
@@ -59,59 +101,41 @@
   details.prompt { margin-top: 4px; font-size: 14px; }
   details.prompt summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.prompt textarea { font: 12.5px/1.45 Menlo, Consolas, monospace; height: 240px; margin-top: 8px; }
-  body.adulto #campoIdade, body.adulto:not(.temrx) #painel { display: none !important; }
-  .obs.ind { margin: 0 0 8px; }
-  .line.fx { display: block; }
-  .line.fx .k { display: block; }
-  .line.fx .v { display: block; text-align: left; }
-  .res.inf { margin-top: 8px; }
-  .res.inf input.dose { width: 84px; padding: 5px 8px; margin-left: 8px; font-size: 15px; }
-  .res.inf .line:not(.fx) { flex-wrap: wrap; align-items: center; }
-  .res.inf .line:not(.fx) .k { flex: 1 1 auto; }
-  .res.inf .line:not(.fx) .v { flex: 0 0 auto; white-space: nowrap; margin-left: auto; }
-  h1 small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 8px; }
-  .inputs { display: flex; flex-wrap: wrap; margin: -4px; }
-  .field { display: flex; flex-direction: column; flex: 1 1 110px; min-width: 0; margin: 4px; }
-  .field.busca { flex-basis: 100%; }
-  .field label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-  .field .row { display: flex; }
-  input, select, textarea {
-    font: inherit; color: var(--text); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0;
-  }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-  #peso { font-size: 20px; font-weight: 700; }
-  #idadeUn { width: auto; flex: 0 0 auto; margin-left: 4px; }
-  .chips { display: flex; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
-    flex: 0 0 auto; border: 1px solid var(--line); background: var(--bg); color: var(--text);
-    border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; margin-right: 6px;
-  }
-  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fgrupo { font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 2px; }
+
   .layout { max-width: 1500px; margin: 0 auto; padding: 12px 14px 30px; }
   .alert { border-radius: 10px; padding: 9px 12px; font-size: 14px; margin: 0 0 10px; }
   .alert.warn { background: var(--warn-bg); color: var(--warn-text); }
   .alert.danger { background: var(--danger-bg); color: var(--danger-text); }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 2px 8px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
-  .card h3 { margin: 0 0 4px; font-size: 16px; }
+  h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 2px 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
   .via {
     display: inline-block; font-size: 11px; font-weight: 700; background: var(--accent-soft);
-    color: var(--accent); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px;
+    color: var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: 2px; white-space: nowrap;
   }
+  .via.vo { background: #143524; color: #8fe0ac; }
+  .via.im { background: #3d2c12; color: #ffc47a; }
+  .via.iv { background: #3a1f3f; color: #e3a8ef; }
   .card select { margin: 2px 0 6px; padding: 7px 8px; font-size: 14px; }
   .apres { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-  .res { border-top: 1px dashed var(--line); padding-top: 8px; }
+  .res { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
   .line { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 2px 0; }
   .line .k { color: var(--muted); font-size: 14px; flex: 0 1 auto; margin-right: 12px; }
   .line .v { font-weight: 700; text-align: right; overflow-wrap: anywhere; word-break: break-word; flex: 1 0 auto; max-width: 100%; }
-  .pslinha { font-size: 13px; font-weight: 700; background: var(--accent-soft); border-radius: 8px; padding: 6px 8px; margin: 2px 0 6px; overflow-wrap: anywhere; }
-  .fgrupo { font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 2px; }
   .line.big .v { font-size: 19px; color: var(--accent); }
+  .line.fx { display: block; }
+  .line.fx .k { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .line.fx .v { display: block; text-align: left; }
+  .res.inf input.dose { width: 84px; padding: 5px 8px; margin-left: 8px; font-size: 15px; }
+  .res.inf .line:not(.fx) { flex-wrap: wrap; align-items: center; }
+  .res.inf .line:not(.fx) .k { flex: 1 1 auto; }
+  .res.inf .line:not(.fx) .v { flex: 0 0 auto; white-space: nowrap; margin-left: auto; }
+  .pslinha { font-size: 13px; font-weight: 700; background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; margin: 2px 0 6px; overflow-wrap: anywhere; letter-spacing: .01em; }
   .obs { font-size: 13px; color: var(--muted); margin-top: 8px; }
-  .fonte { font-size: 11.5px; color: var(--muted); margin-top: 6px; font-style: italic; }
-  .tag { display: inline-block; font-size: 12px; border-radius: 6px; padding: 2px 7px; margin: 6px 6px 0 0; }
+  .obs.ind { margin: 0 0 8px; font-size: 14px; color: var(--text); }
+  .fonte { font-size: 11.5px; color: var(--muted); margin-top: 8px; font-style: italic; }
+  .tag { display: inline-block; font-size: 12px; border-radius: 6px; padding: 2px 7px; margin: 6px 6px 0 0; background: var(--card-2); }
   .tag.warn { background: var(--warn-bg); color: var(--warn-text); }
   .tag.danger { background: var(--danger-bg); color: var(--danger-text); font-weight: 700; }
   .empty { color: var(--muted); text-align: center; padding: 30px 10px; }
@@ -120,15 +144,56 @@
   .btn {
     font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 10px;
     border: 1px solid var(--accent); background: transparent; color: var(--accent); padding: 7px 12px;
+    transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .1s ease, box-shadow .14s ease, filter .14s ease;
   }
-  .btn.on, .btn.solid { background: var(--accent); color: #fff; }
-  @media (prefers-color-scheme: dark) { .btn.on, .btn.solid, .chip.on { color: #06121f; } }
-  .btn:disabled { opacity: .45; cursor: default; }
+  .btn:hover { background: var(--accent-soft); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn.on, .btn.solid { background: var(--accent); color: var(--on-accent); }
+  .btn.on:hover, .btn.solid:hover { background: var(--accent); filter: brightness(1.1); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .btn:disabled:hover { background: transparent; box-shadow: none; filter: none; }
   .card .btn { margin-top: 10px; display: block; }
   .card .btn.abrecat { display: inline-block; margin: 8px 8px 0 0; }
   ul.ref .btn { font-size: 12px; padding: 3px 8px; margin: 4px 0 0; display: block; }
   footer { font-size: 12px; color: var(--muted); margin-top: 22px; }
   #impressao { display: none; }
+
+  /* Lista de medicamentos (esquerda) e detalhe do item escolhido (direita). */
+  #rol { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+  #rol h2 { margin: 0; padding: 12px 14px 6px; }
+  #rol h2[data-n]::after { content: " (" attr(data-n) ")"; font-weight: 400; }
+  .it {
+    display: block; width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+    background: transparent; border: 0; border-left: 3px solid transparent; border-radius: 0; padding: 8px 12px 8px 11px;
+    transition: background-color .14s ease, border-color .14s ease, transform .1s ease;
+  }
+  .it:hover { background: var(--card-2); }
+  .it:active { transform: scale(.99); }
+  .it:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  /* O contorno de foco aparece só na navegação pelo teclado (onde o navegador sabe distinguir). */
+  .it:focus:not(:focus-visible), .btn:focus:not(:focus-visible), .chip:focus:not(:focus-visible) { outline: none; }
+  .it.on { background: var(--accent-soft); border-left-color: var(--accent); }
+  .it .l1 { display: flex; align-items: center; justify-content: space-between; }
+  .it .esq { min-width: 0; }
+  .it .nm { font-weight: 600; font-size: 14.5px; }
+  .it .via { margin-left: 8px; flex: 0 0 auto; vertical-align: 0; }
+  .it .mk { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 6px; padding: 0 5px; margin-left: 6px; white-space: nowrap; }
+  .it.on .mk { background: transparent; }
+  .it .rs { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #det .card.med { padding: 16px 18px; }
+  #det .card.med h3 { font-size: 20px; margin-bottom: 10px; }
+  #det .card.med h3 .via { font-size: 12px; padding: 2px 10px; vertical-align: 3px; }
+  #rol #det { padding: 4px 8px 8px; background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  #rol #det .card { margin-bottom: 0; }
+  .acoes2 { display: flex; flex-wrap: wrap; margin: 10px -6px 0; }
+  .bloco { flex: 1 1 250px; min-width: 0; margin: 6px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg); }
+  .bloco .rot, .cuid .rot { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .bloco .btn { width: 100%; margin-top: 8px; }
+  .bloco select { margin: 0 0 6px; }
+  .bloco .nota { font-size: 13px; color: var(--muted); }
+  .cuid { margin-top: 12px; background: var(--card-2); border-radius: 12px; padding: 12px 14px; }
+  .cuid .obs { margin-top: 0; font-size: 13.5px; line-height: 1.5; color: #b9c5d1; }
 
   /* Receita: no celular é uma folha que sobe; no computador é um painel lateral fixo. */
   #barra {
@@ -139,7 +204,7 @@
   #barra .btn { width: 100%; padding: 12px; font-size: 16px; }
   body.temrx #barra { display: block; }
   body.temrx .layout { padding-bottom: 100px; }
-  #painel { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(0,0,0,.5); display: none; }
+  #painel { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(0,0,0,.6); display: none; }
   #painel.aberto { display: flex; align-items: flex-end; justify-content: center; }
   #painel .folha {
     background: var(--card); width: 100%; max-height: 92vh; display: flex; flex-direction: column;
@@ -152,26 +217,30 @@
   #painel .acoes .btn { flex: 1 1 auto; margin: 4px; }
 
   @media (min-width: 980px) {
-    .inputs { flex-wrap: nowrap; }
-    .field { flex: 0 0 150px; }
+    .topo { flex-wrap: nowrap; }
+    .inputs { flex-wrap: nowrap; order: 2; flex: 1 1 auto; margin: 0 10px; }
+    .modo { order: 3; margin: 0; }
+    .field { flex: 0 0 132px; margin: 0 4px; }
+    #campoIdade { flex: 0 0 176px; }
     .field.busca { flex: 1 1 auto; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-gap: 18px; align-items: start; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-gap: 14px; align-items: start; }
     body.adulto:not(.temrx) .layout { grid-template-columns: minmax(0, 1fr); }
     body.fichamodo .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); grid-gap: 10px; align-items: start; }
-    .grade .card { margin-bottom: 0; }
+    .md { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-gap: 14px; align-items: start; }
+    #rol { position: sticky; top: calc(var(--hh) + 12px); max-height: calc(100vh - var(--hh) - 24px); overflow-y: auto; margin-bottom: 0; }
     #barra, body.temrx #barra { display: none; }
     body.temrx .layout { padding-bottom: 30px; }
     #painel, #painel.aberto {
       display: block; position: sticky; top: calc(var(--hh) + 12px); background: none; z-index: 1;
     }
     #painel .folha {
-      border: 1px solid var(--line); border-radius: 14px; padding: 14px;
-      max-height: calc(100vh - var(--hh) - 30px);
+      border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+      max-height: calc(100vh - var(--hh) - 24px); box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
     }
-    #rxTexto { min-height: 0; height: calc(100vh - var(--hh) - 200px); }
+    #rxTexto { min-height: 0; height: calc(100vh - var(--hh) - 196px); }
     #fecharRx { display: none; }
   }
+  @media (min-width: 1280px) { h1 small { display: inline; } }
   @media print {
     body > * { display: none !important; }
     body > #impressao { display: block !important; white-space: pre-wrap; font: 12pt/1.5 Georgia, serif; color: #000; margin: 2cm; }
@@ -179,7 +248,7 @@
   }
 </style>
 </head>
-<body>
+<body class="ped">
 <header>
   <div class="wrap">
     <div class="topo">
@@ -189,11 +258,10 @@
         <button class="btn" id="modoAdu" type="button">Adulto</button>
         <button class="btn" id="modoFicha" type="button">Ficha</button>
       </div>
-    </div>
-    <div class="inputs">
+      <div class="inputs">
       <div class="field">
         <label for="peso">Peso (kg)</label>
-        <input id="peso" type="text" inputmode="decimal" placeholder="ex.: 12,5" autocomplete="off" autofocus>
+        <input id="peso" type="text" inputmode="decimal" placeholder="—" autocomplete="off" autofocus>
       </div>
       <div class="field" id="campoIdade">
         <label for="idade">Idade</label>
@@ -205,6 +273,7 @@
       <div class="field busca">
         <label for="busca">Buscar medicamento</label>
         <input id="busca" type="search" placeholder="ex.: amoxicilina" autocomplete="off">
+      </div>
       </div>
     </div>
     <div class="chips" id="chips"></div>
@@ -3232,11 +3301,26 @@ function blocoInfusao(m, w, pesoOk) {
   return box;
 }
 
+/* Cor da etiqueta de via: venosa, intramuscular/subcutânea ou oral. */
+function viaClasse(v) { return /IV|IO|EV/.test(v) ? "iv" : /IM|SC/.test(v) ? "im" : /VO|SL|SNG/.test(v) ? "vo" : ""; }
+
+/* Resumo da dose para a lista: o valor calculado quando há peso; senão, a dose usual. */
+function resumoDose(m0, w, i, pesoOk) {
+  const m = efetivo(m0);
+  if (pesoOk && (modoApp === "ped" || precisaPeso(m))) {
+    const ls = calcular(m, w, i).linhas, p = ls.filter(l => l[0] === "Volume" || l[0] === "Unidades")[0] || ls[0];
+    if (p && p[1]) return p[1];
+  }
+  if (m.fx && m.fx.length) return m.fx[0][1];
+  if (m.inf) return fmt(m.inf.min) + "–" + fmt(m.inf.max) + " " + m.inf.un;
+  return regra(m, i) || m.apres || "";
+}
+
 function cartao(m0, w, i, pesoOk) {
   const m = efetivo(m0);
   const card = el("div", "card med");
   const h = el("h3", null, m.nome);
-  h.appendChild(el("span", "via", m.via));
+  h.appendChild(el("span", "via " + viaClasse(m.via), m.via));
   card.appendChild(h);
   const r = regra(m, i);
   if (m0.aps && m0.aps.length > 1) {
@@ -3273,35 +3357,60 @@ function cartao(m0, w, i, pesoOk) {
     card.appendChild(el("span", "tag " + (abaixo ? "danger" : "warn"), (abaixo ? "ABAIXO da idade mínima: " : "Idade mínima: ") + idadeTxt(m.idadeMin)));
   }
   (m.tags || []).forEach(t => card.appendChild(el("span", "tag warn", t)));
-  if (m.obs || m.obsAp) card.appendChild(el("div", "obs", [m.obs, m.obsAp].filter(Boolean).join(" ")));
-  if (m.sus || m.fonte || m.nv) card.appendChild(el("div", "fonte", [m.sus ? "SUS: " + m.sus : "", m.fonte ? "Fonte: " + m.fonte : "", m.nv ? "Não verificado em fonte: " + m.nv : ""].filter(Boolean).join(" ")));
+
+  /* Ações: o que se faz na unidade (linha para a conduta) e o que vai para casa (receita). */
+  const acoes = el("div", "acoes2");
+  const bloco = titulo => { const b = el("div", "bloco"); b.appendChild(el("div", "rot", titulo)); acoes.appendChild(b); return b; };
   if (temPS(m0)) {
+    const b = bloco("Na unidade");
     const k = chave(m), wPs = pesoAdulto(), ls = linhasPS(m, wPs), pv = el("div", "pslinha");
     const escolhida = () => ls[Math.min(psSel[k] || 0, ls.length - 1)] || "";
-    if (ls.length > 1) { const sp = seletor(ls, Math.min(psSel[k] || 0, ls.length - 1), "Linha para a conduta", n => { psSel[k] = n; pv.textContent = escolhida(); }); sp.className = "ps"; card.appendChild(sp); }
+    if (ls.length > 1) { const sp = seletor(ls, Math.min(psSel[k] || 0, ls.length - 1), "Linha para a conduta", n => { psSel[k] = n; pv.textContent = escolhida(); }); sp.className = "ps"; b.appendChild(sp); }
     /* A linha escolhida aparece por extenso: é exatamente o texto que o botão acrescenta à conduta. */
-    if (ls.length) { pv.textContent = escolhida(); card.appendChild(pv); }
+    if (ls.length) { pv.textContent = escolhida(); b.appendChild(pv); }
     const bc = el("button", "btn", "+ Conduta"); bc.type = "button"; bc.disabled = !ls.length;
     bc.onclick = () => { const l = pv.textContent; if (!l) return; addConduta(l); bc.textContent = "Adicionado à conduta ✓"; setTimeout(() => { bc.textContent = "+ Conduta"; }, 2000); };
-    card.appendChild(bc);
-    if (wPs == null && psPorPeso(m)) card.appendChild(el("span", "tag warn", ls.length ? "Há linhas por kg: digite o peso (30 a 300 kg)" : "Digite o peso (30 a 300 kg) para gerar a linha da conduta"));
-    else if (!ls.length) card.appendChild(el("span", "tag warn", "Esta apresentação não tem linha de conduta"));
+    b.appendChild(bc);
+    if (wPs == null && psPorPeso(m)) b.appendChild(el("span", "tag warn", ls.length ? "Há linhas por kg: digite o peso (30 a 300 kg)" : "Digite o peso (30 a 300 kg) para gerar a linha da conduta"));
+    else if (!ls.length) b.appendChild(el("span", "tag warn", "Esta apresentação não tem linha de conduta"));
   }
   if (m.rx) {
+    const b = bloco("Para casa");
     if (m.rx.alvos)
-      card.appendChild(seletor(m.rx.alvos.map(d => "Receita: " + d[1]), alvoSel[m.nome] || 0, "Dose na receita", k => { alvoSel[m.nome] = k; render(); }));
+      b.appendChild(seletor(m.rx.alvos.map(d => "Receita: " + d[1]), alvoSel[m.nome] || 0, "Dose na receita", k => { alvoSel[m.nome] = k; render(); }));
     if (m.rx.durs && m.rx.durs.length > 1)
-      card.appendChild(seletor(m.rx.durs.map(d => "Receita: " + d[1]), durSel[m.nome] || 0, "Duração na receita", k => { durSel[m.nome] = k; render(); }));
+      b.appendChild(seletor(m.rx.durs.map(d => "Receita: " + d[1]), durSel[m.nome] || 0, "Duração na receita", k => { durSel[m.nome] = k; render(); }));
     const ch = chaveRx(m0);
     if (m.rx.opc && m.rx.opc.length > 1)
-      card.appendChild(seletor(m.rx.opc.map(o => "Receita: " + o[0]), Math.min(opSel[ch] || 0, m.rx.opc.length - 1), "Opção da receita", k => { opSel[ch] = k; render(); }));
-    if (m.rx.nome) card.appendChild(botaoRx(ch, pesoOk || typeof instrucaoRx(m, ch) === "string"));
+      b.appendChild(seletor(m.rx.opc.map(o => "Receita: " + o[0]), Math.min(opSel[ch] || 0, m.rx.opc.length - 1), "Opção da receita", k => { opSel[ch] = k; render(); }));
+    if (m.rx.nome) b.appendChild(botaoRx(ch, pesoOk || typeof instrucaoRx(m, ch) === "string"));
+    else b.appendChild(el("div", "nota", "Esta apresentação não tem receita; escolha outra apresentação."));
     /* Outras apresentações deste item que já estão na receita. */
     if (modoApp !== "ped" && m0.aps) m0.aps.forEach((ap, k) => {
-      if (k !== (apSel[chave(m0)] || 0) && selecionados[chave(m0) + "|" + k]) card.appendChild(el("span", "tag", "Na receita: " + ap.rot));
+      if (k !== (apSel[chave(m0)] || 0) && selecionados[chave(m0) + "|" + k]) b.appendChild(el("span", "tag", "Na receita: " + ap.rot));
     });
   }
+  if (acoes.children.length) card.appendChild(acoes);
+
+  if (m.obs || m.obsAp) { const c = el("div", "cuid"); c.appendChild(el("div", "rot", "Cuidados")); c.appendChild(el("div", "obs", [m.obs, m.obsAp].filter(Boolean).join(" "))); card.appendChild(c); }
+  if (m.sus || m.fonte || m.nv) card.appendChild(el("div", "fonte", [m.sus ? "SUS: " + m.sus : "", m.fonte ? "Fonte: " + m.fonte : "", m.nv ? "Não verificado em fonte: " + m.nv : ""].filter(Boolean).join(" ")));
   return card;
+}
+
+const selItem = {};        // modo -> identificador do item aberto no detalhe
+let focoNaLista = false;   // devolver o foco ao item escolhido depois de redesenhar
+let rolagemLista = 0;      // posição de rolagem da lista, preservada entre desenhos
+const telaEstreita = () => window.innerWidth < 980;
+
+/* Setas para cima e para baixo percorrem a lista. */
+function teclaLista(ev) {
+  if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+  const a = document.activeElement;
+  if (!a || !a.classList || !a.classList.contains("it")) return;
+  const its = Array.prototype.slice.call(document.querySelectorAll("#rol .it")), k = its.indexOf(a) + (ev.key === "ArrowDown" ? 1 : -1);
+  if (k < 0 || k >= its.length) return;
+  ev.preventDefault();
+  selItem[modoApp] = its[k].getAttribute("data-id"); focoNaLista = true; render();
 }
 
 function render() {
@@ -3323,6 +3432,7 @@ function render() {
   if (!ped && !pesoOk && !alertas.children.length) alertas.appendChild(el("div", "alert warn", "Doses fixas já aparecem. Digite o peso para as doses por kg e para a vazão das infusões por kg."));
 
   const lista = $("lista");
+  rolagemLista = $("rol") ? $("rol").scrollTop : 0;
   lista.textContent = "";
   let total = 0;
 
@@ -3341,34 +3451,60 @@ function render() {
       lista.appendChild(card);
     });
   }
-  catsMed().forEach(cat => {
-    if (soCategorias) return;
+  /* Lista à esquerda (um item por medicamento) e, à direita, o cartão do item escolhido. */
+  const grupos = [];
+  if (!soCategorias) catsMed().forEach(cat => {
     if (catAtual !== "Todos" && catAtual !== DOMI && catAtual !== cat) return;
     const itens = listaAtual().filter(m => m.cat === cat && (catAtual !== DOMI || m.rx) &&
       (!q || semAcento(m.nome + " " + (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0));
-    if (!itens.length) return;
-    lista.appendChild(el("h2", null, cat));
-    const grade = el("div", "grade");
-    itens.forEach(m => { total++; grade.appendChild(cartao(m, w, i, pesoOk)); });
-    lista.appendChild(grade);
+    if (itens.length) grupos.push({ cat: cat, itens: itens.map(m => ({ id: chave(m), m: m })) });
   });
-
-  if (ped && (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos")) {
-    const itens = TOPICOS.filter(t => !q || semAcento(t[0] + " " + t[1]).indexOf(q) >= 0);
-    if (itens.length) {
-      total += itens.length;
-      lista.appendChild(el("h2", null, "Tópicos, nasais e soro para inalação (sem cálculo por peso)"));
+  const topicos = ped && (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos") ? TOPICOS.filter(t => !q || semAcento(t[0] + " " + t[1]).indexOf(q) >= 0) : [];
+  if (topicos.length) grupos.push({ cat: "Tópicos", itens: [{ id: "__topicos" }] });
+  const planos = grupos.reduce((a, g) => a.concat(g.itens), []);
+  if (planos.length) {
+    total += planos.filter(x => x.m).length + topicos.length;
+    const atual = planos.filter(x => x.id === selItem[modoApp])[0] || planos[0];
+    selItem[modoApp] = atual.id;
+    const md = el("div", "md"), rol = el("div"), det = el("div"); rol.id = "rol"; det.id = "det";
+    const marcado = m0 => !!selecionados[chave(m0)] || (m0.aps || []).some((ap, k) => selecionados[chave(m0) + "|" + k]);
+    let linhaAtual = null;
+    grupos.forEach(g => {
+      const t = el("h2", null, g.cat); t.setAttribute("data-n", g.itens.length > 1 ? g.itens.length : ""); if (g.itens.length < 2) t.removeAttribute("data-n");
+      rol.appendChild(t);
+      g.itens.forEach(x => {
+        const b = el("button", "it" + (x === atual ? " on" : "")), l1 = el("span", "l1"), nm = el("span", "nm", x.m ? x.m.nome : "Tópicos, nasais e soro para inalação");
+        b.type = "button"; b.setAttribute("data-id", x.id);
+        const esq = el("span", "esq"); esq.appendChild(nm);
+        if (x.m ? marcado(x.m) : topicos.some(t => selecionados[t[0]])) esq.appendChild(el("span", "mk", "✓ na receita"));
+        l1.appendChild(esq);
+        if (x.m) { const v = efetivo(x.m).via; l1.appendChild(el("span", "via " + viaClasse(v), v)); }
+        b.appendChild(l1);
+        b.appendChild(el("span", "rs", x.m ? resumoDose(x.m, w, i, pesoOk) : "sem cálculo por peso"));
+        b.onclick = () => { selItem[modoApp] = x.id; focoNaLista = true; render(); };
+        rol.appendChild(b);
+        if (x === atual) linhaAtual = b;
+      });
+    });
+    if (atual.m) det.appendChild(cartao(atual.m, w, i, pesoOk));
+    else {
       const card = el("div", "card"), ul = el("ul", "ref");
-      itens.forEach(t => {
+      card.appendChild(el("h3", null, "Tópicos, nasais e soro para inalação (sem cálculo por peso)"));
+      topicos.forEach(t => {
         const li = el("li");
         li.appendChild(el("strong", null, t[0] + ": "));
         li.appendChild(document.createTextNode(t[1]));
         li.appendChild(botaoRx(t[0], true));
         ul.appendChild(li);
       });
-      card.appendChild(ul);
-      lista.appendChild(card);
+      card.appendChild(ul); det.appendChild(card);
     }
+    md.appendChild(rol);
+    /* Em tela estreita o detalhe abre logo abaixo do item escolhido; no computador, ao lado da lista. */
+    if (telaEstreita()) rol.insertBefore(det, linhaAtual.nextSibling); else md.appendChild(det);
+    lista.appendChild(md);
+    rol.scrollTop = rolagemLista;
+    if (focoNaLista) { focoNaLista = false; linhaAtual.focus(); if (linhaAtual.scrollIntoView && !telaEstreita()) linhaAtual.scrollIntoView({ block: "nearest" }); }
   }
 
   if (!total) lista.appendChild(el("div", "empty", "Nenhum medicamento encontrado."));
@@ -3376,12 +3512,13 @@ function render() {
 
   /* Receita: sempre refeita a partir dos itens marcados. */
   const n = contaSel();
-  document.body.className = (ped ? "" : "adulto ") + (n ? "temrx" : "");
+  document.body.className = (ped ? "ped " : "adulto ") + (n ? "temrx" : "");
   $("painelTitulo").textContent = "Receita";
   $("rxTexto").placeholder = "Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir.";
   $("abrirRx").textContent = "Ver receita (" + n + ")";
   $("rxTexto").value = n ? gerarReceita(w, i) : "";
-  $("rxInfo").textContent = n ? "Calculada para " + (w ? fmt(w) + " kg" : "peso não informado") + (i != null ? ", " + idadeTxt(i) : "") +
+  const comIdade = i != null && (ped || MEDS.some(m => selecionados[m.nome]));   // a idade só importa para itens pediátricos
+  $("rxInfo").textContent = n ? "Calculada para " + (w ? fmt(w) + " kg" : "peso não informado") + (comIdade ? ", " + idadeTxt(i) : "") +
     ". Revise doses, duração e quantidades. Edite o texto por último: ele é refeito quando você muda o peso ou os itens." +
     (rxTemAtm ? " Os antibióticos vêm em bloco separado, no fim, para colar no receituário de duas vias." : "")
     : "Nenhum item marcado.";
@@ -3405,7 +3542,9 @@ $("copiarRx").onclick = () => {
 $("imprimirRx").onclick = () => { $("impressao").textContent = $("rxTexto").value; window.print(); };
 
 function medirCabecalho() { document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); }
-window.addEventListener("resize", medirCabecalho);
+let eraEstreita = telaEstreita();
+window.addEventListener("resize", () => { medirCabecalho(); if (telaEstreita() !== eraEstreita) { eraEstreita = telaEstreita(); render(); } });
+document.addEventListener("keydown", teclaLista);
 
 function trocarModo(novo) {
   modoApp = novo; catAtual = "Todos"; $("busca").value = "";
