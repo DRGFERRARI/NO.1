@@ -196,7 +196,7 @@ async function testeReceitaAdulto(browser) {
     selecionados["A:Captopril"] = true;
     return gerarReceita(null, null);
   });
-  checa("antimicrobiano sai em bloco próprio, com numeração própria", /USO ORAL\n\n1\) Prednisona[\s\S]*\n\n\nANTIMICROBIANOS — RECEITA EM 2 VIAS[^\n]*\n\n1\) Antibiótico de teste 500 mg\n   Tomar 1 comprimido/.test(r3), JSON.stringify(r3));
+  checa("antimicrobiano sai em bloco próprio, com numeração própria e sem cabeçalho de receituário", /USO ORAL\n\n1\) Prednisona[\s\S]*\n\n\nUSO ORAL\n\n1\) Antibiótico de teste 500 mg\n   Tomar 1 comprimido/.test(r3) && !/ANTIMICROBIANO|2 VIAS|VÁLIDA POR 10 DIAS/.test(r3), JSON.stringify(r3));
   checa("receita de adulto sem erro de JavaScript", erros.length === 0, erros.join(" | "));
   await page.close();
 }
@@ -249,7 +249,7 @@ async function testeFase2Dados(browser) {
         if (rx.opc && rx.opc.some(o => !o[0])) ruins.push(m.nome + ": opção de receita sem rótulo");
         textos.forEach(t => { const v = typeof t === "function" ? t(70) : t; if (!v || typeof v !== "string" || /undefined|NaN/.test(v)) ruins.push(m.nome + ": texto de receita ruim: " + v); });
         if (rx.uso && ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"].indexOf(rx.uso) < 0) ruins.push(m.nome + ": uso desconhecido " + rx.uso);
-        if (rx.ctrl && !CTRL_ROT[rx.ctrl]) ruins.push(m.nome + ": receituário desconhecido " + rx.ctrl);
+        if (rx.ctrl && !(rx.ctrl in CTRL_ROT)) ruins.push(m.nome + ": receituário desconhecido " + rx.ctrl);
         if (ATM.test(rx.nome) && !/bacitracina/i.test(rx.nome) && rx.ctrl !== "atm") ruins.push(m.nome + ": antimicrobiano sem receita em 2 vias");
         if (!ATM.test(rx.nome) && SIMPLES.test(rx.nome) && rx.ctrl) ruins.push(m.nome + ": receita simples marcada como especial");
         if (C1.test(rx.nome) && rx.ctrl !== "c1") ruins.push(m.nome + ": falta receita de controle especial");
@@ -262,7 +262,7 @@ async function testeFase2Dados(browser) {
   checa("itens novos com campos obrigatórios, linhas e receitas válidas", r.ruins.length === 0, r.ruins.slice(0, 12).join(" | "));
   checa("a fase 2 traz os itens do desenho", r.novos >= 120 && r.cats.length >= 15, r.novos + " itens em " + r.cats.length + " categorias");
   checa("há receitas e linhas de conduta nos itens novos", r.nRx >= 100 && r.nPs >= 300, r.nRx + " receitas, " + r.nPs + " linhas");
-  checa("cabeçalhos de receituário", /^ANTIMICROBIANOS — RECEITA EM 2 VIAS/.test(r.rot.atm) && /^RECEITA DE CONTROLE ESPECIAL/.test(r.rot.c1) && /CPF/.test(r.rot.c1) && /^NOTIFICAÇÃO DE RECEITA B/.test(r.rot.b1), JSON.stringify(r.rot));
+  checa("cabeçalhos de receituário", !r.rot.atm && /^RECEITA DE CONTROLE ESPECIAL/.test(r.rot.c1) && /CPF/.test(r.rot.c1) && /^NOTIFICAÇÃO DE RECEITA B/.test(r.rot.b1), JSON.stringify(r.rot));
   checa("dados da fase 2 sem erro de JavaScript", erros.length === 0, erros.join(" | "));
   await page.close();
 }
@@ -299,7 +299,13 @@ async function testeFase2Tela(browser) {
 
   /* Receituários próprios, na ordem: comum, antimicrobiano, controle especial, notificação B. */
   const r4 = await page.evaluate(() => { ["Amoxicilina|0", "Tramadol oral|0", "Diazepam oral"].forEach(n => { selecionados["A:" + n] = true; }); return gerarReceita(null, null); });
-  checa("blocos de receituário próprio", /^USO ORAL\n\n1\) Ibuprofeno[\s\S]*\n\n\nANTIMICROBIANOS — RECEITA EM 2 VIAS[^\n]*\n\n1\) Amoxicilina[\s\S]*\n\n\nRECEITA DE CONTROLE ESPECIAL[^\n]*\n\n1\) Cloridrato de tramadol[\s\S]*\n\n\nNOTIFICAÇÃO DE RECEITA B[^\n]*\n\n1\) Diazepam/.test(r4), JSON.stringify(r4));
+  checa("blocos de receituário próprio", /^USO ORAL\n\n1\) Ibuprofeno[\s\S]*\n\n\nUSO ORAL\n\n1\) Amoxicilina[\s\S]*\n\n\nRECEITA DE CONTROLE ESPECIAL[^\n]*\n\n1\) Cloridrato de tramadol[\s\S]*\n\n\nNOTIFICAÇÃO DE RECEITA B[^\n]*\n\n1\) Diazepam/.test(r4), JSON.stringify(r4));
+
+  checa("receita com antibiótico não traz o cabeçalho de 2 vias", !/ANTIMICROBIANO|2 VIAS|VÁLIDA POR 10 DIAS/.test(r4.split("RECEITA DE CONTROLE ESPECIAL")[0]), JSON.stringify(r4));
+  const r5 = await page.evaluate(() => { Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); Object.keys(opSel).forEach(k => { delete opSel[k]; }); ["Amoxicilina|0", "Mupirocina", "Ibuprofeno|0"].forEach(n => { selecionados["A:" + n] = true; }); render(); return { t: document.getElementById("rxTexto").value, info: document.getElementById("rxInfo").textContent }; });
+  checa("bloco de antibióticos separado, com a via de uso de cada item", r5.t === "USO ORAL\n\n1) Ibuprofeno 600 mg, comprimido\n   Tomar 1 comprimido por via oral de 8 em 8 horas, após as refeições, por 5 dias.\n\n\nUSO ORAL\n\n1) Amoxicilina 500 mg, cápsula\n   Tomar 1 cápsula por via oral de 8 em 8 horas por 7 dias.\n\nUSO TÓPICO\n\n2) Mupirocina 20 mg/g, pomada\n   Aplicar fina camada na lesão, após limpeza com água e sabão, 3 vezes ao dia por 7 dias.", JSON.stringify(r5.t));
+  checa("aviso do bloco de antibióticos fica fora do texto copiado", /antibióticos[^.]*bloco separado/i.test(r5.info), r5.info);
+  await page.evaluate(() => { Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); render(); });
 
   /* Linha por peso em item novo e na busca da Ficha. */
   const b = await page.evaluate(() => ({ sem: buscarPS("clorpromazina", null).map(x => x.linha), com: buscarPS("clorpromazina", 70).map(x => x.linha), dip: buscarPS("dipirona oral", null).map(x => x.linha) }));
@@ -433,7 +439,30 @@ async function testeRevisaoFinal(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal];
+/* ---------- Hidratação oral na dengue (Ministério da Saúde, 6ª ed., 2024) ---------- */
+async function testeDengue(browser) {
+  const { page, erros } = await abrir(browser);
+  const r = await page.evaluate(() => {
+    const ped = MEDS.filter(m => /^Hidratação oral na dengue/.test(m.nome))[0], adu = ADULTO.filter(m => /^Hidratação oral na dengue/.test(m.nome))[0];
+    const lin = (m, w, i) => calcular(m, w, i).linhas.map(l => l[1]).join(" | ");
+    return { temPed: !!ped, temAdu: !!adu,
+      p14: lin(ped, 14, 36), p10: lin(ped, 10, 12), p11: lin(ped, 11, 18), p25: lin(ped, 25, 96), p50adol: lin(ped, 50, 168), pSemIdade: lin(ped, 14, null),
+      rxPed: itemReceita(ped, 14, 36).texto, catPed: ped.cat, fontePed: ped.fonte,
+      a70: lin(adu, 70, null), psA: linhasPS(efetivo(adu), 70), psSem: linhasPS(efetivo(adu), null), rxA: instrucaoRx(efetivo(adu), "A:" + adu.nome)(70), catAdu: adu.cat };
+  });
+  checa("dengue: item existe nos dois modos, em Hidratação", r.temPed && r.temAdu && r.catPed === "Hidratação" && r.catAdu === "Metabólico e hidratação" && /6ª ed/.test(r.fontePed), JSON.stringify([r.catPed, r.catAdu]));
+  checa("dengue criança 14 kg: 100 mL/kg/dia, 1/3 em soro oral", /^1\.400 mL/.test(r.p14) && /450 mL/.test(r.p14) && /950 mL/.test(r.p14), r.p14);
+  checa("dengue criança: faixas do manual (10 kg = 130; 11 kg = 100; 25 kg = 80 mL/kg)", /^1\.300 mL/.test(r.p10) && /^1\.100 mL/.test(r.p11) && /^2\.000 mL/.test(r.p25), [r.p10, r.p11, r.p25].join(" || "));
+  checa("dengue: 13 anos ou mais usa a regra do adulto (60 mL/kg)", /^3\.000 mL/.test(r.p50adol), r.p50adol);
+  checa("dengue: sem idade, a pediatria usa a regra da criança e avisa", /^1\.400 mL/.test(r.pSemIdade) && /13 anos/.test(r.pSemIdade), r.pSemIdade);
+  checa("dengue adulto 70 kg: 4,2 L por dia, 1,4 L de soro oral", /^4\.200 mL/.test(r.a70) && /1\.400 mL/.test(r.a70) && /2\.800 mL/.test(r.a70), r.a70);
+  checa("dengue adulto: linha de conduta com o volume das primeiras horas", r.psA.indexOf("HIDRATAÇÃO ORAL COM SRO 1.400 ML NAS PRIMEIRAS 4 A 6 H") >= 0 && r.psSem.length === 1 && !/\d{3}/.test(r.psSem[0]), JSON.stringify([r.psA, r.psSem]));
+  checa("dengue: receita traz volumes, duração e o que evitar", /4\.200 mL/.test(r.rxA) && /1\.400 mL de soro/.test(r.rxA) && /2\.800 mL/.test(r.rxA) && /24 a 48 horas/.test(r.rxA) && /anti-inflamat/.test(r.rxA) && /1\.400 mL/.test(r.rxPed) && /450 mL de soro/.test(r.rxPed), JSON.stringify([r.rxA, r.rxPed]));
+  checa("dengue sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue];
 
 (async () => {
   const browser = await chromium.launch();

@@ -157,6 +157,8 @@ Fontes: Portaria SVS/MS 344/1998 e suas listas atualizadas (RDC 1.036/2026), RDC
 | Notificação de receita B (azul) | Diazepam, clonazepam | Válida por 30 dias; uma substância por notificação; o texto gerado serve como a receita que acompanha a notificação |
 | Receita simples | Antifúngicos, antivirais, antiparasitários (fluconazol, aciclovir, valaciclovir, oseltamivir, ivermectina, albendazol, secnidazol, nistatina), prometazina, ciclobenzaprina, neomicina + bacitracina (isento de prescrição) | — |
 
+A pedido do médico (09/12/2026), o bloco de antimicrobianos deixou de trazer o cabeçalho "receita em 2 vias": o texto é colado no receituário do hospital, que já sai em duas vias. Os antibióticos continuam em bloco separado, no fim da receita, só com a via de uso; o aviso sobre o bloco aparece acima do texto, fora do que é copiado.
+
 Não foram incluídos na receita de alta: morfina oral (exigiria notificação A) e misoprostol (uso restrito a hospitais cadastrados). Regras próprias do estado de São Paulo não foram consultadas.
 
 ## Principais correções feitas após a conferência
@@ -253,3 +255,13 @@ Um revisor independente examinou o ramo inteiro, comparou 6.267 saídas com a ve
 Também ajustado: oxacilina 2 g em IV direta passa a "em 20 min" (a bula fala em cerca de 10 min por injeção de até 1 g).
 
 Ficaram registrados como menores, sem correção nesta fase: aviso "acima de 150 kg" com limite de 300; arredondamento que passa em até 5 mg do máximo do cartão (etomidato, succinilcolina, enoxaparina); busca da Ficha limitada a 12 linhas sem aviso; busca dentro de uma categoria aberta não procura nas outras; foco do teclado ao trocar de filtro; impressão de todos os blocos de receituário na mesma folha; "Limpar" não reinicia apresentações nem a busca; trocar a apresentação de um item de adulto zera a duração escolhida do homônimo pediátrico.
+
+# Ajustes de 09/12/2026
+
+- **Receita com antibiótico sem o cabeçalho de 2 vias**, a pedido do médico (ver a seção Receituário).
+- **Hidratação oral na dengue (grupos A e B)**, nos modos Pediatria e Adulto. Fonte: Ministério da Saúde, "Dengue: diagnóstico e manejo clínico — adulto e criança", 6ª edição, 2024, lida no PDF oficial (Quadro 3, fluxograma, Apêndice H e cartão de acompanhamento).
+  - Adulto: 60 mL/kg/dia, um terço em soro de reidratação oral e dois terços em líquidos caseiros; o exemplo do manual (70 kg: 4,2 L por dia, 1,4 L nas primeiras 4 a 6 horas) é reproduzido pelo cálculo.
+  - Criança (menos de 13 anos): até 10 kg, 130 mL/kg/dia; acima de 10 até 20 kg, 100 mL/kg/dia; acima de 20 kg, 80 mL/kg/dia; um terço em soro de reidratação oral; um terço do volume nas primeiras 4 a 6 horas. A regra foi aplicada ao pé da letra e tem degraus nas trocas de faixa (10 kg: 1.300 mL; 11 kg: 1.100 mL).
+  - Duração: toda a febre e mais 24 a 48 horas.
+  - Volumes arredondados para 50 mL. Os sinais de alarme do texto da receita vêm do cartão de acompanhamento do manual.
+  - Não constam do manual, e por isso não entraram: volume por tomada conforme a idade, quantidade em copos e lista de líquidos a evitar.
