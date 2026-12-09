@@ -2604,7 +2604,7 @@ const RX_ADULTO = {
 };
 /* Receituários próprios (RDC 471/2021 e Portaria 344/1998, com a RDC 1.000/2025): cada um sai em bloco separado na receita. */
 const CTRL_ROT = {
-  atm: "ANTIMICROBIANOS — RECEITA EM 2 VIAS (2ª VIA RETIDA NA FARMÁCIA) — VÁLIDA POR 10 DIAS",
+  atm: null,   // antibióticos: bloco separado, sem cabeçalho (o receituário do hospital já sai em duas vias)
   c1: "RECEITA DE CONTROLE ESPECIAL — 2 VIAS (1ª VIA RETIDA NA FARMÁCIA), COM CPF DO PACIENTE — VÁLIDA POR 30 DIAS",
   b1: "NOTIFICAÇÃO DE RECEITA B (AZUL) — PREENCHER A NOTIFICAÇÃO NUMERADA, 1 MEDICAMENTO POR NOTIFICAÇÃO — VÁLIDA POR 30 DIAS",
 };
@@ -2829,6 +2829,7 @@ function itemReceita(m, w, i) {
 }
 
 const selecionados = {};   // nome -> true
+let rxTemAtm = false;      // a última receita gerada tem antibiótico (bloco separado)?
 const opSel = {};          // chave do medicamento -> índice da opção de receita escolhida
 
 /* No adulto, a receita é marcada por apresentação: assim a ampola usada na unidade e o comprimido da alta convivem. */
@@ -2854,6 +2855,7 @@ function gerarReceita(w, i) {
       const m = efetivo(m0, k), rx = m.rx;
       if (!rx.nome) return;
       const t = instrucaoRx(m, ch), it = { titulo: rx.nome, texto: typeof t === "function" ? (w ? t(w) : "[informe o peso para calcular]") : t };
+      it.uso = rx.uso || "ORAL";
       if (rx.ctrl) (especiais[rx.ctrl] = especiais[rx.ctrl] || []).push(it); else (grupos[rx.uso || "ORAL"] = grupos[rx.uso || "ORAL"] || []).push(it);
     });
   });
@@ -2866,7 +2868,15 @@ function gerarReceita(w, i) {
     n += grupos[g].length;
   });
   /* Receituário próprio: bloco separado, com numeração própria. */
-  Object.keys(CTRL_ROT).forEach(c => { if (especiais[c]) partes.push(CTRL_ROT[c] + "\n\n" + lista(especiais[c], 1)); });
+  rxTemAtm = !!especiais.atm;
+  Object.keys(CTRL_ROT).forEach(c => {
+    if (!especiais[c]) return;
+    if (CTRL_ROT[c]) { partes.push(CTRL_ROT[c] + "\n\n" + lista(especiais[c], 1)); return; }
+    /* Sem cabeçalho de receituário: o bloco traz só a via de uso de cada grupo. */
+    let k = 1; const sub = [];
+    ordem.forEach(g => { const its = especiais[c].filter(it => it.uso === g); if (!its.length) return; sub.push("USO " + g + "\n\n" + lista(its, k)); k += its.length; });
+    partes.push(sub.join("\n\n"));
+  });
   return partes.join("\n\n\n");
 }
 
@@ -3339,7 +3349,8 @@ function render() {
   $("abrirRx").textContent = "Ver receita (" + n + ")";
   $("rxTexto").value = n ? gerarReceita(w, i) : "";
   $("rxInfo").textContent = n ? "Calculada para " + (w ? fmt(w) + " kg" : "peso não informado") + (i != null ? ", " + idadeTxt(i) : "") +
-    ". Revise doses, duração e quantidades. Edite o texto por último: ele é refeito quando você muda o peso ou os itens."
+    ". Revise doses, duração e quantidades. Edite o texto por último: ele é refeito quando você muda o peso ou os itens." +
+    (rxTemAtm ? " Os antibióticos vêm em bloco separado, no fim, para colar no receituário de duas vias." : "")
     : "Nenhum item marcado.";
   $("copiarRx").textContent = "Copiar";
 }

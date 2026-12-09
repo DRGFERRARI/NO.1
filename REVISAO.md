@@ -157,6 +157,8 @@ Fontes: Portaria SVS/MS 344/1998 e suas listas atualizadas (RDC 1.036/2026), RDC
 | Notificação de receita B (azul) | Diazepam, clonazepam | Válida por 30 dias; uma substância por notificação; o texto gerado serve como a receita que acompanha a notificação |
 | Receita simples | Antifúngicos, antivirais, antiparasitários (fluconazol, aciclovir, valaciclovir, oseltamivir, ivermectina, albendazol, secnidazol, nistatina), prometazina, ciclobenzaprina, neomicina + bacitracina (isento de prescrição) | — |
 
+A pedido do médico (09/12/2026), o bloco de antimicrobianos deixou de trazer o cabeçalho "receita em 2 vias": o texto é colado no receituário do hospital, que já sai em duas vias. Os antibióticos continuam em bloco separado, no fim da receita, só com a via de uso; o aviso sobre o bloco aparece acima do texto, fora do que é copiado.
+
 Não foram incluídos na receita de alta: morfina oral (exigiria notificação A) e misoprostol (uso restrito a hospitais cadastrados). Regras próprias do estado de São Paulo não foram consultadas.
 
 ## Principais correções feitas após a conferência

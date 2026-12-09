@@ -196,7 +196,7 @@ async function testeReceitaAdulto(browser) {
     selecionados["A:Captopril"] = true;
     return gerarReceita(null, null);
   });
-  checa("antimicrobiano sai em bloco próprio, com numeração própria", /USO ORAL\n\n1\) Prednisona[\s\S]*\n\n\nANTIMICROBIANOS — RECEITA EM 2 VIAS[^\n]*\n\n1\) Antibiótico de teste 500 mg\n   Tomar 1 comprimido/.test(r3), JSON.stringify(r3));
+  checa("antimicrobiano sai em bloco próprio, com numeração própria e sem cabeçalho de receituário", /USO ORAL\n\n1\) Prednisona[\s\S]*\n\n\nUSO ORAL\n\n1\) Antibiótico de teste 500 mg\n   Tomar 1 comprimido/.test(r3) && !/ANTIMICROBIANO|2 VIAS|VÁLIDA POR 10 DIAS/.test(r3), JSON.stringify(r3));
   checa("receita de adulto sem erro de JavaScript", erros.length === 0, erros.join(" | "));
   await page.close();
 }
@@ -249,7 +249,7 @@ async function testeFase2Dados(browser) {
         if (rx.opc && rx.opc.some(o => !o[0])) ruins.push(m.nome + ": opção de receita sem rótulo");
         textos.forEach(t => { const v = typeof t === "function" ? t(70) : t; if (!v || typeof v !== "string" || /undefined|NaN/.test(v)) ruins.push(m.nome + ": texto de receita ruim: " + v); });
         if (rx.uso && ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"].indexOf(rx.uso) < 0) ruins.push(m.nome + ": uso desconhecido " + rx.uso);
-        if (rx.ctrl && !CTRL_ROT[rx.ctrl]) ruins.push(m.nome + ": receituário desconhecido " + rx.ctrl);
+        if (rx.ctrl && !(rx.ctrl in CTRL_ROT)) ruins.push(m.nome + ": receituário desconhecido " + rx.ctrl);
         if (ATM.test(rx.nome) && !/bacitracina/i.test(rx.nome) && rx.ctrl !== "atm") ruins.push(m.nome + ": antimicrobiano sem receita em 2 vias");
         if (!ATM.test(rx.nome) && SIMPLES.test(rx.nome) && rx.ctrl) ruins.push(m.nome + ": receita simples marcada como especial");
         if (C1.test(rx.nome) && rx.ctrl !== "c1") ruins.push(m.nome + ": falta receita de controle especial");
@@ -262,7 +262,7 @@ async function testeFase2Dados(browser) {
   checa("itens novos com campos obrigatórios, linhas e receitas válidas", r.ruins.length === 0, r.ruins.slice(0, 12).join(" | "));
   checa("a fase 2 traz os itens do desenho", r.novos >= 120 && r.cats.length >= 15, r.novos + " itens em " + r.cats.length + " categorias");
   checa("há receitas e linhas de conduta nos itens novos", r.nRx >= 100 && r.nPs >= 300, r.nRx + " receitas, " + r.nPs + " linhas");
-  checa("cabeçalhos de receituário", /^ANTIMICROBIANOS — RECEITA EM 2 VIAS/.test(r.rot.atm) && /^RECEITA DE CONTROLE ESPECIAL/.test(r.rot.c1) && /CPF/.test(r.rot.c1) && /^NOTIFICAÇÃO DE RECEITA B/.test(r.rot.b1), JSON.stringify(r.rot));
+  checa("cabeçalhos de receituário", !r.rot.atm && /^RECEITA DE CONTROLE ESPECIAL/.test(r.rot.c1) && /CPF/.test(r.rot.c1) && /^NOTIFICAÇÃO DE RECEITA B/.test(r.rot.b1), JSON.stringify(r.rot));
   checa("dados da fase 2 sem erro de JavaScript", erros.length === 0, erros.join(" | "));
   await page.close();
 }
@@ -299,7 +299,13 @@ async function testeFase2Tela(browser) {
 
   /* Receituários próprios, na ordem: comum, antimicrobiano, controle especial, notificação B. */
   const r4 = await page.evaluate(() => { ["Amoxicilina|0", "Tramadol oral|0", "Diazepam oral"].forEach(n => { selecionados["A:" + n] = true; }); return gerarReceita(null, null); });
-  checa("blocos de receituário próprio", /^USO ORAL\n\n1\) Ibuprofeno[\s\S]*\n\n\nANTIMICROBIANOS — RECEITA EM 2 VIAS[^\n]*\n\n1\) Amoxicilina[\s\S]*\n\n\nRECEITA DE CONTROLE ESPECIAL[^\n]*\n\n1\) Cloridrato de tramadol[\s\S]*\n\n\nNOTIFICAÇÃO DE RECEITA B[^\n]*\n\n1\) Diazepam/.test(r4), JSON.stringify(r4));
+  checa("blocos de receituário próprio", /^USO ORAL\n\n1\) Ibuprofeno[\s\S]*\n\n\nUSO ORAL\n\n1\) Amoxicilina[\s\S]*\n\n\nRECEITA DE CONTROLE ESPECIAL[^\n]*\n\n1\) Cloridrato de tramadol[\s\S]*\n\n\nNOTIFICAÇÃO DE RECEITA B[^\n]*\n\n1\) Diazepam/.test(r4), JSON.stringify(r4));
+
+  checa("receita com antibiótico não traz o cabeçalho de 2 vias", !/ANTIMICROBIANO|2 VIAS|VÁLIDA POR 10 DIAS/.test(r4.split("RECEITA DE CONTROLE ESPECIAL")[0]), JSON.stringify(r4));
+  const r5 = await page.evaluate(() => { Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); Object.keys(opSel).forEach(k => { delete opSel[k]; }); ["Amoxicilina|0", "Mupirocina", "Ibuprofeno|0"].forEach(n => { selecionados["A:" + n] = true; }); render(); return { t: document.getElementById("rxTexto").value, info: document.getElementById("rxInfo").textContent }; });
+  checa("bloco de antibióticos separado, com a via de uso de cada item", r5.t === "USO ORAL\n\n1) Ibuprofeno 600 mg, comprimido\n   Tomar 1 comprimido por via oral de 8 em 8 horas, após as refeições, por 5 dias.\n\n\nUSO ORAL\n\n1) Amoxicilina 500 mg, cápsula\n   Tomar 1 cápsula por via oral de 8 em 8 horas por 7 dias.\n\nUSO TÓPICO\n\n2) Mupirocina 20 mg/g, pomada\n   Aplicar fina camada na lesão, após limpeza com água e sabão, 3 vezes ao dia por 7 dias.", JSON.stringify(r5.t));
+  checa("aviso do bloco de antibióticos fica fora do texto copiado", /antibióticos[^.]*bloco separado/i.test(r5.info), r5.info);
+  await page.evaluate(() => { Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); render(); });
 
   /* Linha por peso em item novo e na busca da Ficha. */
   const b = await page.evaluate(() => ({ sem: buscarPS("clorpromazina", null).map(x => x.linha), com: buscarPS("clorpromazina", 70).map(x => x.linha), dip: buscarPS("dipirona oral", null).map(x => x.linha) }));
