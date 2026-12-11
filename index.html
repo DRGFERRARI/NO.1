@@ -8,15 +8,35 @@
 <meta name="theme-color" content="#18212a">
 <meta name="robots" content="noindex">
 <title>Doses — Pronto-Socorro</title>
+<script>
+/* Tema: o escolhido neste navegador ou, sem escolha, o do computador. Fica antes do estilo para a página já abrir certa. */
+(function () {
+  var t = null;
+  try { t = window.localStorage.getItem("tema"); } catch (e) {}
+  if (t !== "claro" && t !== "escuro") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+  document.documentElement.setAttribute("data-tema", t);
+})();
+</script>
 <style>
-  /* Tema escuro único. A cor de destaque muda com o modo: Adulto azul, Pediatria verde-água. */
+  /* Dois temas, escuro e claro. A cor de destaque muda com o modo: Adulto azul, Pediatria verde-água. */
   :root {
     --bg: #0e1318; --card: #18212a; --card-2: #1f2a35; --text: #e7edf3; --muted: #97a6b5;
     --line: #27323e; --accent: #6db3ff; --accent-soft: #1a3048; --on-accent: #08131d;
     --warn-bg: #3d3210; --warn-text: #ffdf8a; --danger-bg: #4a1c1c; --danger-text: #ffb3b3;
+    --hover-line: #3a4857; --edge: #26313c; --ph: #6f7f8f; --cuid: #b9c5d1; --sombra: 0 1px 2px rgba(0, 0, 0, .35); --veu: rgba(0, 0, 0, .6);
+    --vo-bg: #143524; --vo: #8fe0ac; --im-bg: #3d2c12; --im: #ffc47a; --iv-bg: #3a1f3f; --iv: #e3a8ef;
     --hh: 110px; color-scheme: dark;
   }
   body.ped { --accent: #5fd4c4; --accent-soft: #15322f; }
+  html[data-tema="claro"] {
+    --bg: #f1f4f8; --card: #ffffff; --card-2: #eef2f6; --text: #14202b; --muted: #55636f;
+    --line: #d5dde6; --accent: #0b5cab; --accent-soft: #d6e6fa; --on-accent: #ffffff;
+    --warn-bg: #fff4d6; --warn-text: #6b4a00; --danger-bg: #fde5e5; --danger-text: #8f1717;
+    --hover-line: #5f6b78; --edge: #808c99; --ph: #5c6874; --cuid: #33414e; --sombra: 0 1px 2px rgba(16, 24, 40, .08); --veu: rgba(16, 24, 40, .45);
+    --vo-bg: #e2f4e8; --vo: #1c6b3a; --im-bg: #fdebd3; --im: #8a4b00; --iv-bg: #f3e6f7; --iv: #7a2a8f;
+    color-scheme: light;
+  }
+  html[data-tema="claro"] body.ped { --accent: #076c63; --accent-soft: #cfeeea; }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
@@ -40,13 +60,15 @@
   .modo .btn:first-child { border-radius: 10px 0 0 10px; }
   .modo .btn:last-child { border-radius: 0 10px 10px 0; }
   .modo .btn + .btn { border-left: 0; }
+  .extras { display: flex; order: 2; margin: 3px 0 3px 6px; }
+  .extras .btn { margin: 0 0 0 6px; padding: 6px 10px; white-space: nowrap; }
   .inputs { display: flex; flex-wrap: wrap; order: 3; flex: 1 1 100%; margin: 3px -4px 0; }
   .field {
     display: flex; align-items: center; flex: 1 1 120px; min-width: 0; margin: 3px 4px;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 4px 0 10px;
+    background: var(--bg); border: 1px solid var(--edge); border-radius: 10px; padding: 0 4px 0 10px;
     transition: border-color .15s ease, box-shadow .15s ease;
   }
-  .field:hover { border-color: #3a4857; }
+  .field:hover { border-color: var(--hover-line); }
   .field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
   .field label { font-size: 12.5px; color: var(--muted); margin: 0 4px 0 0; white-space: nowrap; }
   .field.busca { flex-basis: 100%; }
@@ -58,14 +80,14 @@
   body.adulto #campoIdade, body.adulto:not(.temrx) #painel { display: none !important; }
   input, select, textarea {
     font: inherit; color: var(--text); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0;
+    border: 1px solid var(--edge); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0;
     transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
   }
   select { cursor: pointer; }
   option { background: var(--card); color: var(--text); }
-  input:hover, select:hover, textarea:hover { border-color: #3a4857; }
+  input:hover, select:hover, textarea:hover { border-color: var(--hover-line); }
   input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-  input::placeholder, textarea::placeholder { color: #6f7f8f; }
+  input::placeholder, textarea::placeholder { color: var(--ph); }
   #peso { font-size: 17px; font-weight: 700; }
   #idadeUn { width: auto; flex: 0 0 auto; }
   /* Filtros: no Adulto, um seletor de grupo (pronto-socorro geral ou emergência) e as classes do grupo. */
@@ -81,11 +103,11 @@
   .chips.rola { -webkit-mask-image: linear-gradient(to right, #000 93%, transparent); mask-image: linear-gradient(to right, #000 93%, transparent); }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    flex: 0 0 auto; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+    flex: 0 0 auto; border: 1px solid var(--edge); background: var(--bg); color: var(--text);
     border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; margin-right: 6px;
     transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .1s ease;
   }
-  .chip:hover { background: var(--card-2); border-color: #3a4857; }
+  .chip:hover { background: var(--card-2); border-color: var(--hover-line); }
   .chip:active { transform: scale(.97); }
   .chip:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -115,15 +137,15 @@
   .alert.warn { background: var(--warn-bg); color: var(--warn-text); }
   .alert.danger { background: var(--danger-bg); color: var(--danger-text); }
   h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 2px 8px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--sombra); }
   .card h3 { margin: 0 0 6px; font-size: 16px; }
   .via {
     display: inline-block; font-size: 11px; font-weight: 700; background: var(--accent-soft);
     color: var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: 2px; white-space: nowrap;
   }
-  .via.vo { background: #143524; color: #8fe0ac; }
-  .via.im { background: #3d2c12; color: #ffc47a; }
-  .via.iv { background: #3a1f3f; color: #e3a8ef; }
+  .via.vo { background: var(--vo-bg); color: var(--vo); }
+  .via.im { background: var(--im-bg); color: var(--im); }
+  .via.iv { background: var(--iv-bg); color: var(--iv); }
   .card select { margin: 2px 0 6px; padding: 7px 8px; font-size: 14px; }
   .apres { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
   .res { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
@@ -158,13 +180,12 @@
   .btn:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
   .btn.on, .btn.solid { background: var(--accent); color: var(--on-accent); }
   .btn.on:hover, .btn.solid:hover { background: var(--accent); filter: brightness(1.1); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .btn:disabled { opacity: .55; cursor: default; transform: none; }
   .btn:disabled:hover { background: transparent; box-shadow: none; filter: none; }
   .card .btn { margin-top: 10px; display: block; }
   .card .btn.abrecat { display: inline-block; margin: 8px 8px 0 0; }
   ul.ref .btn { font-size: 12px; padding: 3px 8px; margin: 4px 0 0; display: block; }
   footer { font-size: 12px; color: var(--muted); margin-top: 22px; }
-  #impressao { display: none; }
 
   /* Lista de medicamentos (esquerda) e detalhe do item escolhido (direita). */
   #rol { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
@@ -180,7 +201,7 @@
   .it:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
   /* O contorno de foco aparece só na navegação pelo teclado (onde o navegador sabe distinguir). */
   .it:focus:not(:focus-visible), .btn:focus:not(:focus-visible), .chip:focus:not(:focus-visible) { outline: none; }
-  .it.on { background: var(--accent-soft); border-left-color: var(--accent); }
+  .it.on { background: var(--accent-soft); border-left-color: var(--accent); box-shadow: inset 2px 0 0 var(--accent); }
   .it .l1 { display: flex; align-items: center; justify-content: space-between; }
   .it .esq { min-width: 0; }
   .it .nm { font-weight: 600; font-size: 14.5px; }
@@ -201,7 +222,7 @@
   .bloco select { margin: 0 0 6px; }
   .bloco .nota { font-size: 13px; color: var(--muted); }
   .cuid { margin-top: 12px; background: var(--card-2); border-radius: 12px; padding: 12px 14px; }
-  .cuid .obs { margin-top: 0; font-size: 13.5px; line-height: 1.5; color: #b9c5d1; }
+  .cuid .obs { margin-top: 0; font-size: 13.5px; line-height: 1.5; color: var(--cuid); }
 
   /* Receita: no celular é uma folha que sobe; no computador é um painel lateral fixo. */
   #barra {
@@ -212,10 +233,10 @@
   #barra .btn { width: 100%; padding: 12px; font-size: 16px; }
   body.temrx #barra { display: block; }
   body.temrx .layout { padding-bottom: 100px; }
-  #painel { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(0,0,0,.6); display: none; }
+  #painel { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--veu); display: none; }
   #painel.aberto { display: flex; align-items: flex-end; justify-content: center; }
   #painel .folha {
-    background: var(--card); width: 100%; max-height: 92vh; display: flex; flex-direction: column;
+    background: var(--card); width: 100%; max-height: 92vh; display: flex; flex-direction: column; overflow-y: auto;
     border-radius: 16px 16px 0 0; padding: 14px; padding-bottom: calc(14px + env(safe-area-inset-bottom));
   }
   #painel h2 { margin: 0 0 4px; font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--text); }
@@ -223,13 +244,29 @@
   #rxTexto { font: 14px/1.45 Menlo, Consolas, monospace; flex: 1 1 auto; min-height: 42vh; resize: none; }
   #painel .acoes { display: flex; margin: 6px -4px 0; flex-wrap: wrap; }
   #painel .acoes .btn { flex: 1 1 auto; margin: 4px; }
+  /* Partes da receita: o título aparece só na tela; o texto copiado não leva aviso. */
+  .rxTit { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 4px; }
+  .rxTit:empty { display: none; }
+  /* Aviso de que a receita saiu em mais de uma parte: fica no alto, à vista, para nenhuma ser esquecida. */
+  #rxPartes { background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  #rxPartes:empty { display: none; }
+  .ct { display: none; }
+  .rxParte { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
+  .rxParte textarea { font: 14px/1.45 Menlo, Consolas, monospace; resize: vertical; }
+  .rxParte .btn { margin-top: 6px; width: 100%; }
+  #painel.multi #rxTexto { flex: 0 0 auto; min-height: 0; height: auto; resize: vertical; }
 
   @media (min-width: 980px) {
     .topo { flex-wrap: nowrap; }
-    .filtros { flex-wrap: nowrap; }
-    .chips { flex: 1 1 auto; }
+    /* No computador as classes quebram em linhas, sem rolagem lateral; o seletor de grupo fica à esquerda da primeira linha. */
+    .filtros { display: block; }
+    .filtros::after { content: ""; display: block; clear: both; }
+    #grupos { float: left; margin: 5px 10px 0 0; }
+    .chips { display: block; overflow: visible; padding: 5px 0 0; }
+    .chip { display: inline-block; margin: 0 5px 5px 0; padding: 3px 10px; font-size: 12.5px; }
     .inputs { flex-wrap: nowrap; order: 2; flex: 1 1 auto; margin: 0 10px; }
     .modo { order: 3; margin: 0; }
+    .extras { order: 4; margin: 0 0 0 4px; }
     .field { flex: 0 0 132px; margin: 0 4px; }
     #campoIdade { flex: 0 0 176px; }
     .field.busca { flex: 1 1 auto; }
@@ -245,17 +282,19 @@
     }
     #painel .folha {
       border: 1px solid var(--line); border-radius: 12px; padding: 14px;
-      max-height: calc(100vh - var(--hh) - 24px); box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+      max-height: calc(100vh - var(--hh) - 24px); box-shadow: var(--sombra); overflow-y: auto;
     }
     #rxTexto { min-height: 0; height: calc(100vh - var(--hh) - 196px); }
     #fecharRx { display: none; }
   }
-  @media (min-width: 1280px) { h1 small { display: inline; } }
-  @media print {
-    body > * { display: none !important; }
-    body > #impressao { display: block !important; white-space: pre-wrap; font: 12pt/1.5 Georgia, serif; color: #000; margin: 2cm; }
-    body { background: #fff; }
+  /* Em telas de 1024 a 1279 px os botões extras encolhem para a busca não ficar espremida. */
+  @media (min-width: 980px) and (max-width: 1279px) {
+    .extras .lg { display: none; }
+    .extras .ct { display: inline; }
+    .field { flex: 0 0 108px; }
+    #campoIdade { flex: 0 0 150px; }
   }
+  @media (min-width: 1280px) { h1 small { display: inline; } }
 </style>
 </head>
 <body class="ped">
@@ -267,6 +306,10 @@
         <button class="btn on" id="modoPed" type="button">Pediatria</button>
         <button class="btn" id="modoAdu" type="button">Adulto</button>
         <button class="btn" id="modoFicha" type="button">Ficha</button>
+      </div>
+      <div class="extras">
+        <button class="btn" id="novoPac" type="button" title="Novo paciente: limpa peso, idade, busca, receita e ficha"><span class="lg">Novo paciente</span><span class="ct">Novo</span></button>
+        <button class="btn" id="tema" type="button"></button>
       </div>
       <div class="inputs">
       <div class="field">
@@ -309,18 +352,19 @@
     <div class="folha">
       <h2 id="painelTitulo">Receita</h2>
       <p id="rxInfo"></p>
-      <textarea id="rxTexto" spellcheck="false" placeholder="Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir."></textarea>
+      <div id="rxPartes" role="status"></div>
+      <div class="rxTit" id="rxTit0"></div>
+      <textarea id="rxTexto" spellcheck="false" placeholder="Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar."></textarea>
       <div class="acoes">
         <button class="btn solid" id="copiarRx" type="button">Copiar</button>
-        <button class="btn" id="imprimirRx" type="button">Imprimir</button>
         <button class="btn" id="limparRx" type="button">Limpar</button>
         <button class="btn" id="fecharRx" type="button">Fechar</button>
       </div>
+      <div id="rxExtras"></div>
     </div>
   </aside>
 </div>
 <div id="barra"><button class="btn solid" id="abrirRx" type="button">Ver receita</button></div>
-<pre id="impressao"></pre>
 
 <script>
 "use strict";
@@ -1243,7 +1287,7 @@ const ADULTO = [
     ] },
   { cat: "Cardiovascular", nome: "Alteplase — IAM com supra", via: "IV", apres: "Frasco 50 mg + 50 mL de diluente (1 mg/mL)", kg: true,
     fn: w => { const a = altIam(w)[0], b = altIam(w)[1];
-      return [["Bólus", "15 mg (15 mL)"], ["Em 30 min (0,75 mg/kg; máx. 50 mg)", fmt(a) + " mg, a " + fmt(a * 2) + " mL/h"], ["Em 60 min (0,5 mg/kg; máx. 35 mg)", fmt(b) + " mg, a " + fmt(b) + " mL/h"], ["Total (máx. 100 mg)", fmt(15 + a + b) + " mg"]]; },
+      return [["Bólus", "15 mg (15 mL)"], ["Em 30 min (0,75 mg/kg; 50 mg a partir de 65 kg)", fmt(a) + " mg, a " + fmt(a * 2) + " mL/h"], ["Em 60 min (0,5 mg/kg; 35 mg a partir de 65 kg)", fmt(b) + " mg, a " + fmt(b) + " mL/h"], ["Total (máx. 100 mg)", fmt(15 + a + b) + " mg"]]; },
     ind: "IAM com supra de ST até 12 h, quando a angioplastia primária não é possível em até 120 min.",
     obs: "Esquema acelerado; a bula o reserva para até 6 h do início (entre 6 e 12 h: 10 mg + 50 mg em 1 h + 40 mg em 2 h). Contraindicações absolutas: AVC hemorrágico prévio, AVC isquêmico nos últimos 3 meses (6 meses pela bula), neoplasia ou malformação vascular intracraniana, sangramento ativo ou diátese hemorrágica, suspeita de dissecção de aorta, TCE ou trauma facial grave nos últimos 3 meses. Associar AAS, clopidogrel e anticoagulante.",
     sus: "fora da RENAME; custeada no SUS por procedimento hospitalar (SIGTAP).", fonte: "Bula Actilyse (cópia); SBC 2015." },
@@ -1415,7 +1459,7 @@ const ADULTO = [
       { rot: "MgSO₄ 10% (1 g = 10 mL)", fx: [["Torsades / PCR", "2 g (20 mL) IV em 1–2 min; repetir em 5–10 min"], ["Asma grave", "2 g (20 mL) em 100 mL de SF, em 20 min, dose única"], ["Eclâmpsia — ataque", "4 g (40 mL) IV em 5–15 min"], ["Eclâmpsia — manutenção", "1–2 g/h: 50 mL (5 g) + 200 mL de SF, a 50 mL/h = 1 g/h"], ["Nova convulsão", "mais 2 g IV"], ["Hipomagnesemia", "6 g (60 mL) em 500 mL, em 24 h"]] },
     ] },
   { cat: "Metabólico e eletrólitos", nome: "Cloreto de sódio hipertônico 3%", via: "IV", apres: "Preparo: 445 mL de SF 0,9% + 55 mL de NaCl 20% = 500 mL a 3%",
-    fx: [["Hiponatremia grave sintomática", "150 mL em 20 min; dosar o sódio e repetir até 2 vezes, ou até subir 5 mEq/L"], ["Preparo de um bólus", "133,5 mL de SF 0,9% + 16,5 mL de NaCl 20% = 150 mL"], ["Hipertensão intracraniana", "250 mL em 15–30 min"]],
+    fx: [["Hiponatremia grave sintomática", "150 mL em 20 min; dosar o sódio e repetir até 2 vezes, ou até subir 5 mEq/L"], ["Como fazer o bólus", "dos 500 mL preparados, programar 150 mL na bomba (450 mL/h por 20 min); o restante serve para repetir"], ["Hipertensão intracraniana", "250 mL em 15–30 min"]],
     ind: "Hiponatremia com convulsão, coma ou sinais de herniação; hipertensão intracraniana.",
     obs: "Limites de correção: 10 mEq/L nas primeiras 24 h e 8 mEq/L a cada 24 h seguintes (desmielinização osmótica). Dosar o sódio após cada bólus. Preferir acesso central em infusão prolongada.",
     sus: "o SF 0,9% e o NaCl 20% constam na RENAME 2024 (Básico); a solução a 3% pronta não.", fonte: "Diretriz europeia de hiponatremia 2014.", nv: "Dose na hipertensão intracraniana." },
@@ -1827,7 +1871,7 @@ const ADULTO_PS = [
     ind: "Constipação e fecaloma; preparo de reto.",
     fx: [["Dose", "100 mL por via retal, dose única em 24 h (o frasco de 130 mL contém mais que a dose)"]],
     obs: "Contraindicado na insuficiência renal, na insuficiência cardíaca, na obstrução ou perfuração intestinal, no megacólon, na doença inflamatória intestinal ativa, na ascite, na desidratação, com náusea, vômito ou dor abdominal a esclarecer e em menores de 12 anos. Risco de distúrbio hidroeletrolítico em idosos.",
-    ps: ["Enema de fosfato de sódio 100 mL (1 fr) via retal, dose única"] },
+    ps: ["Enema de fosfato de sódio 100 mL via retal, dose única"] },
   { cat: "Gastrointestinal", nome: "Supositório de glicerina", via: "Retal", apres: "Supositório adulto",
     sus: SUS_B, fonte: "bulas de supositório de glicerina (cópias, pouco detalhadas).", nv: "número máximo de aplicações por dia.",
     ind: "Constipação com fezes no reto.",
@@ -2052,8 +2096,8 @@ const ADULTO_PS = [
     ind: "Infecção grave por estafilococo resistente à meticilina; meningite bacteriana (associada à ceftriaxona); sepse com suspeita de Gram-positivo resistente.",
     fx: [["Ataque", "25–30 mg/kg de peso real (faixa do consenso: 20–35 mg/kg), dose única; máx. 3.000 mg"], ["Manutenção", "15–20 mg/kg a cada 8–12 h, ajustada por nível sérico e função renal"]],
     obs: "Diluir a no máximo 5 mg/mL e infundir a no máximo 10 mg/min (pelo menos 60 min por grama): infusão rápida causa rubor e hipotensão (síndrome do homem vermelho). Nefrotóxica e ototóxica.",
-    ps: [w => { const d = Math.min(Math.round(25 * w / 250) * 250, 3000), v = d <= 1250 ? 250 : d <= 2500 ? 500 : 1000; return "Vancomicina " + fmt(d) + " mg (ataque de 25 mg/kg) + SF 0,9% " + v + " mL EV em " + Math.max(60, Math.ceil(d / 10 / 30) * 30) + " min"; },
-         w => { const d = Math.min(Math.round(15 * w / 250) * 250, 2000), v = d <= 1250 ? 250 : 500; return "Vancomicina " + fmt(d) + " mg (15 mg/kg) + SF 0,9% " + v + " mL EV em " + Math.max(60, Math.ceil(d / 10 / 30) * 30) + " min, de 12/12 h"; }] },
+    ps: [w => { const d = Math.min(Math.round(25 * w / 250) * 250, 3000), v = d <= 1250 ? 250 : d <= 2500 ? 500 : 1000; return "Vancomicina " + fmt(d) + " mg (ataque de 25 mg/kg) + SF 0,9% " + fmt(v) + " mL EV em " + Math.max(60, Math.ceil(d / 10 / 30) * 30) + " min"; },
+         w => { const d = Math.min(Math.round(15 * w / 250) * 250, 2000), v = d <= 1250 ? 250 : 500; return "Vancomicina " + fmt(d) + " mg (15 mg/kg) + SF 0,9% " + fmt(v) + " mL EV em " + Math.max(60, Math.ceil(d / 10 / 30) * 30) + " min, de 12/12 h"; }] },
   { cat: "Antibióticos injetáveis", nome: "Oxacilina", via: "IV", apres: "Frasco 500 mg (pó)",
     sus: "não consta na RENAME 2024; compra hospitalar.", fonte: "bula de oxacilina sódica (cópia).", nv: "infusão diluída em 100 mL (hábito comum; fora da faixa de concentração da bula lida).",
     ind: "Infecção por estafilococo sensível à meticilina: celulite grave, abscesso, osteomielite, endocardite.",
@@ -2285,7 +2329,7 @@ const ADULTO_PS = [
     sus: SUS_N, fonte: "bula Nebacetin (cópia); IN Anvisa 285/2024 (lista de medicamentos isentos de prescrição).",
     ind: "Feridas superficiais, escoriações, pequenas queimaduras.",
     fx: [["Dose", "aplicar 2 a 5 vezes ao dia; em áreas extensas, por no máximo 8–10 dias"]],
-    obs: "Dermatite de contato pela neomicina é frequente. Evitar áreas extensas e na insuficiência renal grave. A bula contraindica na gravidez e na amamentação. É isento de prescrição: não exige receita em 2 vias.",
+    obs: "Dermatite de contato pela neomicina é frequente. Evitar áreas extensas e na insuficiência renal grave. A bula contraindica na gravidez e na amamentação. É isento de prescrição.",
     rx: { nome: "Sulfato de neomicina + bacitracina zíncica, pomada", uso: "TÓPICO", opc: [["3x/dia por 7 dias", "Aplicar fina camada na lesão, após limpeza com água e sabão, 3 vezes ao dia por 7 dias."]] } },
   { cat: "Pele e tópicos", nome: "Sulfadiazina de prata", via: "Tópica", apres: "Creme 1% (10 mg/g)",
     sus: SUS_B, fonte: "bula Dermazine (cópia); IN Anvisa 360/2025.",
@@ -2569,10 +2613,13 @@ ADULTO.forEach(m => { m.chave = "A:" + m.nome; });
    ==================================================================== */
 /* Auxiliares das linhas por peso: dose arredondada para um volume que se mede na seringa. */
 const dKg = (w, k, passo, teto) => Math.min(Math.round(k * w / passo) * passo, teto || Infinity);
-const psKg = (nome, k, passo, conc, fim, teto) => w => { const d = dKg(w, k, passo, teto); return nome + " " + fmt(d) + " mg (" + fmt(d / conc) + " mL; " + fmt(k) + " mg/kg) " + fim; };
-const psSux = (k, passo, conc) => w => { const d = dKg(w, k, passo); return "Succinilcolina " + fmt(d) + " mg (" + fmt(d / conc) + " mL da solução de " + conc + " mg/mL" + (conc === 10 ? " = " + Math.ceil(d / 100) + " fr" : "") + "; " + fmt(k) + " mg/kg) EV em bólus"; };
-const psRoc = k => w => { const d = dKg(w, k, 5); return "Rocurônio " + fmt(d) + " mg (" + fmt(d / 10) + " mL = " + Math.ceil(d / 50) + " fr; " + fmt(k) + " mg/kg) EV em bólus"; };
-const psFeno = k => w => { const d = dKg(w, k, 50); return "Fenobarbital " + fmt(d) + " mg (" + fmt(d / 100) + " mL; " + k + " mg/kg) EV lento em " + Math.max(30, Math.ceil(d / 50 / 5) * 5) + " min (máx. 50 mg/min)"; };
+/* Como dKg, mas arredondando para baixo: a linha nunca passa da dose por kg que o rótulo anuncia. */
+const dPiso = (w, k, passo, teto) => Math.min(Math.max(passo, Math.floor(k * w / passo + 1e-9) * passo), teto || Infinity);
+const psKg = (nome, k, passo, conc, fim, teto) => w => { const d = dPiso(w, k, passo, teto);
+  return nome + " " + fmt(d) + " mg (" + fmt(d / conc) + " mL; " + (teto && k * w > teto ? "máx. " + fmt(teto) + " mg" : fmt(k) + " mg/kg") + ") " + fim; };
+const psSux = (k, passo, conc) => w => { const d = dPiso(w, k, passo); return "Succinilcolina " + fmt(d) + " mg (" + fmt(d / conc) + " mL da solução de " + conc + " mg/mL" + (conc === 10 ? " = " + Math.ceil(d / 100) + " fr" : "") + "; " + fmt(k) + " mg/kg) EV em bólus"; };
+const psRoc = k => w => { const d = dPiso(w, k, 5); return "Rocurônio " + fmt(d) + " mg (" + fmt(d / 10) + " mL = " + Math.ceil(d / 50) + " fr; " + fmt(k) + " mg/kg) EV em bólus"; };
+const psFeno = k => w => { const d = dPiso(w, k, 50); return "Fenobarbital " + fmt(d) + " mg (" + fmt(d / 100) + " mL; " + k + " mg/kg) EV lento em " + Math.max(30, Math.ceil(d / 50 / 5) * 5) + " min (máx. 50 mg/min)"; };
 const psEnox = (fim) => w => "Enoxaparina " + fmt(dKg(w, 1, 10, 150)) + " mg SC " + fim;
 const altIam = w => w >= 65 ? [50, 35] : [0.75 * w, 0.5 * w];   // bula: dose cheia a partir de 65 kg
 const tnk = w => w < 60 ? "30 mg (6 mL)" : w < 70 ? "35 mg (7 mL)" : w < 80 ? "40 mg (8 mL)" : w < 90 ? "45 mg (9 mL)" : "50 mg (10 mL)";
@@ -2697,12 +2744,9 @@ const RX_ADULTO = {
   "Prednisona|0": { nome: "Prednisona 20 mg, comprimido", txt: "Tomar 2 comprimidos (40 mg) por via oral 1 vez ao dia por 5 dias." },
   "Prednisona|1": { nome: "Prednisona 5 mg, comprimido", txt: "Tomar 8 comprimidos (40 mg) por via oral 1 vez ao dia por 5 dias." },
 };
-/* Receituários próprios (RDC 471/2021 e Portaria 344/1998, com a RDC 1.000/2025): cada um sai em bloco separado na receita. */
-const CTRL_ROT = {
-  atm: null,   // antibióticos: bloco separado, sem cabeçalho (o receituário do hospital já sai em duas vias)
-  c1: "RECEITA DE CONTROLE ESPECIAL — 2 VIAS (1ª VIA RETIDA NA FARMÁCIA), COM CPF DO PACIENTE — VÁLIDA POR 30 DIAS",
-  b1: "NOTIFICAÇÃO DE RECEITA B (AZUL) — PREENCHER A NOTIFICAÇÃO NUMERADA, 1 MEDICAMENTO POR NOTIFICAÇÃO — VÁLIDA POR 30 DIAS",
-};
+/* Receituários próprios (RDC 471/2021 e Portaria 344/1998). Antimicrobianos vão junto dos comuns (RDC 471, art. 8º);
+   controle especial e benzodiazepínicos saem em partes separadas. O título é só para a tela: o texto copiado não leva aviso. */
+const CTRL_ROT = { atm: null, c1: "Controle especial", b1: "Notificação B" };
 ADULTO.forEach(m => {
   if (PS_ADULTO[m.nome]) m.ps = PS_ADULTO[m.nome];
   if (PS_INF[m.nome] && m.inf) m.inf.ps = PS_INF[m.nome];
@@ -2947,7 +2991,6 @@ function itemReceita(m, w, i) {
 }
 
 const selecionados = {};   // nome -> true
-let rxTemAtm = false;      // a última receita gerada tem antibiótico (bloco separado)?
 const opSel = {};          // chave do medicamento -> índice da opção de receita escolhida
 
 /* No adulto, a receita é marcada por apresentação: assim a ampola usada na unidade e o comprimido da alta convivem. */
@@ -2955,16 +2998,17 @@ function chaveRx(m0, k) { return chave(m0) + (modoApp !== "ped" && m0.aps ? "|" 
 /* Instrução da receita do item (já fundido por `efetivo`): opção escolhida, texto fixo ou função do peso. */
 function instrucaoRx(m, ch) { const rx = m.rx; return rx.opc ? (rx.opc[opSel[ch] || 0] || rx.opc[0])[1] : rx.txt; }
 
-function gerarReceita(w, i) {
-  const ordem = ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"], grupos = {}, especiais = {};
-  ordem.forEach(g => { grupos[g] = []; });
+/* Partes da receita, na ordem em que são coladas no sistema do hospital: a comum (com os antimicrobianos),
+   a de controle especial e uma para cada benzodiazepínico. Cada parte: { id, titulo (só para a tela), texto }. */
+function partesReceita(w, i) {
+  const ordem = ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"], comuns = [], c1 = [], b1 = [];
   MEDS.forEach(m0 => {
     if (!m0.rx || !selecionados[m0.nome]) return;
     const m = efetivo(m0), it = itemReceita(m, w, i);
     if (m.idadeMin && i != null && i < m.idadeMin) it.texto += "\n   [ATENÇÃO: abaixo da idade mínima (" + idadeTxt(m.idadeMin) + ")]";
-    grupos[m.rx.uso || "ORAL"].push(it);
+    it.uso = m.rx.uso || "ORAL"; comuns.push(it);
   });
-  TOPICOS.forEach(t => { if (selecionados[t[0]]) grupos[t[2]].push({ titulo: t[0], texto: t[3] }); });
+  TOPICOS.forEach(t => { if (selecionados[t[0]]) comuns.push({ titulo: t[0], texto: t[3], uso: t[2] }); });
   ADULTO.forEach(m0 => {
     if (!m0.rx) return;
     (m0.aps ? m0.aps.map((ap, k) => k) : [null]).forEach(k => {
@@ -2972,31 +3016,21 @@ function gerarReceita(w, i) {
       if (!selecionados[ch]) return;
       const m = efetivo(m0, k), rx = m.rx;
       if (!rx.nome) return;
-      const t = instrucaoRx(m, ch), it = { titulo: rx.nome, texto: typeof t === "function" ? (w ? t(w) : "[informe o peso para calcular]") : t };
-      it.uso = rx.uso || "ORAL";
-      if (rx.ctrl) (especiais[rx.ctrl] = especiais[rx.ctrl] || []).push(it); else (grupos[rx.uso || "ORAL"] = grupos[rx.uso || "ORAL"] || []).push(it);
+      const t = instrucaoRx(m, ch), it = { titulo: rx.nome, texto: typeof t === "function" ? (w ? t(w) : "[informe o peso para calcular]") : t, uso: rx.uso || "ORAL" };
+      (rx.ctrl === "c1" ? c1 : rx.ctrl === "b1" ? b1 : comuns).push(it);
     });
   });
-  const lista = (itens, de) => itens.map((it, k) => (de + k) + ") " + it.titulo + "\n   " + it.texto).join("\n\n");
-  let n = 1;
+  const monta = itens => { let n = 1; const sub = [];
+    ordem.forEach(g => { const its = itens.filter(it => it.uso === g); if (!its.length) return;
+      sub.push("USO " + g + "\n\n" + its.map((it, k) => (n + k) + ") " + it.titulo + "\n   " + it.texto).join("\n\n")); n += its.length; });
+    return sub.join("\n\n\n"); };
   const partes = [];
-  ordem.forEach(g => {
-    if (!grupos[g].length) return;
-    partes.push("USO " + g + "\n\n" + lista(grupos[g], n));
-    n += grupos[g].length;
-  });
-  /* Receituário próprio: bloco separado, com numeração própria. */
-  rxTemAtm = !!especiais.atm;
-  Object.keys(CTRL_ROT).forEach(c => {
-    if (!especiais[c]) return;
-    if (CTRL_ROT[c]) { partes.push(CTRL_ROT[c] + "\n\n" + lista(especiais[c], 1)); return; }
-    /* Sem cabeçalho de receituário: o bloco traz só a via de uso de cada grupo. */
-    let k = 1; const sub = [];
-    ordem.forEach(g => { const its = especiais[c].filter(it => it.uso === g); if (!its.length) return; sub.push("USO " + g + "\n\n" + lista(its, k)); k += its.length; });
-    partes.push(sub.join("\n\n"));
-  });
-  return partes.join("\n\n\n");
+  if (comuns.length) partes.push({ id: "comum", titulo: "Receita", texto: monta(comuns) });
+  if (c1.length) partes.push({ id: "c1", titulo: CTRL_ROT.c1, texto: monta(c1) });
+  b1.forEach((it, k) => partes.push({ id: "b1-" + k, titulo: CTRL_ROT.b1 + (b1.length > 1 ? " (" + (k + 1) + " de " + b1.length + ")" : ""), texto: monta([it]) }));
+  return partes;
 }
+function gerarReceita(w, i) { return partesReceita(w, i).map(p => p.texto).join("\n\n\n"); }
 
 /* ====================================================================
    FICHA DE ATENDIMENTO — monta o texto para colar no prontuário.
@@ -3092,10 +3126,10 @@ function buscarPS(texto, w) {
   const q = semAcento((texto || "").trim()), out = [];
   if (q.length < 2) return out;
   /* Primeiro os que casam pelo nome; depois os achados pela apresentação ou pela indicação. */
-  const porNome = m0 => semAcento(m0.nome).indexOf(q) >= 0;
-  const achados = ADULTO.filter(m0 => temPS(m0) && semAcento(m0.nome + " " + (m0.apres || "") + " " + (m0.ind || "") + " " + (m0.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0);
+  const porNome = m0 => casaBusca(q, m0.nome, "", "");
+  const achados = ADULTO.filter(m0 => temPS(m0) && casaBusca(q, m0.nome, textoItem(m0), marcasDe(m0).join(" ")));
   achados.filter(porNome).concat(achados.filter(m0 => !porNome(m0))).forEach(m0 => {
-    if (out.length >= 12) return;
+    if (out.length >= 12) { out.mais = true; return; }   // há mais resultados do que cabem
     const guarda = apSel[chave(m0)];
     for (let k = 0; k < (m0.aps ? m0.aps.length : 1) && out.length < 12; k++) {
       apSel[chave(m0)] = k;
@@ -3140,7 +3174,7 @@ function atualizarFicha() {
   $("painelTitulo").textContent = "Ficha de atendimento";
   $("abrirRx").textContent = "Ver ficha";
   $("rxTexto").placeholder = "Preencha os campos ao lado. O texto da ficha aparece aqui, pronto para copiar.";
-  $("rxTexto").value = t;
+  $("rxTexto").value = t; $("rxTit0").textContent = ""; desenharPartes([]);
   $("rxInfo").textContent = "Só entra na ficha o que você preencher. Edite este texto por último: ele é refeito quando você muda um campo.";
   $("copiarRx").textContent = "Copiar";
   rotuloFicha();
@@ -3162,6 +3196,7 @@ function resultadosPS() {
     b.onclick = () => { addConduta(r.linha); };
     box.appendChild(b);
   });
+  if (res.mais) box.appendChild(el("div", "apres", "Há mais resultados: digite mais letras para refinar a busca."));
 }
 
 function campoFicha(c) {
@@ -3250,6 +3285,256 @@ function el(tag, cls, txt) {
   return e;
 }
 function semAcento(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+/* A busca aceita vários termos, e todos precisam casar. Regras, para não trazer lixo nem perder o óbvio:
+   - no nome, o termo vale em qualquer posição (3 letras ou mais); com 1 ou 2 letras, só a palavra inteira ("im", "sf");
+   - na apresentação, indicação, via e classe: até 4 letras, só no início da palavra ("dor" não acha "vasodilatador");
+     com 5 ou mais, em qualquer posição ("amigdalite" acha "faringoamigdalite");
+   - nome comercial: 4 letras ou mais, no início da palavra ("dor" não acha Dormonid).
+   Sinais como hífen, barra e dois-pontos separam termos, na consulta e no texto, do mesmo jeito. */
+const APELIDOS = { itu: ["urinaria", "cistite", "pielonefrite"], sf: ["fisiologico"], sg: ["glicosado"], ev: ["iv"], sro: ["reidratacao"], sca: ["coronariana", "iam"], pcr: ["parada"] };
+function limpaBusca(t) { return semAcento(t || "").replace(/[^a-z0-9,.%]+/g, " ").trim(); }
+function casaBusca(q, nome, resto, marcas) {
+  if (!q || !q.trim()) return true;
+  const termos = limpaBusca(q).split(" ").filter(Boolean);
+  if (!termos.length) return false;   // só sinais: nada a procurar
+  const n = " " + limpaBusca(nome) + " ", r = " " + limpaBusca(resto) + " ", mk = " " + limpaBusca(marcas);
+  const um = t => (t.length >= 3 ? n.indexOf(t) >= 0 : n.indexOf(" " + t + " ") >= 0) ||
+    (t.length >= 5 ? r.indexOf(t) >= 0 : t.length >= 3 ? r.indexOf(" " + t) >= 0 : r.indexOf(" " + t + " ") >= 0) ||
+    (t.length >= 4 && mk.indexOf(" " + t) >= 0);
+  return termos.every(t => um(t) || (APELIDOS[t] || []).some(um));
+}
+/* Nomes comerciais por item, só para a busca e para a linha "Nomes comerciais" do cartão:
+   nunca entram na conduta nem na receita, que seguem pelo nome genérico. */
+/* MARCAS-INICIO */
+const MARCAS = {
+  "Dipirona oral": ["Novalgina", "Anador", "Magnopyrol", "Maxalgina"],
+  "Dipirona injetável": ["Novalgina"],
+  "Paracetamol": ["Tylenol", "Dôrico"],
+  "Ibuprofeno": ["Alivium", "Advil", "Ibupril", "Buscofem"],
+  "Morfina": ["Dimorf"],
+  "Amoxicilina — dose padrão": ["Amoxil", "Novocilin", "Velamox"],
+  "Amoxicilina — dose alta": ["Amoxil", "Novocilin", "Velamox"],
+  "Amoxicilina + clavulanato": ["Clavulin", "Novamox 2X", "Sigma-Clav"],
+  "Cefalexina": ["Keflex"],
+  "Azitromicina": ["Zitromax", "Astro", "Azi", "Selimax"],
+  "Sulfametoxazol + trimetoprima": ["Bactrim"],
+  "Claritromicina": ["Klaricid"],
+  "Metronidazol — giardíase": ["Flagyl"],
+  "Metronidazol — amebíase": ["Flagyl"],
+  "Penicilina benzatina": ["Benzetacil", "Bepeben"],
+  "Ceftriaxona — dose padrão": ["Rocefin", "Triaxin"],
+  "Ceftriaxona — meningite / infecção grave": ["Rocefin"],
+  "Ampicilina": ["Amplacilina", "Cilinon"],
+  "Oxacilina": ["Oxanon"],
+  "Gentamicina": ["Garamicina"],
+  "Penicilina cristalina": ["Aricilina"],
+  "Dexclorfeniramina": ["Polaramine", "Histamin"],
+  "Loratadina": ["Claritin", "Loralerg", "Histadin"],
+  "Hidroxizina": ["Hixizine", "Pergo", "Prurizin"],
+  "Prometazina": ["Fenergan", "Pamergan"],
+  "Dexclorfeniramina + betametasona": ["Celestamine", "Koide D"],
+  "Ondansetrona injetável": ["Vonau", "Nausedron", "Zofran", "Ontrax"],
+  "Ondansetrona oral": ["Vonau Flash", "Enavo ODT", "Nausedron"],
+  "Bromoprida oral": ["Digesan", "Plamet"],
+  "Bromoprida injetável": ["Plamet", "Digesan"],
+  "Metoclopramida injetável": ["Plasil"],
+  "Dimenidrinato gotas": ["Dramin B6"],
+  "Dimenidrinato injetável (DL)": ["Dramin B6 DL"],
+  "Prednisolona / prednisona": ["Prelone", "Predsim", "Meticorten"],
+  "Dexametasona — crupe": ["Decadron"],
+  "Hidrocortisona": ["Solu-Cortef", "Cortisonal"],
+  "Salbutamol spray — crise": ["Aerolin", "Aerogold", "Aerodini"],
+  "Salbutamol nebulização": ["Aerolin"],
+  "Fenoterol nebulização": ["Berotec"],
+  "Ipratrópio": ["Atrovent", "Ipraneo"],
+  "Acetilcisteína": ["Fluimucil", "Aires", "Flucistein"],
+  "Acebrofilina": ["Brondilat", "Filinar"],
+  "Budesonida spray nasal": ["Budecort Aqua", "Busonid", "Noex"],
+  "Diazepam — crise convulsiva": ["Compaz"],
+  "Diazepam — via retal": ["Compaz"],
+  "Midazolam — crise convulsiva": ["Dormonid", "Dormire", "Dormium"],
+  "Fenitoína — ataque": ["Hidantal", "Fenital"],
+  "Fenobarbital — ataque": ["Fenocris"],
+  "Zinco": ["Unizinco"],
+  "Oseltamivir": ["Tamiflu"],
+  "Lactulose": ["Lactulona", "Duphalac", "Pentalac"],
+  "Ivermectina": ["Revectina", "Ivermec", "Leverctin"],
+  "Albendazol": ["Zentel", "Zolben", "Parasin"],
+  "Nistatina suspensão oral": ["Canditrat"],
+  "Amiodarona — PCR": ["Atlansil"],
+  "Amiodarona — taquiarritmia com pulso": ["Atlansil"],
+  "Adenosina": ["Adenocard"],
+  "Metoprolol injetável": ["Seloken"],
+  "Verapamil injetável": ["Vasoton"],
+  "Deslanosídeo": ["Deslanol"],
+  "Noradrenalina": ["Hyponor"],
+  "Vasopressina": ["Encrise"],
+  "Dopamina": ["Dopacris"],
+  "Dobutamina": ["Dobtan"],
+  "Nitroglicerina": ["Tridil"],
+  "Nitroprussiato de sódio": ["Nipride", "Nitroprus"],
+  "Esmolol": ["Brevibloc"],
+  "Hidralazina injetável": ["Nepresol"],
+  "Fentanil": ["Fentanest"],
+  "Etomidato": ["Hypnomidate"],
+  "Cetamina": ["Ketamin"],
+  "Propofol": ["Diprivan", "Propovan"],
+  "Midazolam": ["Dormonid", "Dormire", "Dormium"],
+  "Succinilcolina (suxametônio)": ["Succitrat"],
+  "Rocurônio": ["Esmeron", "Rocuron"],
+  "Dexmedetomidina": ["Precedex"],
+  "Tramadol": ["Tramal", "Tramadon"],
+  "Cetoprofeno injetável": ["Profenid", "Artrinid"],
+  "Escopolamina (hioscina)": ["Buscopan", "Buscopan Composto"],
+  "Ondansetrona": ["Vonau", "Nausedron", "Zofran", "Ontrax"],
+  "Metoclopramida": ["Plasil"],
+  "Bromoprida": ["Plamet", "Digesan"],
+  "AAS": ["Aspirina Prevent", "Aspirina"],
+  "Clopidogrel": ["Plavix"],
+  "Enoxaparina": ["Clexane", "Versa", "Enoxalow"],
+  "Heparina não fracionada": ["Hemofol", "Hepamax-S"],
+  "Alteplase — IAM com supra": ["Actilyse"],
+  "Alteplase — TEP": ["Actilyse"],
+  "Tenecteplase — IAM com supra": ["Metalyse"],
+  "Furosemida": ["Lasix"],
+  "Dinitrato de isossorbida sublingual": ["Isordil"],
+  "Captopril": ["Capoten"],
+  "Alteplase — AVC isquêmico": ["Actilyse"],
+  "Midazolam IM — crise convulsiva": ["Dormonid", "Dormire", "Dormium"],
+  "Fenitoína": ["Hidantal", "Fenital"],
+  "Fenobarbital": ["Fenocris"],
+  "Haloperidol": ["Haldol", "Halo"],
+  "Dexametasona injetável": ["Decadron"],
+  "Salbutamol": ["Aerolin", "Aerogold", "Aerodini"],
+  "Metilprednisolona": ["Solu-Medrol", "Solupren"],
+  "Prednisona": ["Meticorten"],
+  "Insulina regular — hipercalemia": ["Humulin R", "Novolin R"],
+  "Insulina regular — cetoacidose e estado hiperosmolar": ["Humulin R", "Novolin R"],
+  "Poliestirenossulfonato de cálcio": ["Sorcal", "Calnate"],
+  "Naloxona": ["Narcan"],
+  "Flumazenil": ["Lanexat", "Flumazil"],
+  "Acetilcisteína IV — paracetamol": ["Fluimucil"],
+  "Fitomenadiona (vitamina K1)": ["Kanakion MM", "Kavit", "Vikatron"],
+  "Biperideno": ["Cinetol"],
+  "Ácido tranexâmico": ["Transamin"],
+  "Omeprazol injetável": ["Oprazon"],
+  "Terlipressina": ["Glypressin"],
+  "Octreotida": ["Sandostatin"],
+  "Cetoprofeno": ["Profenid", "Artrinid"],
+  "Diclofenaco": ["Voltaren", "Cataflam", "Biofenac"],
+  "Cetorolaco": ["Toragesic", "Deocil SL"],
+  "Tenoxicam": ["Tilatil", "Teflan"],
+  "Naproxeno": ["Naprosyn", "Flanax"],
+  "Nimesulida": ["Nisulid", "Scaflam"],
+  "Paracetamol + codeína": ["Tylex", "Paco", "Codex"],
+  "Tramadol oral": ["Tramal", "Tramadon"],
+  "Ciclobenzaprina": ["Miosan", "Mirtax", "Musculare"],
+  "Orfenadrina + dipirona + cafeína": ["Dorflex", "Miorrelax", "Nevralgex"],
+  "Colchicina": ["Colchis"],
+  "Sumatriptano": ["Sumax", "Imigran"],
+  "Dipirona + isometepteno + cafeína": ["Neosaldina", "Doralgina", "Neralgyn"],
+  "Clorpromazina injetável": ["Amplictil", "Longactil"],
+  "Dexametasona — uso no pronto-socorro": ["Decadron"],
+  "Metoclopramida oral": ["Plasil"],
+  "Dimenidrinato": ["Dramin B6"],
+  "Betaistina": ["Labirin", "Betaserc"],
+  "Meclizina": ["Meclin"],
+  "Omeprazol oral": ["Losec Mups", "Peprazol", "Gastrium"],
+  "Pantoprazol": ["Pantozol", "Pantocal"],
+  "Hidróxido de alumínio + hidróxido de magnésio": ["Mylanta Plus", "Simeco Plus"],
+  "Simeticona": ["Luftal", "Flagass", "Mylicon"],
+  "Escopolamina oral": ["Buscopan", "Buscopan Composto"],
+  "Loperamida": ["Imosec"],
+  "Bisacodil": ["Dulcolax", "Lacto-Purga", "Bisalax"],
+  "Óleo mineral": ["Nujol"],
+  "Enema de fosfato de sódio": ["Fleet Enema", "Phosfoenema"],
+  "Amoxicilina": ["Amoxil", "Novocilin", "Velamox"],
+  "Cefuroxima": ["Zinnat"],
+  "Doxiciclina": ["Vibramicina"],
+  "Ciprofloxacino": ["Cipro", "Quinoflox"],
+  "Levofloxacino": ["Levaquin", "Tamiram", "Levoxin"],
+  "Nitrofurantoína": ["Macrodantina"],
+  "Fosfomicina trometamol": ["Monuril"],
+  "Metronidazol": ["Flagyl"],
+  "Secnidazol": ["Secnidal", "Tecnid"],
+  "Clindamicina oral": ["Dalacin C"],
+  "Fluconazol": ["Zoltec"],
+  "Aciclovir": ["Zovirax"],
+  "Valaciclovir": ["Valtrex"],
+  "Nistatina oral": ["Canditrat"],
+  "Ceftriaxona": ["Rocefin", "Triaxin"],
+  "Ampicilina + sulbactam": ["Unasyn"],
+  "Piperacilina + tazobactam": ["Tazocin"],
+  "Cefepima": ["Maxcef"],
+  "Meropenem": ["Meronem"],
+  "Vancomicina": ["Vancocina"],
+  "Metronidazol injetável": ["Flagyl"],
+  "Ciprofloxacino injetável": ["Cipro"],
+  "Prednisolona": ["Prelone", "Predsim"],
+  "Beclometasona inalatória": ["Clenil"],
+  "Budesonida inalatória": ["Busonid Caps", "Miflonide"],
+  "Formoterol + budesonida": ["Alenia", "Symbicort", "Foraseq", "Vannair"],
+  "Ambroxol": ["Mucosolvan", "Fluibron"],
+  "Levodropropizina": ["Antux", "Percof", "Zyplo"],
+  "Desloratadina": ["Desalex", "Esalerg"],
+  "Fexofenadina": ["Allegra", "Altiva", "Fexodane", "Allexofedrin"],
+  "Prometazina oral": ["Fenergan", "Pamergan"],
+  "Difenidramina injetável": ["Difenidrin"],
+  "Soro fisiológico nasal": ["Rinosoro", "Maresis", "Salsep"],
+  "Budesonida nasal": ["Budecort Aqua", "Busonid", "Noex"],
+  "Oximetazolina nasal": ["Afrin", "Aturgyl"],
+  "Tobramicina colírio": ["Tobrex"],
+  "Ciprofloxacino colírio": ["Ciloxan", "Biamotil"],
+  "Lágrima artificial": ["Fresh Tears", "Lacrifilm", "Ecofilm"],
+  "Olopatadina": ["Patanol"],
+  "Pomada oftálmica epitelizante": ["Epitezan", "Regencel"],
+  "Ciprofloxacino otológico": ["Otociriax", "Ciloxan"],
+  "Polimixina B + neomicina + hidrocortisona": ["Otosporin"],
+  "Removedor de cerúmen": ["Cerumin"],
+  "Mupirocina": ["Bactroban", "Bacrocin"],
+  "Ácido fusídico": ["Verutex"],
+  "Neomicina + bacitracina": ["Nebacetin"],
+  "Sulfadiazina de prata": ["Dermazine"],
+  "Hidrocortisona creme": ["Berlison"],
+  "Dexametasona creme": ["Dexason"],
+  "Betametasona creme": ["Betnovate", "Betaderm"],
+  "Cetoconazol creme": ["Nizoral", "Cetonax"],
+  "Miconazol creme": ["Vodol"],
+  "Terbinafina creme": ["Lamisilate"],
+  "Aciclovir creme": ["Zovirax"],
+  "Permetrina": ["Nedax Plus", "Keltrina Plus", "Kwell", "Keltrina"],
+  "Diclofenaco gel": ["Cataflampro Emulgel", "Biofenac"],
+  "Lidocaína gel": ["Xylocaína", "Xylestesin"],
+  "Fenazopiridina": ["Pyridium", "Urovit"],
+  "Tansulosina": ["Secotex", "Tamsulon", "Omnic Ocas"],
+  "Metronidazol vaginal": ["Flagyl"],
+  "Levonorgestrel": ["Postinor Uno", "Diad", "Pilem", "Pozato Uni"],
+  "Clonidina": ["Atensina"],
+  "Anlodipino": ["Norvasc", "Pressat"],
+  "Losartana": ["Cozaar", "Aradois", "Corus", "Zart"],
+  "Furosemida oral": ["Lasix"],
+  "Rivaroxabana": ["Xarelto"],
+  "Diazepam oral": ["Valium", "Compaz"],
+  "Clonazepam": ["Rivotril", "Clopam"],
+  "Haloperidol oral": ["Haldol", "Halo"],
+  "Midazolam IM — agitação": ["Dormonid", "Dormire", "Dormium"],
+  "Insulina regular — correção subcutânea": ["Humulin R", "Novolin R"],
+  "Cloreto de potássio oral": ["Slow-K", "Clotássio"],
+  "Complexo B injetável": ["Hyplex B"],
+  "Lidocaína — anestesia local": ["Xylestesin"],
+  "Permetrina 5% loção": ["Nedax Plus", "Keltrina Plus"],
+  "Permetrina 1% loção": ["Kwell", "Keltrina", "Pediletan", "Pioletal"],
+  "Nistatina + óxido de zinco pomada (100.000 UI/g + 200 mg/g)": ["Dermodex Tratamento"],
+  "Miconazol creme 2%": ["Vodol"],
+  "Neomicina + bacitracina pomada": ["Nebacetin"],
+  "Sulfadiazina de prata 1% creme": ["Dermazine"],
+  "Hidrocortisona 1% creme": ["Berlison"],
+  "Dexametasona 0,1% creme": ["Dexason"],
+  "Cloreto de sódio 0,9% — lavagem nasal": ["Rinosoro", "Maresis", "Salsep"]
+};
+/* MARCAS-FIM */
+const marcasDe = m => MARCAS[m.nome] || [];
+const textoItem = m => (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ") + " " + (m.via || "") + " " + (m.cat || "");
 function contaSel() { return Object.keys(selecionados).length; }
 
 function lerEntradas() {
@@ -3271,13 +3556,14 @@ function montarChips() {
   if (modoApp === "adu") GRUPOS_ADU.forEach(g => {
     const b = el("button", "btn" + (g[0] === grupoAdu ? " on" : ""), g[1]);
     b.type = "button";
-    b.onclick = () => { grupoAdu = g[0]; catAtual = "Todos"; $("busca").value = ""; recomecarLista(); montarChips(); medirCabecalho(); render(); };
+    b.onclick = () => { grupoAdu = g[0]; catAtual = "Todos"; $("busca").value = ""; recomecarLista(); montarChips(); medirCabecalho(); render();
+      const on = document.querySelector("#grupos .btn.on"); if (on) on.focus(); };   // o foco acompanha o grupo escolhido
     gr.appendChild(b);
   });
   cats().forEach(c => {
     const b = el("button", "chip" + (c === catAtual ? " on" : ""), c);
     b.type = "button";
-    b.onclick = () => escolherCat(c);
+    b.onclick = () => { escolherCat(c); const on = document.querySelector("#chips .chip.on"); if (on) on.focus(); };   // o foco acompanha a classe escolhida
     box.appendChild(b);
   });
 }
@@ -3286,7 +3572,7 @@ function seletor(opcoes, atual, rotulo, aoMudar) {
   const s = el("select");
   s.setAttribute("aria-label", rotulo);
   opcoes.forEach((t, k) => { const o = el("option", null, t); o.value = k; s.appendChild(o); });
-  s.value = atual;
+  s.value = atual; s.title = opcoes[atual] || "";   // o texto inteiro aparece ao parar o cursor, se a caixa cortar
   s.onchange = () => aoMudar(+s.value);
   return s;
 }
@@ -3304,7 +3590,7 @@ function blocoInfusao(m, w, pesoOk) {
   const inf = m.inf, box = el("div", "res inf"), k = chave(m);
   const linha = (a, b, big) => { const ln = el("div", "line" + (big ? " big" : "")); ln.appendChild(el("span", "k", a)); ln.appendChild(el("span", "v", b)); box.appendChild(ln); return ln; };
   linha("Preparo", inf.prep).className += " fx";
-  if (precisaPesoInf(inf) && !pesoOk) { linha("Infusão", fmt(inf.min) + "–" + fmt(inf.max) + " " + inf.un); box.appendChild(el("span", "tag warn", "Digite o peso para calcular a vazão")); return box; }
+  if (precisaPesoInf(inf) && !pesoOk) { linha("Infusão", (inf.min === inf.max ? fmt(inf.min) : fmt(inf.min) + "–" + fmt(inf.max)) + " " + inf.un); box.appendChild(el("span", "tag warn", "Digite o peso para calcular a vazão")); return box; }
   const tetoV = inf.tetoH ? inf.tetoH / inf.sol : Infinity;             // teto absoluto por hora, em mL/h
   const vMin = Math.min(vazao(inf, inf.min, w), tetoV), vMax = Math.min(vazao(inf, inf.max, w), tetoV);
   linha(inf.min === inf.max ? "Vazão (" + fmt(inf.min) + " " + inf.un + ")" : "Faixa (" + fmt(inf.min) + "–" + fmt(inf.max) + " " + inf.un + ")", faixa(vMin, vMax, "mL/h"), true);
@@ -3352,9 +3638,10 @@ function cartao(m0, w, i, pesoOk) {
   card.appendChild(h);
   const r = regra(m, i);
   if (m0.aps && m0.aps.length > 1) {
-    card.appendChild(seletor(m0.aps.map(a => a.rot), apSel[chave(m)] || 0, "Apresentação de " + m.nome, k => { apSel[chave(m)] = k; durSel[m.nome] = 0; render(); }));
+    card.appendChild(seletor(m0.aps.map(a => a.rot), apSel[chave(m)] || 0, "Apresentação de " + m.nome, k => { apSel[chave(m)] = k; if (modoApp === "ped") durSel[m.nome] = 0; render(); }));
     if (r) card.appendChild(el("div", "apres", r));
   } else card.appendChild(el("div", "apres", m.apres + (r ? " — " + r : "")));
+  if (marcasDe(m0).length) card.appendChild(el("div", "apres marcas", "Nomes comerciais: " + marcasDe(m0).join(", ") + " (confira forma e concentração)."));
 
   if (m.ind) { const d = el("div", "obs ind"); d.appendChild(el("strong", null, "Indicação: ")); d.appendChild(document.createTextNode(m.ind)); card.appendChild(d); }
   if (m.fx) {
@@ -3362,7 +3649,7 @@ function cartao(m0, w, i, pesoOk) {
     m.fx.forEach((l, k) => { const ln = el("div", "line fx" + (k === 0 ? " big" : "")); ln.appendChild(el("span", "k", l[0])); ln.appendChild(el("span", "v", l[1])); box.appendChild(ln); });
     card.appendChild(box);
   }
-  if (precisaPeso(m) && !pesoOk && modoApp === "adu") card.appendChild(el("span", "tag warn", "Digite o peso para calcular o bólus"));
+  if (precisaPeso(m) && !pesoOk && modoApp === "adu") card.appendChild(el("span", "tag warn", "Digite o peso para calcular a dose"));
   if (pesoOk && (modoApp === "ped" || precisaPeso(m))) {
     const res = calcular(m, w, i);
     const box = el("div", "res");
@@ -3453,7 +3740,7 @@ function render() {
   const alertas = $("alertas");
   alertas.textContent = "";
   if ($("peso").value.trim() && w == null) alertas.appendChild(el("div", "alert danger", "Peso inválido."));
-  if (w != null && w > (modoApp === "ped" ? 150 : 300)) alertas.appendChild(el("div", "alert danger", "Peso acima de 150 kg: confira o valor digitado."));
+  if (w != null && w > (modoApp === "ped" ? 150 : 300)) alertas.appendChild(el("div", "alert danger", "Peso acima de " + (modoApp === "ped" ? 150 : 300) + " kg: confira o valor digitado."));
   if (modoApp === "ped" && w != null && w < 3) alertas.appendChild(el("div", "alert danger", "Peso < 3 kg: provável neonato ou prematuro — esta calculadora não se aplica."));
   if (modoApp === "ped" && i != null && i < 1) alertas.appendChild(el("div", "alert danger", "Neonato: doses e intervalos são diferentes — esta calculadora não se aplica."));
   const ped = modoApp === "ped";
@@ -3484,7 +3771,7 @@ function render() {
       card.appendChild(el("div", "apres", g[2] + (k === 0 ? " Escolha uma classe ou digite na busca o nome do medicamento ou a indicação." : "")));
       g[1].forEach(cat => {
         const n = listaAtual().filter(m => m.cat === cat).length, bt = el("button", "btn abrecat", cat + " (" + n + ")");
-        bt.type = "button"; bt.onclick = () => escolherCat(cat); card.appendChild(bt); total += n;
+        bt.type = "button"; bt.onclick = () => { escolherCat(cat); const on = document.querySelector("#chips .chip.on"); if (on) on.focus(); }; card.appendChild(bt); total += n;
       });
       lista.appendChild(card);
     });
@@ -3494,10 +3781,10 @@ function render() {
   if (!soCategorias) catsMed().forEach(cat => {
     if (catAtual !== "Todos" && catAtual !== DOMI && catAtual !== cat) return;
     const itens = listaAtual().filter(m => m.cat === cat && (catAtual !== DOMI || m.rx) &&
-      (!q || semAcento(m.nome + " " + (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0));
+      (!q || casaBusca(q, m.nome, textoItem(m), marcasDe(m).join(" "))));
     if (itens.length) grupos.push({ cat: cat, itens: itens.map(m => ({ id: chave(m), m: m })) });
   });
-  const topicos = ped && (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos") ? TOPICOS.filter(t => !q || semAcento(t[0] + " " + t[1]).indexOf(q) >= 0) : [];
+  const topicos = ped && (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos") ? TOPICOS.filter(t => !q || casaBusca(q, t[0], t[1], (MARCAS[t[0]] || []).join(" "))) : [];
   if (topicos.length) grupos.push({ cat: "Tópicos", itens: [{ id: "__topicos" }] });
   const planos = grupos.reduce((a, g) => a.concat(g.itens), []);
   if (planos.length) {
@@ -3534,6 +3821,7 @@ function render() {
         const li = el("li");
         li.appendChild(el("strong", null, t[0] + ": "));
         li.appendChild(document.createTextNode(t[1]));
+        if (MARCAS[t[0]]) li.appendChild(el("div", "apres marcas", "Nomes comerciais: " + MARCAS[t[0]].join(", ") + " (confira forma e concentração)."));
         li.appendChild(botaoRx(t[0], true));
         ul.appendChild(li);
       });
@@ -3565,32 +3853,74 @@ function render() {
   const n = contaSel();
   document.body.className = (ped ? "ped " : "adulto ") + (n ? "temrx" : "");
   $("painelTitulo").textContent = "Receita";
-  $("rxTexto").placeholder = "Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir.";
+  $("rxTexto").placeholder = "Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar.";
   $("abrirRx").textContent = "Ver receita (" + n + ")";
-  $("rxTexto").value = n ? gerarReceita(w, i) : "";
+  const partes = n ? partesReceita(w, i) : [];
+  $("rxTexto").value = partes.length ? partes[0].texto : "";
+  $("rxTit0").textContent = partes.length && (partes.length > 1 || partes[0].id !== "comum") ? partes[0].titulo : "";
+  desenharPartes(partes.slice(1));
   const comIdade = i != null && (ped || MEDS.some(m => selecionados[m.nome]));   // a idade só importa para itens pediátricos
   $("rxInfo").textContent = n ? "Calculada para " + (w ? fmt(w) + " kg" : "peso não informado") + (comIdade ? ", " + idadeTxt(i) : "") +
-    ". Revise doses, duração e quantidades. Edite o texto por último: ele é refeito quando você muda o peso ou os itens." +
-    (rxTemAtm ? " Os antibióticos vêm em bloco separado, no fim, para colar no receituário de duas vias." : "")
+    ". Revise doses, duração e quantidades. Edite o texto por último: ele é refeito quando você muda o peso ou os itens."
     : "Nenhum item marcado.";
-  $("copiarRx").textContent = "Copiar";
+  $("rxPartes").textContent = partes.length > 1 ? "Receita em " + partes.length + " partes, uma para cada receituário: " + partes.map(x => x.titulo).join(" · ") + "." : "";
+  $("copiarRx").textContent = partes.length > 1 ? "Copiar 1 de " + partes.length + ": " + partes[0].titulo : "Copiar";
 }
 
-$("abrirRx").onclick = () => { $("painel").className = "aberto"; };
-$("fecharRx").onclick = () => { $("painel").className = ""; };
+$("abrirRx").onclick = () => { $("painel").className = ($("painel").className.replace(/\s*aberto/g, "") + " aberto").trim(); };
+$("fecharRx").onclick = () => { $("painel").className = $("painel").className.replace(/\s*aberto/g, "").trim(); };
 $("painel").onclick = ev => { if (ev.target.id === "painel") $("painel").className = ""; };
 $("limparRx").onclick = () => {
   $("painel").className = "";
   if (modoApp === "ficha") { ficha = fichaNova(ficha.caixa); $("peso").value = ""; montarFicha(); atualizarFicha(); return; }   // paciente novo: o peso também sai
   Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); render();
 };
-$("copiarRx").onclick = () => {
-  const t = $("rxTexto");
-  const ok = () => { $("copiarRx").textContent = "Copiado ✓"; };
+/* Copia o texto de uma caixa e confirma no próprio botão. */
+function copiarDe(t, botao) {
+  const rot = /^Copiado/.test(botao.textContent) ? (botao.getAttribute("data-rot") || "Copiar") : botao.textContent;
+  botao.setAttribute("data-rot", rot);
+  /* "Copiado ✓" fica como marca do que já foi copiado; se o texto for editado depois, o botão volta ao rótulo. */
+  const ok = () => { botao.textContent = "Copiado ✓"; t.oninput = () => { botao.textContent = rot; t.oninput = null; }; };
   const antigo = () => { t.focus(); t.select(); try { document.execCommand("copy"); ok(); } catch (e) {} };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok, antigo); else antigo();
+}
+$("copiarRx").onclick = () => copiarDe($("rxTexto"), $("copiarRx"));
+/* As partes seguintes da receita (controle especial, benzodiazepínicos), cada uma com a sua caixa e o seu botão. */
+function desenharPartes(extras) {
+  const box = $("rxExtras"); box.textContent = "";
+  $("painel").className = ($("painel").className.replace(/\s*multi/g, "") + (extras.length ? " multi" : "")).trim();
+  const linhas = t => t.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 38)), 1);   // conta também as quebras de linhas longas
+  $("rxTexto").rows = extras.length ? Math.max(4, Math.min(8, linhas($("rxTexto").value))) : 2;   // primeira caixa baixa: a parte seguinte fica à vista
+  extras.forEach((p, k) => {
+    const d = el("div", "rxParte"), t = el("textarea"), b = el("button", "btn solid", "Copiar " + (k + 2) + " de " + (extras.length + 1) + ": " + p.titulo);
+    d.appendChild(el("div", "rxTit", p.titulo)); t.value = p.texto; t.rows = Math.max(3, Math.min(8, linhas(p.texto))); t.spellcheck = false;
+    b.type = "button"; b.onclick = () => copiarDe(t, b);
+    d.appendChild(t); d.appendChild(b); box.appendChild(d);
+  });
+}
+
+/* Tema claro ou escuro: o botão troca e a escolha fica guardada neste navegador (só a preferência, nada do paciente). */
+function pintarTema() { const escuro = document.documentElement.getAttribute("data-tema") === "escuro";
+  const b = $("tema"); b.textContent = ""; b.appendChild(el("span", null, escuro ? "☀" : "☾")); b.appendChild(el("span", "lg", escuro ? " Claro" : " Escuro"));
+  b.title = escuro ? "Usar o tema claro" : "Usar o tema escuro"; b.setAttribute("aria-label", b.title);
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", escuro ? "#18212a" : "#ffffff"); }
+$("tema").onclick = () => {
+  const novo = document.documentElement.getAttribute("data-tema") === "escuro" ? "claro" : "escuro";
+  document.documentElement.setAttribute("data-tema", novo);
+  try { window.localStorage.setItem("tema", novo); } catch (e) {}
+  pintarTema();
 };
-$("imprimirRx").onclick = () => { $("impressao").textContent = $("rxTexto").value; window.print(); };
+pintarTema();
+
+/* Novo paciente: limpa tudo o que é do atendimento (peso, idade, busca, receita, ficha e escolhas), mantendo modo, grupo e tema. */
+$("novoPac").onclick = () => {
+  if ((contaSel() || textoFicha()) && !window.confirm("Limpar peso, receita e ficha para um novo paciente?")) return;
+  $("peso").value = ""; $("idade").value = ""; $("idadeUn").value = "a"; $("busca").value = "";
+  [selecionados, apSel, durSel, alvoSel, infSel, psSel, opSel, selItem].forEach(o => { Object.keys(o).forEach(k => { delete o[k]; }); });
+  ficha = fichaNova(ficha.caixa); catAtual = "Todos"; listaNova = true; $("painel").className = "";
+  if (modoApp === "ficha") montarFicha(); else montarChips();
+  rotuloFicha(); render(); medirCabecalho(); window.scrollTo(0, 0); $("peso").focus();
+};
 
 function medirCabecalho() {
   document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px");
