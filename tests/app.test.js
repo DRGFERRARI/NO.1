@@ -877,7 +877,7 @@ async function testeEscalas(browser) {
   checa("componente não testável: sem total, com NT na linha", (await page.locator("#escRes .tot").count()) === 0 && /^ECG AO 4, RV NT, RM 5 \(total não informado/.test(lnt), lnt);
   c = await abrirEscala(page, "glasgow pupilar", /pupilar/);
   await op("Abertura ocular", "Espontânea"); await op("Resposta verbal", "Orientad"); await op("Resposta motora", "Localiza");
-  checa("ECG-P: sem marcar as pupilas, vale 'ambas reagem'", (await page.locator("#escRes .tot").innerText()).trim() === "14", await page.locator("#escRes").innerText());
+  checa("ECG-P: as pupilas precisam ser examinadas e marcadas (sem resposta pronta)", /Falta 1 item/.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
   await c.locator(".escItem", { hasText: "pupilar" }).locator("button.op", { hasText: /Nenhuma/ }).click();
   checa("reatividade pupilar subtrai (ECG-P)", (await page.locator("#escRes .tot").innerText()).trim() === "12", await page.locator("#escRes").innerText());
   /* Wells TEP: meios pontos e duas leituras */
@@ -989,7 +989,70 @@ async function testeMedsE2(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias, testeMarcas, testeRevisaoE1, testeEscalas, testeMedsE2];
+/* Achados da revisão independente da entrega 2. */
+async function testeRevisaoE2(browser) {
+  const { page, erros } = await abrir(browser, 1366);
+  await page.click("#modoEsc");
+  const n = await page.evaluate(() => ["1.4", "1,4", "1.000", "1 000", "7.5", "1.234,5", "0,85", "70", "abc", "-1", "1.4.2", ""].map(numEsc));
+  checa("números das escalas: ponto ou vírgula decimal, ponto de milhar só com 3 dígitos", JSON.stringify(n) === JSON.stringify([1.4, 1.4, 1000, 1000, 7.5, 1234.5, 0.85, 70, null, null, null, null]), JSON.stringify(n));
+  let c = await abrirEscala(page, "cockcroft", /Cockcroft/);
+  await c.locator("input[data-id='idade']").fill("72"); await c.locator("input[data-id='peso']").fill("68"); await c.locator("input[data-id='cr']").fill("1.4");
+  await c.locator(".escItem", { hasText: "Sexo" }).locator("button.op", { hasText: "Feminino" }).click();
+  const cg = await page.locator("#escLinha").innerText();
+  checa("Cockcroft-Gault com creatinina '1.4': 39 mL/min, e a linha repete os valores usados", /39 mL\/min/.test(cg) && /Cr 1,4/.test(cg) && /72 anos/.test(cg) && /68 kg/.test(cg), cg);
+  const pk = await page.evaluate(() => {
+    const e = ESCALAS.filter(x => x.id === "parkland")[0], f = v => { const r = CALC_ESC.parkland(v, e); return r ? r.txt + " ## " + r.linha : null; };
+    return { semTempo: f({ peso: 70, scq: 30, coef: 4, horas: null, infundido: 1000 }), zero: f({ peso: 70, scq: 30, coef: 4, horas: 0, infundido: 1000 }), fim: f({ peso: 70, scq: 30, coef: 4, horas: 7.9, infundido: null }), neg: f({ peso: 70, scq: 30, coef: 4, horas: -2, infundido: null }), arred: f({ peso: 57.3, scq: 20, coef: 4, horas: null, infundido: null }) };
+  });
+  checa("Parkland: volume já feito sem o tempo pede o tempo; com tempo 0 desconta e diz", /informe o tempo/i.test(pk.semTempo) && /400 mL\/h/.test(pk.zero) && /descontados 1\.000 mL/.test(pk.zero), JSON.stringify([pk.semTempo, pk.zero]));
+  checa("Parkland: com menos de 1 h de janela não mostra vazão absurda; tempo negativo não calcula", !/42\.000 mL\/h/.test(pk.fim) && /menos de 1 h/.test(pk.fim) && pk.neg === null, JSON.stringify([pk.fim, pk.neg]));
+  checa("Parkland: vazão arredondada uma vez só (57,3 kg, 20%: 2.292 ÷ 8 = 286,5 → 287; 16 h: 143)", /4\.584 mL/.test(pk.arred) && /\(287 mL\/h\)/.test(pk.arred) && /\(143 mL\/h\)/.test(pk.arred), pk.arred);
+  /* Glasgow sem rótulo de trauma; colisão de prefixo na Ficha */
+  c = await abrirEscala(page, "glasgow pediatr", /pediátrica/);
+  const op = async (g, t) => { await c.locator(".escItem", { hasText: g }).locator("button.op", { hasText: t }).first().click(); };
+  await op("Abertura ocular", "Espontânea"); await op("Resposta verbal", "Balbucia"); await op("Resposta motora", "espontâneos"); await page.click("#escFicha");
+  await page.evaluate(() => { ficha.esc += "\nECG: ritmo sinusal, sem supra"; });
+  c = await abrirEscala(page, "glasgow", /^Escala de coma de Glasgow/);
+  await op("Abertura ocular", "Ao som"); await op("Resposta verbal", "Confusa"); await op("Resposta motora", "Obedece");
+  const lg = await page.locator("#escLinha").innerText();
+  checa("linha do Glasgow sem rótulo de trauma", /^ECG 13 \(AO 3, RV 4, RM 6\)$/.test(lg.trim()), lg);
+  await page.click("#escFicha"); await op("Abertura ocular", "Espontânea"); await page.click("#escFicha");
+  const fe = await page.evaluate(() => ficha.esc);
+  checa("reenviar o Glasgow não apaga a linha pediátrica nem uma anotação manual que comece por ECG", /ECG pediátrica 15/.test(fe) && /ECG: ritmo sinusal/.test(fe) && /ECG 14 /.test(fe) && !/ECG 13 /.test(fe), fe);
+  await c.locator(".escItem", { hasText: "Abertura ocular" }).locator("button.op.on").click();
+  checa("clicar de novo na opção marcada desmarca", /Falta 1 item/.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
+  /* Wells TEP: a leitura em três níveis não traz conduta */
+  c = await abrirEscala(page, "wells tep", /Wells para tromboembolismo/);
+  await c.locator("label.ck", { hasText: "Diagnóstico alternativo" }).click();
+  const wt = await page.locator("#escRes").innerText();
+  checa("Wells TEP 3: uma conduta só (D-dímero); os três níveis dão só a prevalência", /Dosar D-dímero/.test(wt) && /três níveis: probabilidade moderada/i.test(wt) && !/Exame de imagem/.test(wt), wt);
+  /* NIHSS com item não testável; PERC e CURB-65 sem nada marcado; Killip */
+  c = await abrirEscala(page, "nihss", /NIH/);
+  await c.locator(".escItem", { hasText: "5a." }).locator("button.op", { hasText: /NT —/ }).click();
+  await page.locator(".escAcoes button", { hasText: "Demais itens = 0" }).click();
+  const ln = await page.locator("#escLinha").innerText();
+  checa("NIHSS: item não testável aparece na linha", /^NIHSS 0 \(NT: 5a\)/.test(ln), ln);
+  c = await abrirEscala(page, "perc", /PERC/);
+  const lp = await page.locator("#escLinha").innerText();
+  checa("PERC sem critério: a linha diz que nenhum critério está presente e lembra a suspeita baixa", /nenhum critério presente/i.test(lp) && /15%/.test(lp), lp);
+  c = await abrirEscala(page, "curb", /CURB-65/);
+  checa("CURB-65 sem critério: tela e linha dizem que nada foi marcado", /Nenhum critério marcado/.test(await page.locator("#escRes").innerText()) && /nenhum critério presente/i.test(await page.locator("#escLinha").innerText()), await page.locator("#escRes").innerText());
+  c = await abrirEscala(page, "killip", /Killip/);
+  await c.locator("button.op").nth(2).click();
+  checa("Killip: linha sem redundância", (await page.locator("#escLinha").innerText()).trim() === "Killip III", await page.locator("#escLinha").innerText());
+  /* Busca por problema clínico */
+  const b = await page.evaluate(() => { const f = q => { document.getElementById("busca").value = q; render(); return [].slice.call(document.querySelectorAll("#rol .it .nm")).map(x => x.textContent).join(" | "); };
+    const r = { sepse: f("sepse"), sca: f("sca"), clearance: f("clearance"), hda: f("hda"), amig: f("amigdalite"), embolia: f("embolia"), fa: f("fa") }; f(""); return r; });
+  checa("busca das escalas por problema clínico", /qSOFA/.test(b.sepse) && /HEART/.test(b.sca) && !/Glasgow|NIH/.test(b.sca) && /Cockcroft/.test(b.clearance) && /Blatchford/.test(b.hda) && /McIsaac/.test(b.amig) && /Wells/.test(b.embolia) && /CHA/.test(b.fa), JSON.stringify(b));
+  /* Medicamentos */
+  const m = await page.evaluate(() => { const it = n => ADULTO.filter(x => x.nome === n)[0]; return { fen: it("Fenitoína — manutenção").obs, ipra: it("Ipratrópio (alta)").obs, panto: linhasPS(it("Pantoprazol injetável"), 70).join(" | "), salb: it("Salbutamol spray (alta)").rx.opc.map(o => o[0]).join(" | ") }; });
+  checa("fenitoína de manutenção traz as contraindicações da via IV", /Adams-Stokes/.test(m.fen) && /bradicardia sinusal/i.test(m.fen) && /necrose/i.test(m.fen), m.fen);
+  checa("ipratrópio: hipersensibilidade à atropina; pantoprazol: duração nas linhas; salbutamol de horário rotulado como DPOC", /atropina/i.test(m.ipra) && /POR 72 H/.test(m.panto) && /POR 3 DIAS/.test(m.panto) && /DPOC/.test(m.salb), JSON.stringify(m));
+  checa("revisão da entrega 2 sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias, testeMarcas, testeRevisaoE1, testeEscalas, testeMedsE2, testeRevisaoE2];
 
 (async () => {
   const browser = await chromium.launch();

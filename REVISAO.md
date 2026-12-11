@@ -361,3 +361,25 @@ Decisões tomadas na montagem:
 - **Não verificado em fonte, e dito no cartão:** manual do ATLS (coeficientes de 3 e 4 mL e metas de diurese do Parkland); textos integrais de vários artigos originais lidos só em resumo ou em reprodução (Killip 1967, Lip 2010, Pisters 2010, Wells, Stiell, Sullivan 1989); fonte primária das faixas de gravidade do NIHSS; as traduções do NIHSS, do CIWA-Ar e do Glasgow pediátrico são próprias.
 
 A linha da escala vai para o novo campo "Escalas e escores" da Ficha (sai como `ESCORES:` antes da HD) ou é copiada; reenviar a mesma escala troca a linha anterior.
+
+## Revisão independente da entrega 2
+
+Um revisor independente conferiu critérios, pontos e faixas das 30 escalas contra as fontes (os 48 artigos citados existem e correspondem), a classificação da dengue contra o manual do Ministério da Saúde e os 11 medicamentos contra o levantamento das bulas. Pela tela, testou 191.453 combinações de respostas (todas as possíveis em 25 escalas; 60 mil amostras em NIHSS, CIWA-Ar e dengue), sem nenhuma divergência entre o total exibido e a soma, e com toda soma possível caindo em exatamente uma faixa. Recalculou as fórmulas de forma independente para 660 entradas. Achados, todos corrigidos com teste:
+
+| Gravidade | Achado | Correção |
+|---|---|---|
+| Crítico | Nos cálculos, o ponto era lido como milhar: creatinina "1.4" virava 14 (depuração de 3,9 em vez de 39 mL/min); peso "7.5" virava 75 no Parkland | Ponto ou vírgula valem como decimal; o ponto só é milhar com exatamente três algarismos depois ("1.000"); o que é ambíguo não é lido. As linhas de depuração de creatinina e de TFG repetem os valores usados (idade, peso, creatinina, sexo) |
+| Importante | Parkland ignorava em silêncio o volume já infundido quando faltava o tempo, e mostrava "42.000 mL/h" com 7,9 h decorridas | Sem o tempo, pede o tempo; com menos de 1 h de janela, mostra quanto falta e manda titular pela diurese; tempo negativo não calcula; a vazão é arredondada uma vez só |
+| Importante | A linha do Glasgow saía sempre com "TCE leve/moderado/grave", mesmo sem trauma | A linha traz só o total e os componentes; a classificação fica na tela, precedida de "Se for trauma craniano" |
+| Importante | Wells para TEP com 2 a 4 pontos mostrava duas condutas opostas (D-dímero e "exame de imagem") | A leitura em três níveis ficou só com a prevalência; a conduta é a da leitura em dois níveis |
+| Importante | "Fenitoína — manutenção" tinha linha IV sem as contraindicações da via | Acrescentadas: bradicardia sinusal, bloqueio sinoatrial, BAV de 2º e 3º graus, síndrome de Adams-Stokes, necrose por extravasamento |
+| Importante | Reenviar o Glasgow apagava da Ficha a linha "ECG pediátrica" e qualquer anotação iniciada por "ECG" | O reenvio troca só a linha que aquela escala havia enviado; o resto do campo não é tocado |
+
+Menores corrigidos junto: no Glasgow com pupilas, a reatividade precisa ser marcada (não vem mais pronta); item não testável do NIHSS aparece na linha ("NT: 5a"); escalas só de critérios, sem nada marcado, dizem "nenhum critério presente" na tela e na linha, e o PERC negativo lembra a condição de suspeita clínica baixa; Killip sai como "Killip III"; clicar de novo na opção marcada desmarca; a busca das escalas acha por problema clínico ("sepse", "hda", "embolia", "fa", "clearance", "amigdalite") e "sca" não traz mais "escala"; a linha longa (dengue com muitos critérios) rola dentro do quadro. Nos medicamentos: a opção de salbutamol de horário ficou rotulada como exacerbação de DPOC; saiu a opção de ipratrópio em gotas de 6/6 h (gastaria exatamente os 2 frascos); o spray de ipratrópio diz "uso contínuo, até reavaliação"; a gota otológica diz "1 frasco" e avisa que dois ouvidos pedem 2; as linhas do pantoprazol dizem "por 72 h" e "por 3 dias"; o ipratrópio cita a hipersensibilidade à atropina.
+
+Ficaram como estão:
+
+- **Em telas estreitas (celular), o quadro de resultado não acompanha a rolagem**: fica no fim do cartão. No computador ele acompanha, e em nenhuma das telas testadas cobre itens ou botões.
+- **Lotes da receita de controle especial contam substâncias, não itens**: um bloco pode ter mais de 3 linhas se forem apresentações da mesma substância. O art. 57 fala em "substâncias constantes da lista C1 … ou medicamentos que as contenham"; a leitura por medicamento seria mais restritiva.
+- **Glasgow pediátrico, 9 a 12**: o texto segue a tabela lida ("≤ 12 sugere TCE grave") e acrescenta que, na classificação usual do adulto, 9 a 12 é moderado.
+- Não verificado pelo revisor: textos integrais de ESC 2024, SBC 2025, ESC 2019, ASAM 2020, ATLS e NICE (usou resumos); bulas além da do Hidantal injetável.
