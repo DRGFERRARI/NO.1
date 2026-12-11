@@ -4244,7 +4244,7 @@ function cartaoEscala(e) {
   ac.appendChild(bf); ac.appendChild(bc); ac.appendChild(bl); card.appendChild(ac);
   if (e.obs) { const o = el("div", "cuid"); o.appendChild(el("div", "rot", "Limites de uso")); o.appendChild(el("div", "obs", e.obs)); card.appendChild(o); }
   if (e.formula) card.appendChild(el("div", "apres", "Fórmula: " + e.formula));
-  card.appendChild(el("div", "fonte", "Fonte: " + e.fonte + (e.nv ? " Não verificado em fonte: " + e.nv : "")));
+  card.appendChild(el("div", "fonte", "Fonte: " + e.fonte.replace(/[.\s]*$/, ".") + (e.nv ? " Não verificado em fonte: " + e.nv : "")));
   return card;
 }
 function renderEscalas() {
