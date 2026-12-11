@@ -99,6 +99,7 @@
   #grupos .btn:last-child { border-radius: 0 999px 999px 0; }
   #grupos .btn + .btn { border-left: 0; }
   body.fichamodo #grupos { display: none; }
+  body.escalas #campoPeso { display: none; }
   .chips { display: flex; flex: 1 1 100%; min-width: 0; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
   .chips.rola { -webkit-mask-image: linear-gradient(to right, #000 93%, transparent); mask-image: linear-gradient(to right, #000 93%, transparent); }
   .chips::-webkit-scrollbar { display: none; }
@@ -244,6 +245,33 @@
   #rxTexto { font: 14px/1.45 Menlo, Consolas, monospace; flex: 1 1 auto; min-height: 42vh; resize: none; }
   #painel .acoes { display: flex; margin: 6px -4px 0; flex-wrap: wrap; }
   #painel .acoes .btn { flex: 1 1 auto; margin: 4px; }
+  /* Aba Escalas: cada item é um grupo de opções ou um critério de sim/não; o resultado fica num quadro à parte. */
+  .escItem { margin: 12px 0 0; }
+  .escRot { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+  .escAjuda { font-size: 12.5px; color: var(--muted); margin: -2px 0 4px; }
+  .op { display: inline-block; max-width: 100%; text-align: left; font: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px; margin: 0 6px 6px 0; cursor: pointer; vertical-align: top; transition: background-color .12s ease, border-color .12s ease; }
+  .op:hover { border-color: var(--hover-line); background: var(--card-2); }
+  .op.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .op .pt { display: inline-block; min-width: 1.2em; margin-right: 8px; font-weight: 700; color: var(--accent); }
+  .op.on .pt { color: var(--on-accent); }
+  .ck .pt { float: right; margin-left: 10px; font-weight: 600; opacity: .8; }
+  .ck { display: block; font-size: 14px; background: var(--bg); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px; margin: 0 0 4px; cursor: pointer; }
+  .ck:hover { border-color: var(--hover-line); }
+  .ck.on { background: var(--accent-soft); border-color: var(--accent); }
+  .ck input { width: auto; margin: 0 8px 0 0; vertical-align: -1px; }
+  .escNum { display: flex; align-items: center; }
+  .escNum input { width: 130px; margin-right: 8px; }
+  .escNivel { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+  /* O resultado acompanha a rolagem: fica à vista enquanto se marcam os itens de uma escala longa. */
+  #escRes { margin-top: 14px; border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); position: sticky; bottom: 8px; z-index: 2; box-shadow: var(--sombra); }
+  #escRes .tot { font-size: 26px; font-weight: 700; color: var(--accent); margin-right: 8px; }
+  #escRes .curta { font-size: 16px; font-weight: 700; }
+  #escRes .txt { font-size: 13.5px; margin-top: 4px; }
+  #escRes.falta { border-color: var(--line); background: var(--card-2); color: var(--muted); }
+  #escLinha { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--card); border-radius: 8px; padding: 6px 8px; margin-top: 8px; word-break: break-word; }
+  #escLinha:empty { display: none; }
+  .escAcoes { display: flex; flex-wrap: wrap; margin: 8px -4px 0; }
+  .escAcoes .btn { margin: 4px; }
   /* Partes da receita: o título aparece só na tela; o texto copiado não leva aviso. */
   .rxTit { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 4px; }
   .rxTit:empty { display: none; }
@@ -291,8 +319,10 @@
   @media (min-width: 980px) and (max-width: 1279px) {
     .extras .lg { display: none; }
     .extras .ct { display: inline; }
-    .field { flex: 0 0 108px; }
-    #campoIdade { flex: 0 0 150px; }
+    .field { flex: 0 0 104px; }
+    #campoIdade { flex: 0 0 140px; }
+    .modo .btn { padding: 6px 8px; }
+    .inputs { margin: 0 6px; }
   }
   @media (min-width: 1280px) { h1 small { display: inline; } }
 </style>
@@ -306,13 +336,14 @@
         <button class="btn on" id="modoPed" type="button">Pediatria</button>
         <button class="btn" id="modoAdu" type="button">Adulto</button>
         <button class="btn" id="modoFicha" type="button">Ficha</button>
+        <button class="btn" id="modoEsc" type="button">Escalas</button>
       </div>
       <div class="extras">
         <button class="btn" id="novoPac" type="button" title="Novo paciente: limpa peso, idade, busca, receita e ficha"><span class="lg">Novo paciente</span><span class="ct">Novo</span></button>
         <button class="btn" id="tema" type="button"></button>
       </div>
       <div class="inputs">
-      <div class="field">
+      <div class="field" id="campoPeso">
         <label for="peso">Peso (kg)</label>
         <input id="peso" type="text" inputmode="decimal" placeholder="—" autocomplete="off" autofocus>
       </div>
@@ -2767,7 +2798,8 @@ const catsMed = () => listaAtual().map(m => m.cat).filter((c, k, a) => a.indexOf
 let grupoAdu = "geral";   // "geral" = pronto-socorro geral e alta | "emerg" = emergência
 const GRUPOS_ADU = [["geral", "PS geral e alta"], ["emerg", "Emergência"]];
 const ehEmerg = c => CATS_EMERG.indexOf(c) >= 0;
-const cats = () => modoApp === "ped" ? ["Todos", DOMI].concat(catsMed(), ["Tópicos"])
+const cats = () => modoApp === "esc" ? ["Todos"].concat(ESCALAS.map(e => e.grupo).filter((c, k, a) => a.indexOf(c) === k))
+  : modoApp === "ped" ? ["Todos", DOMI].concat(catsMed(), ["Tópicos"])
   : ["Todos"].concat(catsMed().filter(c => ehEmerg(c) === (grupoAdu === "emerg")));
 const chave = m => m.chave || m.nome;
 
@@ -3057,6 +3089,7 @@ const FICHA_EXAME = [
   { id: "oto", pre: "OTOSCOPIA", rot: "Otoscopia (se avaliada)", normal: "MT ÍNTEGRAS E TRANSLÚCIDAS BILATERALMENTE, CAE S/ ALTERAÇÕES" },
 ];
 const FICHA_FIM = [
+  { id: "esc", sig: "ESCORES", rot: "Escalas e escores (opcional; a aba Escalas envia para cá)", area: 2 },
   { id: "hd", sig: "HD", rot: "Hipótese diagnóstica (opcional)" },
 ];
 /* Conduta: lista numerada só com o que é feito na unidade. O item 1 é fixo. */
@@ -3734,6 +3767,7 @@ function teclaLista(ev) {
 
 function render() {
   if (modoApp === "ficha") { atualizarFicha(); return; }
+  if (modoApp === "esc") { renderEscalas(); return; }
   const e = lerEntradas(), w = e.w, i = e.i;
   const q = semAcento($("busca").value.trim());
 
@@ -3916,7 +3950,7 @@ pintarTema();
 $("novoPac").onclick = () => {
   if ((contaSel() || textoFicha()) && !window.confirm("Limpar peso, receita e ficha para um novo paciente?")) return;
   $("peso").value = ""; $("idade").value = ""; $("idadeUn").value = "a"; $("busca").value = "";
-  [selecionados, apSel, durSel, alvoSel, infSel, psSel, opSel, selItem].forEach(o => { Object.keys(o).forEach(k => { delete o[k]; }); });
+  [selecionados, apSel, durSel, alvoSel, infSel, psSel, opSel, selItem, escSel].forEach(o => { Object.keys(o).forEach(k => { delete o[k]; }); });
   ficha = fichaNova(ficha.caixa); catAtual = "Todos"; listaNova = true; $("painel").className = "";
   if (modoApp === "ficha") montarFicha(); else montarChips();
   rotuloFicha(); render(); medirCabecalho(); window.scrollTo(0, 0); $("peso").focus();
@@ -3932,18 +3966,200 @@ let eraEstreita = telaEstreita();
 window.addEventListener("resize", () => { medirCabecalho(); if (telaEstreita() !== eraEstreita) { eraEstreita = telaEstreita(); render(); } });
 document.addEventListener("keydown", teclaLista);
 
+/* ===== Aba Escalas =====
+   Cada escala é um objeto de dados. modo "soma": soma os pontos dos itens e lê a faixa em interp;
+   modo "regra": critérios de sim/não, e o resultado é o primeiro nível com algum critério marcado (ou "negativo");
+   modo "calc": fórmula em CALC_ESC. Os critérios, pontos e faixas foram conferidos na fonte citada em cada escala. */
+/* ESCALAS-INICIO */
+const ESCALAS = [
+  { id: "glasgow", nome: "Escala de coma de Glasgow (com pupilas)", sigla: "ECG", grupo: "Neurologia", quando: "PROVISÓRIO — nível de consciência", modo: "soma", fonte: "PROVISÓRIO",
+    itens: [
+      { rot: "Abertura ocular", abrev: "AO", tipo: "radio", opcoes: [["Espontânea", 4], ["Ao som", 3], ["À pressão", 2], ["Ausente", 1]] },
+      { rot: "Resposta verbal", abrev: "RV", tipo: "radio", opcoes: [["Orientada", 5], ["Confusa", 4], ["Palavras", 3], ["Sons", 2], ["Ausente", 1]] },
+      { rot: "Resposta motora", abrev: "RM", tipo: "radio", opcoes: [["Obedece comandos", 6], ["Localiza", 5], ["Flexão normal", 4], ["Flexão anormal", 3], ["Extensão", 2], ["Ausente", 1]] },
+      { rot: "Reatividade pupilar", tipo: "radio", padrao: 0, opcoes: [["Ambas reagem", 0], ["Uma não reage", -1], ["Nenhuma reage", -2]] }],
+    interp: [{ min: 1, max: 8, curta: "grave", txt: "" }, { min: 9, max: 12, curta: "moderado", txt: "" }, { min: 13, max: 15, curta: "leve", txt: "" }] },
+  { id: "curb65", nome: "CURB-65", sigla: "CURB-65", grupo: "Infecção", quando: "PROVISÓRIO — pneumonia", modo: "soma", fonte: "PROVISÓRIO",
+    itens: [{ rot: "Confusão", tipo: "check", pts: 1 }, { rot: "Ureia", tipo: "check", pts: 1 }, { rot: "FR ≥ 30", tipo: "check", pts: 1 }, { rot: "PA baixa", tipo: "check", pts: 1 }, { rot: "≥ 65 anos", tipo: "check", pts: 1 }],
+    interp: [{ min: 0, max: 1, curta: "baixo", txt: "" }, { min: 2, max: 2, curta: "intermediário", txt: "" }, { min: 3, max: 5, curta: "alto", txt: "" }] },
+  { id: "perc", nome: "PERC", sigla: "PERC", grupo: "Tórax", quando: "PROVISÓRIO — TEP", modo: "regra", fonte: "PROVISÓRIO",
+    itens: [{ rot: "Idade ≥ 50 anos", tipo: "check" }, { rot: "FC ≥ 100", tipo: "check" }],
+    niveis: [{ nivel: "pos", curta: "PERC positivo", txt: "" }], negativo: { curta: "PERC negativo", txt: "" } },
+  { id: "cockcroft", nome: "Depuração de creatinina (Cockcroft-Gault)", sigla: "ClCr", grupo: "Cálculos", quando: "PROVISÓRIO — creatinina", modo: "calc", fonte: "PROVISÓRIO",
+    itens: [{ rot: "Idade", tipo: "num", id: "idade", un: "anos" }, { rot: "Peso", tipo: "num", id: "peso", un: "kg" }, { rot: "Creatinina", tipo: "num", id: "cr", un: "mg/dL" },
+      { rot: "Sexo", tipo: "radio", id: "sexo", opcoes: [["Masculino", 1], ["Feminino", 0.85]] }] }
+];
+/* ESCALAS-FIM */
+const escSel = {};   // respostas por escala: { id: { posição do item: valor } }
+const numEsc = t => { const v = parseFloat(String(t == null ? "" : t).replace(/\./g, "").replace(",", ".")); return isFinite(v) ? v : null; };
+/* Fórmulas das escalas de cálculo: recebem os valores por id do item e devolvem { ok, tot, curta, txt, linha }. */
+const CALC_ESC = {
+  cockcroft: v => {
+    if (!(v.idade > 0 && v.idade < 120 && v.peso > 0 && v.peso <= 300 && v.cr > 0 && v.cr < 30 && v.sexo)) return null;
+    const c = Math.round((140 - v.idade) * v.peso / (72 * v.cr) * v.sexo * 10) / 10;
+    return { ok: true, tot: c, curta: "mL/min", txt: "", linha: "ClCr (Cockcroft-Gault) " + fmt(c) + " mL/min" };
+  }
+};
+function escResp(e) { return escSel[e.id] || (escSel[e.id] = {}); }
+function escMostraPts(p) { return (p > 0 ? "+" : "") + fmt(p); }
+function escResultado(e) {
+  const r = escSel[e.id] || {};
+  if (e.modo === "calc") {
+    const v = {};
+    e.itens.forEach((it, k) => { v[it.id || k] = it.tipo === "num" ? numEsc(r[k]) : it.tipo === "radio" ? (r[k] == null ? null : it.opcoes[r[k]][1]) : !!r[k]; });
+    return CALC_ESC[e.id](v, e) || { ok: false, falta: 1 };
+  }
+  if (e.modo === "regra") {
+    const marcados = e.itens.filter((it, k) => r[k]);
+    const niv = marcados.length ? (e.niveis.filter(n => marcados.some(it => (it.nivel || e.niveis[0].nivel) === n.nivel))[0] || e.niveis[0]) : null;
+    const res = niv || e.negativo;
+    return { ok: true, vazio: !niv, curta: res.curta, txt: res.txt,
+      linha: e.sigla + ": " + res.curta + (marcados.length ? " (" + marcados.map(it => it.curto || it.rot).join("; ") + ")" : "") };
+  }
+  let tot = 0, falta = 0; const partes = [];
+  e.itens.forEach((it, k) => {
+    if (it.tipo === "radio") {
+      const esc = r[k] == null ? it.padrao : r[k];
+      if (esc == null) { falta++; return; }
+      tot += it.opcoes[esc][1];
+      if (it.abrev) partes.push(it.abrev + " " + fmt(it.opcoes[esc][1]));
+    } else if (r[k]) tot += it.pts;
+  });
+  tot = Math.round(tot * 10) / 10;
+  if (falta) return { ok: false, falta: falta };
+  const b = (e.interp || []).filter(x => tot >= x.min && tot <= x.max)[0] || { curta: "", txt: "" };
+  return { ok: true, tot: tot, curta: b.curta, txt: b.txt,
+    linha: e.sigla + " " + fmt(tot) + (partes.length ? " (" + partes.join(", ") + ")" : "") + (b.curta ? " — " + b.curta : "") };
+}
+/* Envia a linha para o campo "Escalas e escores" da Ficha; a linha anterior da mesma escala é trocada. */
+function enviarEscala(e, linha) {
+  const outras = (ficha.esc || "").split("\n").filter(l => l.trim() && l.indexOf(e.sigla + " ") !== 0 && l.indexOf(e.sigla + ":") !== 0);
+  ficha.esc = outras.concat([linha]).join("\n");
+}
+function pintarEscala(e) {
+  const box = $("escRes"), res = escResultado(e);
+  if (!box) return;
+  box.textContent = ""; box.className = res.ok ? "" : "falta";
+  if (!res.ok) box.appendChild(document.createTextNode(e.modo === "calc" ? "Preencha os campos para calcular." : (res.falta === 1 ? "Falta 1 item" : "Faltam " + res.falta + " itens") + " para o resultado."));
+  else {
+    if (res.tot != null) box.appendChild(el("span", "tot", fmt(res.tot)));
+    box.appendChild(el("span", "curta", (res.vazio ? "Nenhum critério marcado: " : "") + (res.curta || "")));
+    if (res.txt) box.appendChild(el("div", "txt", res.txt));
+  }
+  const ln = el("div"); ln.id = "escLinha"; ln.textContent = res.ok ? res.linha : ""; box.appendChild(ln);
+  ["escFicha", "escCopiar"].forEach(id => { if ($(id)) { $(id).disabled = !res.ok; } });
+  if ($("escFicha")) $("escFicha").textContent = "Enviar para a Ficha";
+  if ($("escCopiar")) $("escCopiar").textContent = "Copiar linha";
+  const rs = document.querySelector('#rol .it[data-id="' + e.id + '"] .rs');
+  if (rs) rs.textContent = Object.keys(escSel[e.id] || {}).length && res.ok ? (res.tot != null ? fmt(res.tot) + (res.curta ? " — " : "") : "") + (res.curta || "") : e.quando;
+}
+function cartaoEscala(e) {
+  const card = el("div", "card esc"), r = escResp(e);
+  card.appendChild(el("h3", null, e.nome));
+  card.appendChild(el("div", "apres", e.quando));
+  let nivelAnt = null;
+  e.itens.forEach((it, k) => {
+    if (e.modo === "regra" && e.niveis.length > 1 && it.nivel !== nivelAnt) {
+      nivelAnt = it.nivel; const n = e.niveis.filter(x => x.nivel === it.nivel)[0];
+      card.appendChild(el("div", "escNivel", n ? (n.titulo || n.curta) : it.nivel));
+    }
+    if (it.tipo === "check") {
+      const lb = el("label", "ck" + (r[k] ? " on" : "")), cb = el("input");
+      cb.type = "checkbox"; cb.checked = !!r[k];
+      cb.onchange = () => { if (cb.checked) r[k] = true; else delete r[k]; lb.className = "ck" + (cb.checked ? " on" : ""); pintarEscala(e); };
+      lb.appendChild(cb); lb.appendChild(document.createTextNode(it.rot));
+      if (e.modo === "soma") lb.appendChild(el("span", "pt", escMostraPts(it.pts)));
+      if (it.ajuda) lb.appendChild(el("div", "escAjuda", it.ajuda));
+      card.appendChild(lb);
+      return;
+    }
+    const d = el("div", "escItem");
+    d.appendChild(el("div", "escRot", it.rot + (it.un ? " (" + it.un + ")" : "")));
+    if (it.ajuda) d.appendChild(el("div", "escAjuda", it.ajuda));
+    if (it.tipo === "num") {
+      const linha = el("div", "escNum"), inp = el("input");
+      inp.type = "text"; inp.setAttribute("inputmode", "decimal"); inp.setAttribute("autocomplete", "off"); inp.setAttribute("data-id", it.id || k);
+      inp.setAttribute("aria-label", it.rot); inp.value = r[k] == null ? "" : r[k];
+      inp.oninput = () => { if (inp.value.trim()) r[k] = inp.value; else delete r[k]; pintarEscala(e); };
+      linha.appendChild(inp); d.appendChild(linha);
+    } else {
+      const atual = r[k] == null ? it.padrao : r[k], bts = [];
+      it.opcoes.forEach((o, j) => {
+        const b = el("button", "op" + (atual === j ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", atual === j ? "true" : "false");
+        if (e.modo === "soma") b.appendChild(el("span", "pt", fmt(o[1])));
+        b.appendChild(document.createTextNode(o[0]));
+        b.onclick = () => { r[k] = j; bts.forEach((x, y) => { x.className = "op" + (y === j ? " on" : ""); x.setAttribute("aria-pressed", y === j ? "true" : "false"); }); pintarEscala(e); };
+        bts.push(b); d.appendChild(b);
+      });
+    }
+    card.appendChild(d);
+  });
+  const res = el("div"); res.id = "escRes"; res.setAttribute("role", "status"); card.appendChild(res);
+  const ac = el("div", "escAcoes"), bf = el("button", "btn solid", "Enviar para a Ficha"), bc = el("button", "btn", "Copiar linha"), bl = el("button", "btn", "Limpar escala");
+  bf.id = "escFicha"; bc.id = "escCopiar"; bl.id = "escLimpar"; bf.type = bc.type = bl.type = "button";
+  bf.onclick = () => { const x = escResultado(e); if (x.ok) { enviarEscala(e, x.linha); rotuloFicha(); bf.textContent = "Enviado ✓"; } };
+  bc.onclick = () => { const x = escResultado(e); if (!x.ok) return; const t = el("textarea"); t.value = ficha.caixa ? x.linha.toLocaleUpperCase("pt-BR") : x.linha; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); copiarDe(t, bc); setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 600); };
+  bl.onclick = () => { delete escSel[e.id]; render(); };
+  if (e.itens.filter(it => it.tipo === "radio").length >= 6) {
+    const bz = el("button", "btn", "Demais itens = 0"); bz.type = "button"; bz.title = "Marca a opção de 0 ponto em todos os itens ainda sem resposta";
+    bz.onclick = () => { e.itens.forEach((it, k) => { if (it.tipo === "radio" && r[k] == null) it.opcoes.forEach((o, j) => { if (o[1] === 0 && r[k] == null) r[k] = j; }); }); render(); };
+    ac.appendChild(bz);
+  }
+  ac.appendChild(bf); ac.appendChild(bc); ac.appendChild(bl); card.appendChild(ac);
+  if (e.obs) { const o = el("div", "cuid"); o.appendChild(el("div", "rot", "Limites de uso")); o.appendChild(el("div", "obs", e.obs)); card.appendChild(o); }
+  card.appendChild(el("div", "fonte", "Fonte: " + e.fonte));
+  return card;
+}
+function renderEscalas() {
+  document.body.className = "adulto escalas";
+  const lista = $("lista"), q = semAcento($("busca").value.trim());
+  const rolAnt = listaNova || !$("rol") ? 0 : $("rol").scrollTop;
+  $("alertas").textContent = ""; lista.textContent = ""; listaNova = false;
+  const vis = ESCALAS.filter(e => (catAtual === "Todos" || e.grupo === catAtual) && casaBusca(q, e.nome + " " + e.sigla, e.grupo + " " + e.quando + " " + (e.busca || ""), ""));
+  if (!vis.length) { lista.appendChild(el("div", "card", "Nenhuma escala encontrada.")); return; }
+  const atual = vis.filter(e => e.id === selItem.esc)[0] || vis[0];
+  const md = el("div", "md"), rol = el("div"), det = el("div"); rol.id = "rol"; det.id = "det";
+  let grupo = null, linhaAtual = null;
+  vis.forEach(e => {
+    if (e.grupo !== grupo) { grupo = e.grupo; rol.appendChild(el("h2", null, grupo)); }
+    const b = el("button", "it" + (e === atual ? " on" : "")), l1 = el("span", "l1"), esq = el("span", "esq");
+    b.type = "button"; b.setAttribute("data-id", e.id); b.tabIndex = e === atual ? 0 : -1;
+    esq.appendChild(el("span", "nm", e.nome)); l1.appendChild(esq); b.appendChild(l1);
+    b.appendChild(el("span", "rs", e.quando));
+    b.onclick = () => { selItem.esc = e.id; focoNaLista = true; render(); };
+    rol.appendChild(b);
+    if (e === atual) linhaAtual = b;
+  });
+  det.appendChild(cartaoEscala(atual));
+  md.appendChild(rol);
+  if (telaEstreita()) rol.insertBefore(det, linhaAtual.nextSibling); else md.appendChild(det);
+  lista.appendChild(md);
+  rol.scrollTop = rolAnt;
+  vis.forEach(pintarEscalaLista);
+  pintarEscala(atual);
+  if (focoNaLista) { focoNaLista = false; linhaAtual.focus(); }
+}
+/* Resumo do resultado na linha da lista, para as escalas já respondidas. */
+function pintarEscalaLista(e) {
+  if (!Object.keys(escSel[e.id] || {}).length) return;
+  const rs = document.querySelector('#rol .it[data-id="' + e.id + '"] .rs'), res = escResultado(e);
+  if (rs && res.ok) rs.textContent = (res.tot != null ? fmt(res.tot) + (res.curta ? " — " : "") : "") + (res.curta || "");
+}
+
 function trocarModo(novo) {
   modoApp = novo; catAtual = "Todos"; $("busca").value = ""; listaNova = true;
   $("modoPed").className = "btn" + (novo === "ped" ? " on" : "");
   $("modoAdu").className = "btn" + (novo === "adu" ? " on" : "");
   $("modoFicha").className = "btn" + (novo === "ficha" ? " on" : "");
-  $("busca").placeholder = novo === "ped" ? "ex.: amoxicilina" : "ex.: dipirona, noradrenalina, cólica";
+  $("modoEsc").className = "btn" + (novo === "esc" ? " on" : "");
+  $("busca").placeholder = novo === "ped" ? "ex.: amoxicilina" : novo === "esc" ? "ex.: glasgow, wells, dengue" : "ex.: dipirona, noradrenalina, cólica";
   if (novo === "ficha") montarFicha(); else montarChips();
   render(); medirCabecalho(); window.scrollTo(0, 0);
 }
 $("modoPed").onclick = () => trocarModo("ped");
 $("modoAdu").onclick = () => trocarModo("adu");
 $("modoFicha").onclick = () => trocarModo("ficha");
+$("modoEsc").onclick = () => trocarModo("esc");
 
 montarChips();
 ["peso", "idade"].forEach(id => $(id).addEventListener("input", () => render()));

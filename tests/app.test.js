@@ -851,7 +851,82 @@ async function testeRevisaoE1(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias, testeMarcas, testeRevisaoE1];
+/* Aba Escalas: marcar itens, ver o resultado e enviar a linha para a Ficha. */
+async function abrirEscala(page, busca, nome) {
+  await page.fill("#busca", busca); await page.waitForTimeout(250);
+  await page.locator("#rol .it", { hasText: nome }).first().click();
+  return page.locator("#det .card.esc");
+}
+async function testeEscalas(browser) {
+  const { page, erros } = await abrir(browser, 1366);
+  await page.click("#modoEsc");
+  checa("aba Escalas abre com lista e grupos", await page.evaluate(() => /escalas/.test(document.body.className) && document.querySelectorAll("#rol .it").length >= 4 && document.querySelectorAll("#chips .chip").length >= 3), await page.evaluate(() => document.body.className + " " + document.querySelectorAll("#rol .it").length));
+  /* Glasgow: soma com opções */
+  let c = await abrirEscala(page, "glasgow", /Glasgow/);
+  checa("antes de responder, a escala pede os itens que faltam", /Faltam? \d+ ite/i.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
+  const op = async (grupo, texto) => { await c.locator(".escItem", { hasText: grupo }).locator("button.op", { hasText: texto }).first().click(); };
+  await op("Abertura ocular", "Espontânea"); await op("Resposta verbal", "Orientad"); await op("Resposta motora", "Obedece");
+  checa("Glasgow 4 + 5 + 6 = 15", (await page.locator("#escRes .tot").innerText()).trim() === "15", await page.locator("#escRes").innerText());
+  checa("linha do Glasgow com os três componentes", /^ECG 15 \(AO 4, RV 5, RM 6\)/.test(await page.locator("#escLinha").innerText()), await page.locator("#escLinha").innerText());
+  await page.click("#escFicha");
+  await op("Resposta motora", "Localiza"); await page.click("#escFicha");
+  const f1 = await page.evaluate(() => ficha.esc);
+  checa("enviar de novo troca a linha da mesma escala na Ficha", /^ECG 14 /.test(f1) && f1.split("\n").length === 1, f1);
+  await c.locator(".escItem", { hasText: "pupil" }).locator("button.op", { hasText: /Nenhuma/ }).click();
+  checa("reatividade pupilar subtrai (ECG-P)", (await page.locator("#escRes .tot").innerText()).trim() === "12", await page.locator("#escRes").innerText());
+  /* CURB-65: soma com critérios de sim/não */
+  c = await abrirEscala(page, "curb", /CURB-65/);
+  await c.locator("label.ck").nth(0).click(); await c.locator("label.ck").nth(2).click();
+  checa("CURB-65 com dois critérios = 2", (await page.locator("#escRes .tot").innerText()).trim() === "2", await page.locator("#escRes").innerText());
+  await page.click("#escFicha");
+  checa("a Ficha junta as linhas de escalas diferentes", await page.evaluate(() => ficha.esc.split("\n").length === 2 && /CURB-65 2/.test(ficha.esc)), await page.evaluate(() => ficha.esc));
+  /* PERC: regra */
+  c = await abrirEscala(page, "perc", /PERC/);
+  checa("regra sem critério marcado mostra o resultado negativo", /nenhum critério marcado/i.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
+  await c.locator("label.ck").nth(0).click();
+  const lp = await page.locator("#escLinha").innerText();
+  checa("regra com critério marcado lista o critério na linha", /^PERC: /.test(lp) && /\(.+\)/.test(lp), lp);
+  /* Cockcroft-Gault: cálculo */
+  c = await abrirEscala(page, "creatinina", /creatinina/i);
+  await c.locator("input[data-id='idade']").fill("60"); await c.locator("input[data-id='peso']").fill("70"); await c.locator("input[data-id='cr']").fill("1,0");
+  await c.locator(".escItem", { hasText: "Sexo" }).locator("button.op", { hasText: "Masculino" }).click();
+  checa("Cockcroft-Gault: 60 anos, 70 kg, creatinina 1,0, homem = 77,8 mL/min", /77,8/.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
+  await c.locator(".escItem", { hasText: "Sexo" }).locator("button.op", { hasText: "Feminino" }).click();
+  checa("Cockcroft-Gault: mulher × 0,85 = 66,1", /66,1/.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
+  /* Ficha */
+  await page.click("#modoFicha");
+  const tf = await page.evaluate(() => textoFicha());
+  checa("a ficha traz o bloco ESCORES com as linhas enviadas", /ESCORES:\n?ECG 14 .*\nCURB-65 2/.test(tf), tf);
+  page.once("dialog", d => d.accept());
+  await page.click("#novoPac");
+  checa("'Novo paciente' limpa as escalas", await page.evaluate(() => !ficha.esc && Object.keys(escSel).length === 0), await page.evaluate(() => JSON.stringify([ficha.esc, escSel])));
+  /* Integridade dos dados */
+  const d = await page.evaluate(() => {
+    const ruins = [], ids = {};
+    ESCALAS.forEach(e => {
+      if (ids[e.id]) ruins.push(e.id + ": id repetido"); ids[e.id] = 1;
+      ["id", "nome", "sigla", "grupo", "quando", "fonte"].forEach(k => { if (!e[k]) ruins.push(e.id + ": falta " + k); });
+      if (!e.itens || !e.itens.length) ruins.push(e.id + ": sem itens");
+      if (/PROVIS/i.test(JSON.stringify(e))) ruins.push(e.id + ": dado provisório, não conferido em fonte");
+      if (e.modo === "soma") {
+        let mn = 0, mx = 0;
+        e.itens.forEach(it => { if (it.tipo === "radio") { const ps = it.opcoes.map(o => o[1]); mn += Math.min.apply(null, ps); mx += Math.max.apply(null, ps); } else if (it.tipo === "check") { if (it.pts > 0) mx += it.pts; else mn += it.pts; } else ruins.push(e.id + ": tipo " + it.tipo + " em soma"); });
+        const meio = e.itens.some(it => it.tipo === "radio" ? it.opcoes.some(o => o[1] % 1 !== 0) : it.pts % 1 !== 0);
+        for (let t = mn; t <= mx; t += meio ? 0.5 : 1) if (!(e.interp || []).some(b => t >= b.min && t <= b.max)) { ruins.push(e.id + ": total " + t + " sem interpretação"); break; }
+      } else if (e.modo === "regra") {
+        if (!e.negativo || !e.niveis || !e.niveis.length) ruins.push(e.id + ": regra sem níveis ou negativo");
+        e.itens.forEach(it => { if (it.tipo !== "check") ruins.push(e.id + ": regra com item " + it.tipo); else if (e.niveis.length > 1 && !e.niveis.some(n => n.nivel === it.nivel)) ruins.push(e.id + ": item sem nível — " + it.rot); });
+      } else if (e.modo === "calc") { if (typeof CALC_ESC[e.id] !== "function") ruins.push(e.id + ": sem função de cálculo"); }
+      else ruins.push(e.id + ": modo " + e.modo);
+    });
+    return { n: ESCALAS.length, ruins: ruins };
+  });
+  checa("dados das escalas íntegros (campos, níveis e interpretação para todo total possível)", d.ruins.length === 0 && d.n >= 4, d.n + " escalas; " + d.ruins.slice(0, 6).join(" | "));
+  checa("escalas sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias, testeMarcas, testeRevisaoE1, testeEscalas];
 
 (async () => {
   const browser = await chromium.launch();
