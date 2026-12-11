@@ -893,6 +893,17 @@ async function testeEscalas(browser) {
   checa("Cockcroft-Gault: 60 anos, 70 kg, creatinina 1,0, homem = 77,8 mL/min", /77,8/.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
   await c.locator(".escItem", { hasText: "Sexo" }).locator("button.op", { hasText: "Feminino" }).click();
   checa("Cockcroft-Gault: mulher × 0,85 = 66,1", /66,1/.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
+  /* CKD-EPI 2021 e Parkland */
+  const k = await page.evaluate(() => {
+    const e = id => ESCALAS.filter(x => x.id === id)[0];
+    const ckd = (cr, idade, sexo) => { const r = CALC_ESC.ckd_epi_2021({ cr: cr, idade: idade, sexo: sexo }, e("ckd_epi_2021")); return r ? r.tot + " " + r.curta : null; };
+    const pk = CALC_ESC.parkland({ peso: 100, scq: 50, coef: 4, horas: null, infundido: null }, e("parkland"));
+    const pk2 = CALC_ESC.parkland({ peso: 70, scq: 30, coef: 2, horas: 2, infundido: 500 }, e("parkland"));
+    return { h: ckd(1, 60, 0), m: ckd(1, 60, 1), baixo: ckd(2.5, 75, 0), invalido: ckd(0, 60, 0), pk: pk.linha, pk2: pk2.linha, pkRuim: CALC_ESC.parkland({ peso: 70, scq: 130, coef: 4 }, e("parkland")) };
+  });
+  checa("CKD-EPI 2021: homem 60 anos Cr 1,0 = 86 (G2); mulher = 65 (G2); homem 75 anos Cr 2,5 = 26 (G4)", /^86 G2/.test(k.h) && /^65 G2/.test(k.m) && /^26 G4/.test(k.baixo) && k.invalido === null, JSON.stringify(k));
+  checa("Parkland 4 mL: 100 kg, 50% = 20.000 mL; 10.000 nas primeiras 8 h (1.250 mL/h) e 10.000 nas 16 h seguintes (625 mL/h)", /20\.000 mL/.test(k.pk) && /10\.000 mL nas primeiras 8 h \(1\.250 mL\/h\)/.test(k.pk) && /16 h seguintes \(625 mL\/h\)/.test(k.pk), k.pk);
+  checa("Parkland com 2 h decorridas e 500 mL já feitos: (2.100 − 500) ÷ 6 h = 267 mL/h; SCQ inválida não calcula", /4\.200 mL/.test(k.pk2) && /267 mL\/h/.test(k.pk2) && !k.pkRuim, JSON.stringify([k.pk2, k.pkRuim]));
   /* Ficha */
   await page.click("#modoFicha");
   const tf = await page.evaluate(() => textoFicha());
