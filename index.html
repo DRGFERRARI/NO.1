@@ -3280,7 +3280,13 @@ function casaBusca(q, nome, resto) {
   const n = semAcento(nome), r = " " + semAcento(resto || "").replace(/[^a-z0-9,.%]+/g, " ");
   return termos.every(t => n.indexOf(t) >= 0 || r.indexOf(" " + t) >= 0);
 }
-const textoItem = m => (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ");
+/* Nomes comerciais por item, só para a busca e para a linha "Nomes comerciais" do cartão:
+   nunca entram na conduta nem na receita, que seguem pelo nome genérico. */
+/* MARCAS-INICIO */
+const MARCAS = {};
+/* MARCAS-FIM */
+const marcasDe = m => MARCAS[m.nome] || [];
+const textoItem = m => (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ") + " " + marcasDe(m).join(" ");
 function contaSel() { return Object.keys(selecionados).length; }
 
 function lerEntradas() {
@@ -3386,6 +3392,7 @@ function cartao(m0, w, i, pesoOk) {
     card.appendChild(seletor(m0.aps.map(a => a.rot), apSel[chave(m)] || 0, "Apresentação de " + m.nome, k => { apSel[chave(m)] = k; if (modoApp === "ped") durSel[m.nome] = 0; render(); }));
     if (r) card.appendChild(el("div", "apres", r));
   } else card.appendChild(el("div", "apres", m.apres + (r ? " — " + r : "")));
+  if (marcasDe(m0).length) card.appendChild(el("div", "apres marcas", "Nomes comerciais: " + marcasDe(m0).join(", ") + "."));
 
   if (m.ind) { const d = el("div", "obs ind"); d.appendChild(el("strong", null, "Indicação: ")); d.appendChild(document.createTextNode(m.ind)); card.appendChild(d); }
   if (m.fx) {

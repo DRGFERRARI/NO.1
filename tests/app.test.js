@@ -715,7 +715,32 @@ async function testePendencias(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias];
+async function testeMarcas(browser) {
+  const { page, erros } = await abrir(browser, 1366);
+  await page.click("#modoAdu");
+  await page.fill("#busca", "profenid"); await page.waitForTimeout(300);
+  const rol = await page.locator("#rol").innerText();
+  checa("busca por nome comercial no Adulto: profenid acha o cetoprofeno", /Cetoprofeno/.test(rol), rol.slice(0, 200));
+  const det = await page.locator("#det").innerText();
+  checa("o cartão mostra os nomes comerciais", /Nomes comerciais:.*Profenid/i.test(det), det.slice(0, 300));
+  await page.fill("#busca", ""); await page.click("#modoPed");
+  await page.fill("#busca", "novalgina"); await page.waitForTimeout(300);
+  const rolP = await page.locator("#rol").innerText();
+  checa("busca por nome comercial na Pediatria: novalgina acha a dipirona", /Dipirona/.test(rolP), rolP.slice(0, 200));
+  const d = await page.evaluate(() => {
+    const nomes = {}; MEDS.concat(ADULTO).forEach(m => { nomes[m.nome] = 1; });
+    const orfas = Object.keys(MARCAS).filter(k => !nomes[k]);
+    const ruins = []; Object.keys(MARCAS).forEach(k => MARCAS[k].forEach(x => { if (typeof x !== "string" || x.length < 3 || x.length > 40 || /[<>"]/.test(x)) ruins.push(k + ": " + x); }));
+    return { n: Object.keys(MARCAS).length, orfas: orfas, ruins: ruins, ficha: buscarPS("profenid", 70).map(x => x.item) };
+  });
+  checa("toda chave de marca corresponde a um item do aplicativo", d.orfas.length === 0 && d.n > 100, d.n + " chaves; órfãs: " + d.orfas.slice(0, 5).join(", "));
+  checa("marcas bem formadas", d.ruins.length === 0, d.ruins.slice(0, 5).join(" | "));
+  checa("a busca da Ficha também aceita nome comercial", d.ficha.some(x => /Cetoprofeno/.test(x)), d.ficha.join(", "));
+  checa("marcas sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias, testeMarcas];
 
 (async () => {
   const browser = await chromium.launch();
