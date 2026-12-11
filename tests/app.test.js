@@ -727,8 +727,16 @@ async function testeMarcas(browser) {
   await page.fill("#busca", "novalgina"); await page.waitForTimeout(300);
   const rolP = await page.locator("#rol").innerText();
   checa("busca por nome comercial na Pediatria: novalgina acha a dipirona", /Dipirona/.test(rolP), rolP.slice(0, 200));
+  await page.fill("#busca", "nebacetin"); await page.waitForTimeout(300);
+  const detT = await page.locator("#det").innerText();
+  checa("nome comercial acha também os tópicos da Pediatria", /Neomicina \+ bacitracina/.test(detT) && /Nebacetin/.test(detT) && !/Permetrina/.test(detT), detT.slice(0, 200));
+  await page.fill("#busca", ""); await page.click("#modoAdu");
+  await page.fill("#busca", "haldol"); await page.waitForTimeout(300);
+  const nHal = await page.locator("#rol .it").count();
+  await page.fill("#busca", "haldol decanoato"); await page.waitForTimeout(300);
+  checa("apresentação de depósito que não está no aplicativo não é confundida", nHal >= 1 && (await page.locator("#rol .it").count()) === 0, "haldol: " + nHal);
   const d = await page.evaluate(() => {
-    const nomes = {}; MEDS.concat(ADULTO).forEach(m => { nomes[m.nome] = 1; });
+    const nomes = {}; MEDS.concat(ADULTO).forEach(m => { nomes[m.nome] = 1; }); TOPICOS.forEach(t => { nomes[t[0]] = 1; });
     const orfas = Object.keys(MARCAS).filter(k => !nomes[k]);
     const ruins = []; Object.keys(MARCAS).forEach(k => MARCAS[k].forEach(x => { if (typeof x !== "string" || x.length < 3 || x.length > 40 || /[<>"]/.test(x)) ruins.push(k + ": " + x); }));
     return { n: Object.keys(MARCAS).length, orfas: orfas, ruins: ruins, ficha: buscarPS("profenid", 70).map(x => x.item) };

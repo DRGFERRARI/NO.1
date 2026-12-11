@@ -1,0 +1,2034 @@
+{
+ "Dipirona oral": [
+  {
+   "marca": "Novalgina",
+   "fonte": "https://consultaremedios.com.br/novalgina-solucao-oral/bula"
+  },
+  {
+   "marca": "Anador",
+   "fonte": "https://consultaremedios.com.br/anador/bula"
+  },
+  {
+   "marca": "Magnopyrol",
+   "fonte": "https://consultaremedios.com.br/magnopyrol/bula"
+  },
+  {
+   "marca": "Maxalgina",
+   "fonte": "https://consultaremedios.com.br/maxalgina-solucao-oral/bula"
+  }
+ ],
+ "Dipirona injetável": [
+  {
+   "marca": "Novalgina",
+   "fonte": "https://consultaremedios.com.br/novalgina-injetavel/bula"
+  }
+ ],
+ "Paracetamol": [
+  {
+   "marca": "Tylenol",
+   "fonte": "https://consultaremedios.com.br/tylenol/bula"
+  },
+  {
+   "marca": "Dôrico",
+   "fonte": "https://consultaremedios.com.br/dorico/bula"
+  }
+ ],
+ "Ibuprofeno": [
+  {
+   "marca": "Alivium",
+   "fonte": "https://consultaremedios.com.br/alivium/bula"
+  },
+  {
+   "marca": "Advil",
+   "fonte": "https://consultaremedios.com.br/advil-400mg/bula"
+  },
+  {
+   "marca": "Ibupril",
+   "fonte": "https://consultaremedios.com.br/ibupril-comprimido/bula"
+  },
+  {
+   "marca": "Buscofem",
+   "fonte": "https://consultaremedios.com.br/buscofem/bula"
+  }
+ ],
+ "Morfina": [
+  {
+   "marca": "Dimorf",
+   "fonte": "https://consultaremedios.com.br/dimorf-injetavel/bula"
+  }
+ ],
+ "Amoxicilina — dose padrão": [
+  {
+   "marca": "Amoxil",
+   "fonte": "https://consultaremedios.com.br/amoxil/bula"
+  },
+  {
+   "marca": "Novocilin",
+   "fonte": "https://consultaremedios.com.br/novocilin-comprimido/bula"
+  },
+  {
+   "marca": "Velamox",
+   "fonte": "https://consultaremedios.com.br/velamox/bula"
+  }
+ ],
+ "Amoxicilina — dose alta": [
+  {
+   "marca": "Amoxil",
+   "fonte": "https://consultaremedios.com.br/amoxil/bula"
+  },
+  {
+   "marca": "Novocilin",
+   "fonte": "https://consultaremedios.com.br/novocilin-comprimido/bula"
+  },
+  {
+   "marca": "Velamox",
+   "fonte": "https://consultaremedios.com.br/velamox/bula"
+  }
+ ],
+ "Amoxicilina + clavulanato": [
+  {
+   "marca": "Clavulin",
+   "fonte": "https://consultaremedios.com.br/clavulin/bula"
+  },
+  {
+   "marca": "Novamox 2X",
+   "fonte": "https://consultaremedios.com.br/novamox-2x/bula"
+  },
+  {
+   "marca": "Sigma-Clav",
+   "fonte": "https://consultaremedios.com.br/sigma-clav/bula"
+  }
+ ],
+ "Cefalexina": [
+  {
+   "marca": "Keflex",
+   "fonte": "https://consultaremedios.com.br/keflex/bula"
+  }
+ ],
+ "Azitromicina": [
+  {
+   "marca": "Zitromax",
+   "fonte": "https://consultaremedios.com.br/zitromax/bula"
+  },
+  {
+   "marca": "Astro",
+   "fonte": "https://consultaremedios.com.br/astro/bula"
+  },
+  {
+   "marca": "Azi",
+   "fonte": "https://consultaremedios.com.br/azi-suspensao-oral/bula"
+  },
+  {
+   "marca": "Selimax",
+   "fonte": "https://consultaremedios.com.br/selimax/bula"
+  }
+ ],
+ "Sulfametoxazol + trimetoprima": [
+  {
+   "marca": "Bactrim",
+   "fonte": "https://consultaremedios.com.br/bactrim/bula"
+  }
+ ],
+ "Claritromicina": [
+  {
+   "marca": "Klaricid",
+   "fonte": "https://consultaremedios.com.br/klaricid/bula"
+  }
+ ],
+ "Metronidazol — giardíase": [
+  {
+   "marca": "Flagyl",
+   "fonte": "https://consultaremedios.com.br/flagyl-pediatrico/bula"
+  }
+ ],
+ "Metronidazol — amebíase": [
+  {
+   "marca": "Flagyl",
+   "fonte": "https://consultaremedios.com.br/flagyl-pediatrico/bula"
+  }
+ ],
+ "Penicilina benzatina": [
+  {
+   "marca": "Benzetacil",
+   "fonte": "https://consultaremedios.com.br/benzetacil/bula"
+  },
+  {
+   "marca": "Bepeben",
+   "fonte": "https://consultaremedios.com.br/bepeben/bula"
+  }
+ ],
+ "Ceftriaxona — dose padrão": [
+  {
+   "marca": "Rocefin",
+   "fonte": "https://consultaremedios.com.br/rocefin-im/bula"
+  },
+  {
+   "marca": "Triaxin",
+   "fonte": "https://consultaremedios.com.br/triaxin/bula"
+  }
+ ],
+ "Ceftriaxona — meningite / infecção grave": [
+  {
+   "marca": "Rocefin",
+   "fonte": "https://consultaremedios.com.br/rocefin-iv/bula"
+  }
+ ],
+ "Ampicilina": [
+  {
+   "marca": "Amplacilina",
+   "fonte": "https://consultaremedios.com.br/amplacilina/bula"
+  },
+  {
+   "marca": "Cilinon",
+   "fonte": "https://consultaremedios.com.br/cilinon/bula"
+  }
+ ],
+ "Oxacilina": [
+  {
+   "marca": "Oxanon",
+   "fonte": "https://consultaremedios.com.br/oxanon/bula"
+  }
+ ],
+ "Gentamicina": [
+  {
+   "marca": "Garamicina",
+   "fonte": "https://consultaremedios.com.br/garamicina-injetavel/bula"
+  }
+ ],
+ "Penicilina cristalina": [
+  {
+   "marca": "Aricilina",
+   "fonte": "https://consultaremedios.com.br/aricilina/bula"
+  }
+ ],
+ "Dexclorfeniramina": [
+  {
+   "marca": "Polaramine",
+   "fonte": "https://consultaremedios.com.br/polaramine/bula"
+  },
+  {
+   "marca": "Histamin",
+   "fonte": "https://consultaremedios.com.br/histamin/bula"
+  }
+ ],
+ "Loratadina": [
+  {
+   "marca": "Claritin",
+   "fonte": "https://consultaremedios.com.br/claritin/bula"
+  },
+  {
+   "marca": "Loralerg",
+   "fonte": "https://consultaremedios.com.br/loralerg/bula"
+  },
+  {
+   "marca": "Histadin",
+   "fonte": "https://consultaremedios.com.br/histadin/bula"
+  }
+ ],
+ "Hidroxizina": [
+  {
+   "marca": "Hixizine",
+   "fonte": "https://consultaremedios.com.br/hixizine/bula"
+  },
+  {
+   "marca": "Pergo",
+   "fonte": "https://consultaremedios.com.br/pergo/bula"
+  },
+  {
+   "marca": "Prurizin",
+   "fonte": "https://consultaremedios.com.br/prurizin/bula"
+  }
+ ],
+ "Prometazina": [
+  {
+   "marca": "Fenergan",
+   "fonte": "https://consultaremedios.com.br/fenergan-injetavel/bula"
+  },
+  {
+   "marca": "Pamergan",
+   "fonte": "https://consultaremedios.com.br/pamergan/bula"
+  }
+ ],
+ "Dexclorfeniramina + betametasona": [
+  {
+   "marca": "Celestamine",
+   "fonte": "https://consultaremedios.com.br/celestamine/bula"
+  },
+  {
+   "marca": "Koide D",
+   "fonte": "https://consultaremedios.com.br/koide-d/bula"
+  }
+ ],
+ "Ondansetrona injetável": [
+  {
+   "marca": "Vonau",
+   "fonte": "https://consultaremedios.com.br/vonau/bula"
+  },
+  {
+   "marca": "Nausedron",
+   "fonte": "https://consultaremedios.com.br/nausedron-injetavel/bula"
+  },
+  {
+   "marca": "Zofran",
+   "fonte": "https://consultaremedios.com.br/zofran/bula"
+  },
+  {
+   "marca": "Ontrax",
+   "fonte": "https://consultaremedios.com.br/ontrax/bula"
+  }
+ ],
+ "Ondansetrona oral": [
+  {
+   "marca": "Vonau Flash",
+   "fonte": "https://consultaremedios.com.br/vonau-flash/bula"
+  },
+  {
+   "marca": "Enavo ODT",
+   "fonte": "https://consultaremedios.com.br/enavo-odt/bula"
+  },
+  {
+   "marca": "Nausedron",
+   "fonte": "https://consultaremedios.com.br/nausedron-comprimido/bula"
+  }
+ ],
+ "Bromoprida oral": [
+  {
+   "marca": "Digesan",
+   "fonte": "https://consultaremedios.com.br/digesan/bula"
+  },
+  {
+   "marca": "Plamet",
+   "fonte": "https://consultaremedios.com.br/plamet/bula"
+  }
+ ],
+ "Bromoprida injetável": [
+  {
+   "marca": "Plamet",
+   "fonte": "https://consultaremedios.com.br/plamet/bula"
+  },
+  {
+   "marca": "Digesan",
+   "fonte": "https://consultaremedios.com.br/digesan/bula"
+  }
+ ],
+ "Metoclopramida injetável": [
+  {
+   "marca": "Plasil",
+   "fonte": "https://consultaremedios.com.br/plasil/bula"
+  }
+ ],
+ "Dimenidrinato gotas": [
+  {
+   "marca": "Dramin B6",
+   "fonte": "https://consultaremedios.com.br/dramin-b6/bula"
+  }
+ ],
+ "Dimenidrinato injetável (DL)": [
+  {
+   "marca": "Dramin B6 DL",
+   "fonte": "https://consultaremedios.com.br/dramin-b6-dl/bula"
+  }
+ ],
+ "Prednisolona / prednisona": [
+  {
+   "marca": "Prelone",
+   "fonte": "https://consultaremedios.com.br/prelone-solucao-oral/bula"
+  },
+  {
+   "marca": "Predsim",
+   "fonte": "https://consultaremedios.com.br/predsim-comprimido/bula"
+  },
+  {
+   "marca": "Meticorten",
+   "fonte": "https://consultaremedios.com.br/meticorten/bula"
+  }
+ ],
+ "Dexametasona — crupe": [
+  {
+   "marca": "Decadron",
+   "fonte": "https://consultaremedios.com.br/decadron/bula"
+  }
+ ],
+ "Hidrocortisona": [
+  {
+   "marca": "Solu-Cortef",
+   "fonte": "https://consultaremedios.com.br/solu-cortef/bula"
+  },
+  {
+   "marca": "Cortisonal",
+   "fonte": "https://consultaremedios.com.br/cortisonal-injetavel/bula"
+  }
+ ],
+ "Salbutamol spray — crise": [
+  {
+   "marca": "Aerolin",
+   "fonte": "https://consultaremedios.com.br/aerolin/bula"
+  },
+  {
+   "marca": "Aerogold",
+   "fonte": "https://consultaremedios.com.br/aerogold/bula"
+  },
+  {
+   "marca": "Aerodini",
+   "fonte": "https://consultaremedios.com.br/aerodini/bula"
+  }
+ ],
+ "Salbutamol nebulização": [
+  {
+   "marca": "Aerolin",
+   "fonte": "https://consultaremedios.com.br/aerolin-para-nebulizacao/bula"
+  }
+ ],
+ "Fenoterol nebulização": [
+  {
+   "marca": "Berotec",
+   "fonte": "https://consultaremedios.com.br/berotec/bula"
+  }
+ ],
+ "Ipratrópio": [
+  {
+   "marca": "Atrovent",
+   "fonte": "https://consultaremedios.com.br/atrovent/bula"
+  },
+  {
+   "marca": "Ipraneo",
+   "fonte": "https://consultaremedios.com.br/ipraneo/bula"
+  }
+ ],
+ "Acetilcisteína": [
+  {
+   "marca": "Fluimucil",
+   "fonte": "https://consultaremedios.com.br/fluimucil/bula"
+  },
+  {
+   "marca": "Aires",
+   "fonte": "https://consultaremedios.com.br/aires/bula"
+  },
+  {
+   "marca": "Flucistein",
+   "fonte": "https://consultaremedios.com.br/flucistein/bula"
+  }
+ ],
+ "Acebrofilina": [
+  {
+   "marca": "Brondilat",
+   "fonte": "https://consultaremedios.com.br/brondilat/bula"
+  },
+  {
+   "marca": "Filinar",
+   "fonte": "https://consultaremedios.com.br/filinar/bula"
+  }
+ ],
+ "Budesonida spray nasal": [
+  {
+   "marca": "Budecort Aqua",
+   "fonte": "https://consultaremedios.com.br/budecort-aqua/bula"
+  },
+  {
+   "marca": "Busonid",
+   "fonte": "https://consultaremedios.com.br/busonid/bula"
+  },
+  {
+   "marca": "Noex",
+   "fonte": "https://consultaremedios.com.br/noex/bula"
+  }
+ ],
+ "Diazepam — crise convulsiva": [
+  {
+   "marca": "Compaz",
+   "fonte": "https://consultaremedios.com.br/compaz-injetavel/bula"
+  }
+ ],
+ "Diazepam — via retal": [
+  {
+   "marca": "Compaz",
+   "fonte": "https://consultaremedios.com.br/compaz-injetavel/bula"
+  }
+ ],
+ "Midazolam — crise convulsiva": [
+  {
+   "marca": "Dormonid",
+   "fonte": "https://consultaremedios.com.br/dormonid-injetavel/bula"
+  },
+  {
+   "marca": "Dormire",
+   "fonte": "https://consultaremedios.com.br/dormire-injetavel/bula"
+  },
+  {
+   "marca": "Dormium",
+   "fonte": "https://consultaremedios.com.br/dormium-injetavel/bula"
+  }
+ ],
+ "Fenitoína — ataque": [
+  {
+   "marca": "Hidantal",
+   "fonte": "https://consultaremedios.com.br/hidantal-injetavel/bula"
+  },
+  {
+   "marca": "Fenital",
+   "fonte": "https://consultaremedios.com.br/fenital-injetavel/bula"
+  }
+ ],
+ "Fenobarbital — ataque": [
+  {
+   "marca": "Fenocris",
+   "fonte": "https://consultaremedios.com.br/fenocris-injetavel/bula"
+  }
+ ],
+ "Zinco": [
+  {
+   "marca": "Unizinco",
+   "fonte": "https://consultaremedios.com.br/unizinco/bula"
+  }
+ ],
+ "Oseltamivir": [
+  {
+   "marca": "Tamiflu",
+   "fonte": "https://consultaremedios.com.br/tamiflu/bula"
+  }
+ ],
+ "Lactulose": [
+  {
+   "marca": "Lactulona",
+   "fonte": "https://consultaremedios.com.br/lactulona/bula"
+  },
+  {
+   "marca": "Duphalac",
+   "fonte": "https://consultaremedios.com.br/duphalac/bula"
+  },
+  {
+   "marca": "Pentalac",
+   "fonte": "https://consultaremedios.com.br/pentalac/bula"
+  }
+ ],
+ "Ivermectina": [
+  {
+   "marca": "Revectina",
+   "fonte": "https://consultaremedios.com.br/revectina/bula"
+  },
+  {
+   "marca": "Ivermec",
+   "fonte": "https://consultaremedios.com.br/ivermec/bula"
+  },
+  {
+   "marca": "Leverctin",
+   "fonte": "https://consultaremedios.com.br/leverctin/bula"
+  }
+ ],
+ "Albendazol": [
+  {
+   "marca": "Zentel",
+   "fonte": "https://consultaremedios.com.br/zentel/bula"
+  },
+  {
+   "marca": "Zolben",
+   "fonte": "https://consultaremedios.com.br/zolben/bula"
+  },
+  {
+   "marca": "Parasin",
+   "fonte": "https://consultaremedios.com.br/parasin/bula"
+  }
+ ],
+ "Nistatina suspensão oral": [
+  {
+   "marca": "Canditrat",
+   "fonte": "https://consultaremedios.com.br/canditrat-suspensao-oral/bula"
+  }
+ ],
+ "Amiodarona — PCR": [
+  {
+   "marca": "Atlansil",
+   "fonte": "https://consultaremedios.com.br/atlansil/bula"
+  }
+ ],
+ "Amiodarona — taquiarritmia com pulso": [
+  {
+   "marca": "Atlansil",
+   "fonte": "https://consultaremedios.com.br/atlansil/bula"
+  }
+ ],
+ "Adenosina": [
+  {
+   "marca": "Adenocard",
+   "fonte": "https://consultaremedios.com.br/adenocard/bula"
+  }
+ ],
+ "Metoprolol injetável": [
+  {
+   "marca": "Seloken",
+   "fonte": "https://consultaremedios.com.br/seloken-injetavel/bula"
+  }
+ ],
+ "Verapamil injetável": [
+  {
+   "marca": "Vasoton",
+   "fonte": "https://consultaremedios.com.br/vasoton/bula"
+  }
+ ],
+ "Deslanosídeo": [
+  {
+   "marca": "Deslanol",
+   "fonte": "https://consultaremedios.com.br/deslanol/bula"
+  }
+ ],
+ "Noradrenalina": [
+  {
+   "marca": "Hyponor",
+   "fonte": "https://consultaremedios.com.br/hyponor/bula"
+  }
+ ],
+ "Vasopressina": [
+  {
+   "marca": "Encrise",
+   "fonte": "https://consultaremedios.com.br/encrise/bula"
+  }
+ ],
+ "Dopamina": [
+  {
+   "marca": "Dopacris",
+   "fonte": "https://consultaremedios.com.br/dopacris/bula"
+  }
+ ],
+ "Dobutamina": [
+  {
+   "marca": "Dobtan",
+   "fonte": "https://consultaremedios.com.br/dobtan/bula"
+  }
+ ],
+ "Nitroglicerina": [
+  {
+   "marca": "Tridil",
+   "fonte": "https://consultaremedios.com.br/tridil/bula"
+  }
+ ],
+ "Nitroprussiato de sódio": [
+  {
+   "marca": "Nipride",
+   "fonte": "https://consultaremedios.com.br/nipride/bula"
+  },
+  {
+   "marca": "Nitroprus",
+   "fonte": "https://consultaremedios.com.br/nitroprus/bula"
+  }
+ ],
+ "Esmolol": [
+  {
+   "marca": "Brevibloc",
+   "fonte": "https://consultaremedios.com.br/brevibloc/bula"
+  }
+ ],
+ "Hidralazina injetável": [
+  {
+   "marca": "Nepresol",
+   "fonte": "https://consultaremedios.com.br/nepresol/bula"
+  }
+ ],
+ "Fentanil": [
+  {
+   "marca": "Fentanest",
+   "fonte": "https://consultaremedios.com.br/fentanest/bula"
+  }
+ ],
+ "Etomidato": [
+  {
+   "marca": "Hypnomidate",
+   "fonte": "https://consultaremedios.com.br/hypnomidate/bula"
+  }
+ ],
+ "Cetamina": [
+  {
+   "marca": "Ketamin",
+   "fonte": "https://consultaremedios.com.br/ketamin/bula"
+  }
+ ],
+ "Propofol": [
+  {
+   "marca": "Diprivan",
+   "fonte": "https://consultaremedios.com.br/diprivan/bula"
+  },
+  {
+   "marca": "Propovan",
+   "fonte": "https://consultaremedios.com.br/propovan/bula"
+  }
+ ],
+ "Midazolam": [
+  {
+   "marca": "Dormonid",
+   "fonte": "https://consultaremedios.com.br/dormonid-injetavel/bula"
+  },
+  {
+   "marca": "Dormire",
+   "fonte": "https://consultaremedios.com.br/dormire-injetavel/bula"
+  },
+  {
+   "marca": "Dormium",
+   "fonte": "https://consultaremedios.com.br/dormium-injetavel/bula"
+  }
+ ],
+ "Succinilcolina (suxametônio)": [
+  {
+   "marca": "Succitrat",
+   "fonte": "https://consultaremedios.com.br/succitrat/bula"
+  }
+ ],
+ "Rocurônio": [
+  {
+   "marca": "Esmeron",
+   "fonte": "https://consultaremedios.com.br/esmeron/bula"
+  },
+  {
+   "marca": "Rocuron",
+   "fonte": "https://consultaremedios.com.br/rocuron/bula"
+  }
+ ],
+ "Dexmedetomidina": [
+  {
+   "marca": "Precedex",
+   "fonte": "https://consultaremedios.com.br/precedex/bula"
+  }
+ ],
+ "Tramadol": [
+  {
+   "marca": "Tramal",
+   "fonte": "https://consultaremedios.com.br/tramal/bula"
+  },
+  {
+   "marca": "Tramadon",
+   "fonte": "https://consultaremedios.com.br/tramadon/bula"
+  }
+ ],
+ "Cetoprofeno injetável": [
+  {
+   "marca": "Profenid",
+   "fonte": "https://consultaremedios.com.br/profenid/bula"
+  },
+  {
+   "marca": "Artrinid",
+   "fonte": "https://consultaremedios.com.br/artrinid/bula"
+  }
+ ],
+ "Escopolamina (hioscina)": [
+  {
+   "marca": "Buscopan",
+   "fonte": "https://consultaremedios.com.br/buscopan-injetavel/bula"
+  },
+  {
+   "marca": "Buscopan Composto",
+   "fonte": "https://consultaremedios.com.br/buscopan-composto-injetavel/bula"
+  }
+ ],
+ "Ondansetrona": [
+  {
+   "marca": "Vonau",
+   "fonte": "https://consultaremedios.com.br/vonau/bula"
+  },
+  {
+   "marca": "Nausedron",
+   "fonte": "https://consultaremedios.com.br/nausedron-injetavel/bula"
+  },
+  {
+   "marca": "Zofran",
+   "fonte": "https://consultaremedios.com.br/zofran/bula"
+  },
+  {
+   "marca": "Ontrax",
+   "fonte": "https://consultaremedios.com.br/ontrax/bula"
+  }
+ ],
+ "Metoclopramida": [
+  {
+   "marca": "Plasil",
+   "fonte": "https://consultaremedios.com.br/plasil/bula"
+  }
+ ],
+ "Bromoprida": [
+  {
+   "marca": "Plamet",
+   "fonte": "https://consultaremedios.com.br/plamet/bula"
+  },
+  {
+   "marca": "Digesan",
+   "fonte": "https://consultaremedios.com.br/digesan/bula"
+  }
+ ],
+ "AAS": [
+  {
+   "marca": "Aspirina Prevent",
+   "fonte": "https://consultaremedios.com.br/aspirina-prevent/bula"
+  },
+  {
+   "marca": "Aspirina",
+   "fonte": "https://consultaremedios.com.br/aspirina/bula"
+  }
+ ],
+ "Clopidogrel": [
+  {
+   "marca": "Plavix",
+   "fonte": "https://consultaremedios.com.br/plavix/bula"
+  }
+ ],
+ "Enoxaparina": [
+  {
+   "marca": "Clexane",
+   "fonte": "https://consultaremedios.com.br/clexane/bula"
+  },
+  {
+   "marca": "Versa",
+   "fonte": "https://consultaremedios.com.br/versa/bula"
+  },
+  {
+   "marca": "Enoxalow",
+   "fonte": "https://consultaremedios.com.br/enoxalow/bula"
+  }
+ ],
+ "Heparina não fracionada": [
+  {
+   "marca": "Hemofol",
+   "fonte": "https://consultaremedios.com.br/hemofol/bula"
+  },
+  {
+   "marca": "Hepamax-S",
+   "fonte": "https://consultaremedios.com.br/hepamax-s/bula"
+  }
+ ],
+ "Alteplase — IAM com supra": [
+  {
+   "marca": "Actilyse",
+   "fonte": "https://consultaremedios.com.br/actilyse/bula"
+  }
+ ],
+ "Alteplase — TEP": [
+  {
+   "marca": "Actilyse",
+   "fonte": "https://consultaremedios.com.br/actilyse/bula"
+  }
+ ],
+ "Tenecteplase — IAM com supra": [
+  {
+   "marca": "Metalyse",
+   "fonte": "https://consultaremedios.com.br/metalyse/bula"
+  }
+ ],
+ "Furosemida": [
+  {
+   "marca": "Lasix",
+   "fonte": "https://consultaremedios.com.br/lasix/bula"
+  }
+ ],
+ "Dinitrato de isossorbida sublingual": [
+  {
+   "marca": "Isordil",
+   "fonte": "https://consultaremedios.com.br/isordil/bula"
+  }
+ ],
+ "Captopril": [
+  {
+   "marca": "Capoten",
+   "fonte": "https://consultaremedios.com.br/capoten/bula"
+  }
+ ],
+ "Alteplase — AVC isquêmico": [
+  {
+   "marca": "Actilyse",
+   "fonte": "https://consultaremedios.com.br/actilyse/bula"
+  }
+ ],
+ "Midazolam IM — crise convulsiva": [
+  {
+   "marca": "Dormonid",
+   "fonte": "https://consultaremedios.com.br/dormonid-injetavel/bula"
+  },
+  {
+   "marca": "Dormire",
+   "fonte": "https://consultaremedios.com.br/dormire-injetavel/bula"
+  },
+  {
+   "marca": "Dormium",
+   "fonte": "https://consultaremedios.com.br/dormium-injetavel/bula"
+  }
+ ],
+ "Fenitoína": [
+  {
+   "marca": "Hidantal",
+   "fonte": "https://consultaremedios.com.br/hidantal-injetavel/bula"
+  },
+  {
+   "marca": "Fenital",
+   "fonte": "https://consultaremedios.com.br/fenital-injetavel/bula"
+  }
+ ],
+ "Fenobarbital": [
+  {
+   "marca": "Fenocris",
+   "fonte": "https://consultaremedios.com.br/fenocris-injetavel/bula"
+  }
+ ],
+ "Haloperidol": [
+  {
+   "marca": "Haldol",
+   "fonte": "https://consultaremedios.com.br/haldol/bula"
+  },
+  {
+   "marca": "Halo",
+   "fonte": "https://consultaremedios.com.br/halo/bula"
+  }
+ ],
+ "Dexametasona injetável": [
+  {
+   "marca": "Decadron",
+   "fonte": "https://consultaremedios.com.br/decadron-injetavel/bula"
+  }
+ ],
+ "Salbutamol": [
+  {
+   "marca": "Aerolin",
+   "fonte": "https://consultaremedios.com.br/aerolin/bula"
+  },
+  {
+   "marca": "Aerogold",
+   "fonte": "https://consultaremedios.com.br/aerogold/bula"
+  },
+  {
+   "marca": "Aerodini",
+   "fonte": "https://consultaremedios.com.br/aerodini/bula"
+  }
+ ],
+ "Metilprednisolona": [
+  {
+   "marca": "Solu-Medrol",
+   "fonte": "https://consultaremedios.com.br/solu-medrol/bula"
+  },
+  {
+   "marca": "Solupren",
+   "fonte": "https://consultaremedios.com.br/solupren/bula"
+  }
+ ],
+ "Prednisona": [
+  {
+   "marca": "Meticorten",
+   "fonte": "https://consultaremedios.com.br/meticorten/bula"
+  }
+ ],
+ "Insulina regular — hipercalemia": [
+  {
+   "marca": "Humulin R",
+   "fonte": "https://consultaremedios.com.br/humulin-r/bula"
+  },
+  {
+   "marca": "Novolin R",
+   "fonte": "https://consultaremedios.com.br/novolin-r/bula"
+  }
+ ],
+ "Insulina regular — cetoacidose e estado hiperosmolar": [
+  {
+   "marca": "Humulin R",
+   "fonte": "https://consultaremedios.com.br/humulin-r/bula"
+  },
+  {
+   "marca": "Novolin R",
+   "fonte": "https://consultaremedios.com.br/novolin-r/bula"
+  }
+ ],
+ "Poliestirenossulfonato de cálcio": [
+  {
+   "marca": "Sorcal",
+   "fonte": "https://consultaremedios.com.br/sorcal/bula"
+  },
+  {
+   "marca": "Calnate",
+   "fonte": "https://consultaremedios.com.br/calnate/bula"
+  }
+ ],
+ "Naloxona": [
+  {
+   "marca": "Narcan",
+   "fonte": "https://consultaremedios.com.br/narcan/bula"
+  }
+ ],
+ "Flumazenil": [
+  {
+   "marca": "Lanexat",
+   "fonte": "https://consultaremedios.com.br/lanexat/bula"
+  },
+  {
+   "marca": "Flumazil",
+   "fonte": "https://consultaremedios.com.br/flumazil/bula"
+  }
+ ],
+ "Acetilcisteína IV — paracetamol": [
+  {
+   "marca": "Fluimucil",
+   "fonte": "https://consultaremedios.com.br/fluimucil-injetavel/bula"
+  }
+ ],
+ "Fitomenadiona (vitamina K1)": [
+  {
+   "marca": "Kanakion MM",
+   "fonte": "https://consultaremedios.com.br/kanakion-mm/bula"
+  },
+  {
+   "marca": "Kavit",
+   "fonte": "https://consultaremedios.com.br/kavit/bula"
+  },
+  {
+   "marca": "Vikatron",
+   "fonte": "https://consultaremedios.com.br/vikatron/bula"
+  }
+ ],
+ "Biperideno": [
+  {
+   "marca": "Cinetol",
+   "fonte": "https://consultaremedios.com.br/cinetol-injetavel/bula"
+  }
+ ],
+ "Ácido tranexâmico": [
+  {
+   "marca": "Transamin",
+   "fonte": "https://consultaremedios.com.br/transamin/bula"
+  }
+ ],
+ "Omeprazol injetável": [
+  {
+   "marca": "Oprazon",
+   "fonte": "https://consultaremedios.com.br/oprazon/bula"
+  }
+ ],
+ "Terlipressina": [
+  {
+   "marca": "Glypressin",
+   "fonte": "https://consultaremedios.com.br/glypressin/bula"
+  }
+ ],
+ "Octreotida": [
+  {
+   "marca": "Sandostatin",
+   "fonte": "https://consultaremedios.com.br/sandostatin/bula"
+  }
+ ],
+ "Cetoprofeno": [
+  {
+   "marca": "Profenid",
+   "fonte": "https://consultaremedios.com.br/profenid/bula"
+  },
+  {
+   "marca": "Artrinid",
+   "fonte": "https://consultaremedios.com.br/artrinid/bula"
+  }
+ ],
+ "Diclofenaco": [
+  {
+   "marca": "Voltaren",
+   "fonte": "https://consultaremedios.com.br/voltaren-comprimido/bula"
+  },
+  {
+   "marca": "Cataflam",
+   "fonte": "https://consultaremedios.com.br/cataflam/bula"
+  },
+  {
+   "marca": "Biofenac",
+   "fonte": "https://consultaremedios.com.br/biofenac-comprimido/bula"
+  }
+ ],
+ "Cetorolaco": [
+  {
+   "marca": "Toragesic",
+   "fonte": "https://consultaremedios.com.br/toragesic-comprimido-sublingual/bula"
+  },
+  {
+   "marca": "Deocil SL",
+   "fonte": "https://consultaremedios.com.br/deocil-sl/bula"
+  }
+ ],
+ "Tenoxicam": [
+  {
+   "marca": "Tilatil",
+   "fonte": "https://consultaremedios.com.br/tilatil/bula"
+  },
+  {
+   "marca": "Teflan",
+   "fonte": "https://consultaremedios.com.br/teflan-injetavel/bula"
+  }
+ ],
+ "Naproxeno": [
+  {
+   "marca": "Naprosyn",
+   "fonte": "https://consultaremedios.com.br/naprosyn/bula"
+  },
+  {
+   "marca": "Flanax",
+   "fonte": "https://consultaremedios.com.br/flanax/bula"
+  }
+ ],
+ "Nimesulida": [
+  {
+   "marca": "Nisulid",
+   "fonte": "https://consultaremedios.com.br/nisulid/bula"
+  },
+  {
+   "marca": "Scaflam",
+   "fonte": "https://consultaremedios.com.br/scaflam/bula"
+  }
+ ],
+ "Paracetamol + codeína": [
+  {
+   "marca": "Tylex",
+   "fonte": "https://consultaremedios.com.br/tylex/bula"
+  },
+  {
+   "marca": "Paco",
+   "fonte": "https://consultaremedios.com.br/paco/bula"
+  },
+  {
+   "marca": "Codex",
+   "fonte": "https://consultaremedios.com.br/codex/bula"
+  }
+ ],
+ "Tramadol oral": [
+  {
+   "marca": "Tramal",
+   "fonte": "https://consultaremedios.com.br/tramal/bula"
+  },
+  {
+   "marca": "Tramadon",
+   "fonte": "https://consultaremedios.com.br/tramadon/bula"
+  }
+ ],
+ "Ciclobenzaprina": [
+  {
+   "marca": "Miosan",
+   "fonte": "https://consultaremedios.com.br/miosan/bula"
+  },
+  {
+   "marca": "Mirtax",
+   "fonte": "https://consultaremedios.com.br/mirtax/bula"
+  },
+  {
+   "marca": "Musculare",
+   "fonte": "https://consultaremedios.com.br/musculare/bula"
+  }
+ ],
+ "Orfenadrina + dipirona + cafeína": [
+  {
+   "marca": "Dorflex",
+   "fonte": "https://consultaremedios.com.br/dorflex/bula"
+  },
+  {
+   "marca": "Miorrelax",
+   "fonte": "https://consultaremedios.com.br/miorrelax/bula"
+  },
+  {
+   "marca": "Nevralgex",
+   "fonte": "https://consultaremedios.com.br/nevralgex/bula"
+  }
+ ],
+ "Colchicina": [
+  {
+   "marca": "Colchis",
+   "fonte": "https://consultaremedios.com.br/colchis/bula"
+  }
+ ],
+ "Sumatriptano": [
+  {
+   "marca": "Sumax",
+   "fonte": "https://consultaremedios.com.br/sumax/bula"
+  },
+  {
+   "marca": "Imigran",
+   "fonte": "https://consultaremedios.com.br/imigran/bula"
+  }
+ ],
+ "Dipirona + isometepteno + cafeína": [
+  {
+   "marca": "Neosaldina",
+   "fonte": "https://consultaremedios.com.br/neosaldina/bula"
+  },
+  {
+   "marca": "Doralgina",
+   "fonte": "https://consultaremedios.com.br/doralgina/bula"
+  },
+  {
+   "marca": "Neralgyn",
+   "fonte": "https://consultaremedios.com.br/neralgyn/bula"
+  }
+ ],
+ "Clorpromazina injetável": [
+  {
+   "marca": "Amplictil",
+   "fonte": "https://consultaremedios.com.br/amplictil-injetavel/bula"
+  },
+  {
+   "marca": "Longactil",
+   "fonte": "https://consultaremedios.com.br/longactil/bula"
+  }
+ ],
+ "Dexametasona — uso no pronto-socorro": [
+  {
+   "marca": "Decadron",
+   "fonte": "https://consultaremedios.com.br/decadron-injetavel/bula"
+  }
+ ],
+ "Metoclopramida oral": [
+  {
+   "marca": "Plasil",
+   "fonte": "https://consultaremedios.com.br/plasil/bula"
+  }
+ ],
+ "Dimenidrinato": [
+  {
+   "marca": "Dramin B6",
+   "fonte": "https://consultaremedios.com.br/dramin-b6/bula"
+  }
+ ],
+ "Betaistina": [
+  {
+   "marca": "Labirin",
+   "fonte": "https://consultaremedios.com.br/labirin/bula"
+  },
+  {
+   "marca": "Betaserc",
+   "fonte": "https://consultaremedios.com.br/betaserc/bula"
+  }
+ ],
+ "Meclizina": [
+  {
+   "marca": "Meclin",
+   "fonte": "https://consultaremedios.com.br/meclin/bula"
+  }
+ ],
+ "Omeprazol oral": [
+  {
+   "marca": "Losec Mups",
+   "fonte": "https://consultaremedios.com.br/losec-mups/bula"
+  },
+  {
+   "marca": "Peprazol",
+   "fonte": "https://consultaremedios.com.br/peprazol/bula"
+  },
+  {
+   "marca": "Gastrium",
+   "fonte": "https://consultaremedios.com.br/gastrium/bula"
+  }
+ ],
+ "Pantoprazol": [
+  {
+   "marca": "Pantozol",
+   "fonte": "https://consultaremedios.com.br/pantozol/bula"
+  },
+  {
+   "marca": "Pantocal",
+   "fonte": "https://consultaremedios.com.br/pantocal-comprimido/bula"
+  }
+ ],
+ "Hidróxido de alumínio + hidróxido de magnésio": [
+  {
+   "marca": "Mylanta Plus",
+   "fonte": "https://consultaremedios.com.br/mylanta-plus/bula"
+  },
+  {
+   "marca": "Simeco Plus",
+   "fonte": "https://consultaremedios.com.br/simeco-plus/bula"
+  }
+ ],
+ "Simeticona": [
+  {
+   "marca": "Luftal",
+   "fonte": "https://consultaremedios.com.br/luftal/bula"
+  },
+  {
+   "marca": "Flagass",
+   "fonte": "https://consultaremedios.com.br/flagass/bula"
+  },
+  {
+   "marca": "Mylicon",
+   "fonte": "https://consultaremedios.com.br/mylicon/bula"
+  }
+ ],
+ "Escopolamina oral": [
+  {
+   "marca": "Buscopan",
+   "fonte": "https://consultaremedios.com.br/buscopan/bula"
+  },
+  {
+   "marca": "Buscopan Composto",
+   "fonte": "https://consultaremedios.com.br/buscopan-composto/bula"
+  }
+ ],
+ "Loperamida": [
+  {
+   "marca": "Imosec",
+   "fonte": "https://consultaremedios.com.br/imosec/bula"
+  }
+ ],
+ "Bisacodil": [
+  {
+   "marca": "Dulcolax",
+   "fonte": "https://consultaremedios.com.br/dulcolax/bula"
+  },
+  {
+   "marca": "Lacto-Purga",
+   "fonte": "https://consultaremedios.com.br/lacto-purga/bula"
+  },
+  {
+   "marca": "Bisalax",
+   "fonte": "https://consultaremedios.com.br/bisalax/bula"
+  }
+ ],
+ "Óleo mineral": [
+  {
+   "marca": "Nujol",
+   "fonte": "https://consultaremedios.com.br/nujol/bula"
+  }
+ ],
+ "Enema de fosfato de sódio": [
+  {
+   "marca": "Fleet Enema",
+   "fonte": "https://consultaremedios.com.br/fleet-enema/bula"
+  },
+  {
+   "marca": "Phosfoenema",
+   "fonte": "https://consultaremedios.com.br/phosfoenema/bula"
+  }
+ ],
+ "Amoxicilina": [
+  {
+   "marca": "Amoxil",
+   "fonte": "https://consultaremedios.com.br/amoxil/bula"
+  },
+  {
+   "marca": "Novocilin",
+   "fonte": "https://consultaremedios.com.br/novocilin-comprimido/bula"
+  },
+  {
+   "marca": "Velamox",
+   "fonte": "https://consultaremedios.com.br/velamox/bula"
+  }
+ ],
+ "Cefuroxima": [
+  {
+   "marca": "Zinnat",
+   "fonte": "https://consultaremedios.com.br/zinnat/bula"
+  }
+ ],
+ "Doxiciclina": [
+  {
+   "marca": "Vibramicina",
+   "fonte": "https://consultaremedios.com.br/vibramicina/bula"
+  }
+ ],
+ "Ciprofloxacino": [
+  {
+   "marca": "Cipro",
+   "fonte": "https://consultaremedios.com.br/cipro/bula"
+  },
+  {
+   "marca": "Quinoflox",
+   "fonte": "https://consultaremedios.com.br/quinoflox/bula"
+  }
+ ],
+ "Levofloxacino": [
+  {
+   "marca": "Levaquin",
+   "fonte": "https://consultaremedios.com.br/levaquin/bula"
+  },
+  {
+   "marca": "Tamiram",
+   "fonte": "https://consultaremedios.com.br/tamiram-500mg/bula"
+  },
+  {
+   "marca": "Levoxin",
+   "fonte": "https://consultaremedios.com.br/levoxin/bula"
+  }
+ ],
+ "Nitrofurantoína": [
+  {
+   "marca": "Macrodantina",
+   "fonte": "https://consultaremedios.com.br/macrodantina/bula"
+  }
+ ],
+ "Fosfomicina trometamol": [
+  {
+   "marca": "Monuril",
+   "fonte": "https://consultaremedios.com.br/monuril/bula"
+  }
+ ],
+ "Metronidazol": [
+  {
+   "marca": "Flagyl",
+   "fonte": "https://consultaremedios.com.br/flagyl-comprimido/bula"
+  }
+ ],
+ "Secnidazol": [
+  {
+   "marca": "Secnidal",
+   "fonte": "https://consultaremedios.com.br/secnidal/bula"
+  },
+  {
+   "marca": "Tecnid",
+   "fonte": "https://consultaremedios.com.br/tecnid/bula"
+  }
+ ],
+ "Clindamicina oral": [
+  {
+   "marca": "Dalacin C",
+   "fonte": "https://consultaremedios.com.br/dalacin-c/bula"
+  }
+ ],
+ "Fluconazol": [
+  {
+   "marca": "Zoltec",
+   "fonte": "https://consultaremedios.com.br/zoltec/bula"
+  }
+ ],
+ "Aciclovir": [
+  {
+   "marca": "Zovirax",
+   "fonte": "https://consultaremedios.com.br/zovirax-comprimido/bula"
+  }
+ ],
+ "Valaciclovir": [
+  {
+   "marca": "Valtrex",
+   "fonte": "https://consultaremedios.com.br/valtrex/bula"
+  }
+ ],
+ "Nistatina oral": [
+  {
+   "marca": "Canditrat",
+   "fonte": "https://consultaremedios.com.br/canditrat-suspensao-oral/bula"
+  }
+ ],
+ "Ceftriaxona": [
+  {
+   "marca": "Rocefin",
+   "fonte": "https://consultaremedios.com.br/rocefin-im/bula"
+  },
+  {
+   "marca": "Triaxin",
+   "fonte": "https://consultaremedios.com.br/triaxin/bula"
+  }
+ ],
+ "Ampicilina + sulbactam": [
+  {
+   "marca": "Unasyn",
+   "fonte": "https://consultaremedios.com.br/unasyn-injetavel/bula"
+  }
+ ],
+ "Piperacilina + tazobactam": [
+  {
+   "marca": "Tazocin",
+   "fonte": "https://consultaremedios.com.br/tazocin/bula"
+  }
+ ],
+ "Cefepima": [
+  {
+   "marca": "Maxcef",
+   "fonte": "https://consultaremedios.com.br/maxcef/bula"
+  }
+ ],
+ "Meropenem": [
+  {
+   "marca": "Meronem",
+   "fonte": "https://consultaremedios.com.br/meronem-iv/bula"
+  }
+ ],
+ "Vancomicina": [
+  {
+   "marca": "Vancocina",
+   "fonte": "https://consultaremedios.com.br/vancocina-cp/bula"
+  }
+ ],
+ "Metronidazol injetável": [
+  {
+   "marca": "Flagyl",
+   "fonte": "https://consultaremedios.com.br/flagyl-injetavel/bula"
+  }
+ ],
+ "Ciprofloxacino injetável": [
+  {
+   "marca": "Cipro",
+   "fonte": "https://consultaremedios.com.br/cipro-iv-flexibag/bula"
+  }
+ ],
+ "Prednisolona": [
+  {
+   "marca": "Prelone",
+   "fonte": "https://consultaremedios.com.br/prelone-solucao-oral/bula"
+  },
+  {
+   "marca": "Predsim",
+   "fonte": "https://consultaremedios.com.br/predsim-comprimido/bula"
+  }
+ ],
+ "Beclometasona inalatória": [
+  {
+   "marca": "Clenil",
+   "fonte": "https://consultaremedios.com.br/clenil-hfa/bula"
+  }
+ ],
+ "Budesonida inalatória": [
+  {
+   "marca": "Busonid Caps",
+   "fonte": "https://consultaremedios.com.br/busonid-caps/bula"
+  },
+  {
+   "marca": "Miflonide",
+   "fonte": "https://consultaremedios.com.br/miflonide/bula"
+  }
+ ],
+ "Formoterol + budesonida": [
+  {
+   "marca": "Alenia",
+   "fonte": "https://consultaremedios.com.br/alenia/bula"
+  },
+  {
+   "marca": "Symbicort",
+   "fonte": "https://consultaremedios.com.br/symbicort/bula"
+  },
+  {
+   "marca": "Foraseq",
+   "fonte": "https://consultaremedios.com.br/foraseq/bula"
+  },
+  {
+   "marca": "Vannair",
+   "fonte": "https://consultaremedios.com.br/vannair/bula"
+  }
+ ],
+ "Ambroxol": [
+  {
+   "marca": "Mucosolvan",
+   "fonte": "https://consultaremedios.com.br/mucosolvan/bula"
+  },
+  {
+   "marca": "Fluibron",
+   "fonte": "https://consultaremedios.com.br/fluibron/bula"
+  }
+ ],
+ "Levodropropizina": [
+  {
+   "marca": "Antux",
+   "fonte": "https://consultaremedios.com.br/antux/bula"
+  },
+  {
+   "marca": "Percof",
+   "fonte": "https://consultaremedios.com.br/percof/bula"
+  },
+  {
+   "marca": "Zyplo",
+   "fonte": "https://consultaremedios.com.br/zyplo-xarope/bula"
+  }
+ ],
+ "Desloratadina": [
+  {
+   "marca": "Desalex",
+   "fonte": "https://consultaremedios.com.br/desalex/bula"
+  },
+  {
+   "marca": "Esalerg",
+   "fonte": "https://consultaremedios.com.br/esalerg/bula"
+  }
+ ],
+ "Fexofenadina": [
+  {
+   "marca": "Allegra",
+   "fonte": "https://consultaremedios.com.br/allegra/bula"
+  },
+  {
+   "marca": "Altiva",
+   "fonte": "https://consultaremedios.com.br/altiva/bula"
+  },
+  {
+   "marca": "Fexodane",
+   "fonte": "https://consultaremedios.com.br/fexodane/bula"
+  },
+  {
+   "marca": "Allexofedrin",
+   "fonte": "https://consultaremedios.com.br/allexofedrin/bula"
+  }
+ ],
+ "Prometazina oral": [
+  {
+   "marca": "Fenergan",
+   "fonte": "https://consultaremedios.com.br/fenergan-comprimido/bula"
+  },
+  {
+   "marca": "Pamergan",
+   "fonte": "https://consultaremedios.com.br/pamergan/bula"
+  }
+ ],
+ "Difenidramina injetável": [
+  {
+   "marca": "Difenidrin",
+   "fonte": "https://consultaremedios.com.br/difenidrin/bula"
+  }
+ ],
+ "Soro fisiológico nasal": [
+  {
+   "marca": "Rinosoro",
+   "fonte": "https://consultaremedios.com.br/rinosoro/bula"
+  },
+  {
+   "marca": "Maresis",
+   "fonte": "https://consultaremedios.com.br/maresis/bula"
+  },
+  {
+   "marca": "Salsep",
+   "fonte": "https://consultaremedios.com.br/salsep/bula"
+  }
+ ],
+ "Budesonida nasal": [
+  {
+   "marca": "Budecort Aqua",
+   "fonte": "https://consultaremedios.com.br/budecort-aqua/bula"
+  },
+  {
+   "marca": "Busonid",
+   "fonte": "https://consultaremedios.com.br/busonid/bula"
+  },
+  {
+   "marca": "Noex",
+   "fonte": "https://consultaremedios.com.br/noex/bula"
+  }
+ ],
+ "Oximetazolina nasal": [
+  {
+   "marca": "Afrin",
+   "fonte": "https://consultaremedios.com.br/afrin/bula"
+  },
+  {
+   "marca": "Aturgyl",
+   "fonte": "https://consultaremedios.com.br/aturgyl/bula"
+  }
+ ],
+ "Tobramicina colírio": [
+  {
+   "marca": "Tobrex",
+   "fonte": "https://consultaremedios.com.br/tobrex/bula"
+  }
+ ],
+ "Ciprofloxacino colírio": [
+  {
+   "marca": "Ciloxan",
+   "fonte": "https://consultaremedios.com.br/ciloxan-solucao-oftalmica/bula"
+  },
+  {
+   "marca": "Biamotil",
+   "fonte": "https://consultaremedios.com.br/biamotil/bula"
+  }
+ ],
+ "Lágrima artificial": [
+  {
+   "marca": "Fresh Tears",
+   "fonte": "https://consultaremedios.com.br/fresh-tears/bula"
+  },
+  {
+   "marca": "Lacrifilm",
+   "fonte": "https://consultaremedios.com.br/lacrifilm/bula"
+  },
+  {
+   "marca": "Ecofilm",
+   "fonte": "https://consultaremedios.com.br/ecofilm/bula"
+  }
+ ],
+ "Olopatadina": [
+  {
+   "marca": "Patanol",
+   "fonte": "https://consultaremedios.com.br/patanol/bula"
+  }
+ ],
+ "Pomada oftálmica epitelizante": [
+  {
+   "marca": "Epitezan",
+   "fonte": "https://consultaremedios.com.br/epitezan/bula"
+  },
+  {
+   "marca": "Regencel",
+   "fonte": "https://consultaremedios.com.br/regencel/bula"
+  }
+ ],
+ "Ciprofloxacino otológico": [
+  {
+   "marca": "Otociriax",
+   "fonte": "https://consultaremedios.com.br/otociriax/bula"
+  },
+  {
+   "marca": "Ciloxan",
+   "fonte": "https://consultaremedios.com.br/ciloxan-solucao-otologica/bula"
+  }
+ ],
+ "Polimixina B + neomicina + hidrocortisona": [
+  {
+   "marca": "Otosporin",
+   "fonte": "https://consultaremedios.com.br/otosporin/bula"
+  }
+ ],
+ "Removedor de cerúmen": [
+  {
+   "marca": "Cerumin",
+   "fonte": "https://consultaremedios.com.br/cerumin/bula"
+  }
+ ],
+ "Mupirocina": [
+  {
+   "marca": "Bactroban",
+   "fonte": "https://consultaremedios.com.br/bactroban/bula"
+  },
+  {
+   "marca": "Bacrocin",
+   "fonte": "https://consultaremedios.com.br/bacrocin/bula"
+  }
+ ],
+ "Ácido fusídico": [
+  {
+   "marca": "Verutex",
+   "fonte": "https://consultaremedios.com.br/verutex/bula"
+  }
+ ],
+ "Neomicina + bacitracina": [
+  {
+   "marca": "Nebacetin",
+   "fonte": "https://consultaremedios.com.br/nebacetin/bula"
+  }
+ ],
+ "Sulfadiazina de prata": [
+  {
+   "marca": "Dermazine",
+   "fonte": "https://consultaremedios.com.br/dermazine/bula"
+  }
+ ],
+ "Hidrocortisona creme": [
+  {
+   "marca": "Berlison",
+   "fonte": "https://consultaremedios.com.br/berlison/bula"
+  }
+ ],
+ "Dexametasona creme": [
+  {
+   "marca": "Dexason",
+   "fonte": "https://consultaremedios.com.br/dexason-creme/bula"
+  }
+ ],
+ "Betametasona creme": [
+  {
+   "marca": "Betnovate",
+   "fonte": "https://consultaremedios.com.br/betnovate/bula"
+  },
+  {
+   "marca": "Betaderm",
+   "fonte": "https://consultaremedios.com.br/betaderm/bula"
+  }
+ ],
+ "Cetoconazol creme": [
+  {
+   "marca": "Nizoral",
+   "fonte": "https://consultaremedios.com.br/nizoral/bula"
+  },
+  {
+   "marca": "Cetonax",
+   "fonte": "https://consultaremedios.com.br/cetonax/bula"
+  }
+ ],
+ "Miconazol creme": [
+  {
+   "marca": "Vodol",
+   "fonte": "https://consultaremedios.com.br/vodol/bula"
+  }
+ ],
+ "Terbinafina creme": [
+  {
+   "marca": "Lamisilate",
+   "fonte": "https://consultaremedios.com.br/lamisilate/bula"
+  }
+ ],
+ "Aciclovir creme": [
+  {
+   "marca": "Zovirax",
+   "fonte": "https://consultaremedios.com.br/zovirax-creme/bula"
+  }
+ ],
+ "Permetrina": [
+  {
+   "marca": "Nedax Plus",
+   "fonte": "https://consultaremedios.com.br/nedax-plus/bula"
+  },
+  {
+   "marca": "Keltrina Plus",
+   "fonte": "https://consultaremedios.com.br/keltrina-plus/bula"
+  },
+  {
+   "marca": "Kwell",
+   "fonte": "https://consultaremedios.com.br/kwell/bula"
+  },
+  {
+   "marca": "Keltrina",
+   "fonte": "https://consultaremedios.com.br/keltrina/bula"
+  }
+ ],
+ "Diclofenaco gel": [
+  {
+   "marca": "Cataflampro Emulgel",
+   "fonte": "https://consultaremedios.com.br/cataflampro/bula"
+  },
+  {
+   "marca": "Biofenac",
+   "fonte": "https://consultaremedios.com.br/biofenac/bula"
+  }
+ ],
+ "Lidocaína gel": [
+  {
+   "marca": "Xylocaína",
+   "fonte": "https://consultaremedios.com.br/xylocaina-geleia/bula"
+  },
+  {
+   "marca": "Xylestesin",
+   "fonte": "https://consultaremedios.com.br/xylestesin-geleia/bula"
+  }
+ ],
+ "Fenazopiridina": [
+  {
+   "marca": "Pyridium",
+   "fonte": "https://consultaremedios.com.br/pyridium/bula"
+  },
+  {
+   "marca": "Urovit",
+   "fonte": "https://consultaremedios.com.br/urovit/bula"
+  }
+ ],
+ "Tansulosina": [
+  {
+   "marca": "Secotex",
+   "fonte": "https://consultaremedios.com.br/secotex/bula"
+  },
+  {
+   "marca": "Tamsulon",
+   "fonte": "https://consultaremedios.com.br/tamsulon/bula"
+  },
+  {
+   "marca": "Omnic Ocas",
+   "fonte": "https://consultaremedios.com.br/omnic-ocas/bula"
+  }
+ ],
+ "Metronidazol vaginal": [
+  {
+   "marca": "Flagyl",
+   "fonte": "https://consultaremedios.com.br/flagyl-gel-vaginal/bula"
+  }
+ ],
+ "Levonorgestrel": [
+  {
+   "marca": "Postinor Uno",
+   "fonte": "https://consultaremedios.com.br/postinor-uno/bula"
+  },
+  {
+   "marca": "Diad",
+   "fonte": "https://consultaremedios.com.br/diad/bula"
+  },
+  {
+   "marca": "Pilem",
+   "fonte": "https://consultaremedios.com.br/pilem/bula"
+  },
+  {
+   "marca": "Pozato Uni",
+   "fonte": "https://consultaremedios.com.br/pozato-uni/bula"
+  }
+ ],
+ "Clonidina": [
+  {
+   "marca": "Atensina",
+   "fonte": "https://consultaremedios.com.br/atensina/bula"
+  }
+ ],
+ "Anlodipino": [
+  {
+   "marca": "Norvasc",
+   "fonte": "https://consultaremedios.com.br/norvasc/bula"
+  },
+  {
+   "marca": "Pressat",
+   "fonte": "https://consultaremedios.com.br/pressat/bula"
+  }
+ ],
+ "Losartana": [
+  {
+   "marca": "Cozaar",
+   "fonte": "https://consultaremedios.com.br/cozaar/bula"
+  },
+  {
+   "marca": "Aradois",
+   "fonte": "https://consultaremedios.com.br/aradois/bula"
+  },
+  {
+   "marca": "Corus",
+   "fonte": "https://consultaremedios.com.br/corus/bula"
+  },
+  {
+   "marca": "Zart",
+   "fonte": "https://consultaremedios.com.br/zart/bula"
+  }
+ ],
+ "Furosemida oral": [
+  {
+   "marca": "Lasix",
+   "fonte": "https://consultaremedios.com.br/lasix/bula"
+  }
+ ],
+ "Rivaroxabana": [
+  {
+   "marca": "Xarelto",
+   "fonte": "https://consultaremedios.com.br/xarelto/bula"
+  }
+ ],
+ "Diazepam oral": [
+  {
+   "marca": "Valium",
+   "fonte": "https://consultaremedios.com.br/valium/bula"
+  },
+  {
+   "marca": "Compaz",
+   "fonte": "https://consultaremedios.com.br/compaz-comprimido/bula"
+  }
+ ],
+ "Clonazepam": [
+  {
+   "marca": "Rivotril",
+   "fonte": "https://consultaremedios.com.br/rivotril/bula"
+  },
+  {
+   "marca": "Clopam",
+   "fonte": "https://consultaremedios.com.br/clopam/bula"
+  }
+ ],
+ "Haloperidol oral": [
+  {
+   "marca": "Haldol",
+   "fonte": "https://consultaremedios.com.br/haldol/bula"
+  },
+  {
+   "marca": "Halo",
+   "fonte": "https://consultaremedios.com.br/halo/bula"
+  }
+ ],
+ "Midazolam IM — agitação": [
+  {
+   "marca": "Dormonid",
+   "fonte": "https://consultaremedios.com.br/dormonid-injetavel/bula"
+  },
+  {
+   "marca": "Dormire",
+   "fonte": "https://consultaremedios.com.br/dormire-injetavel/bula"
+  },
+  {
+   "marca": "Dormium",
+   "fonte": "https://consultaremedios.com.br/dormium-injetavel/bula"
+  }
+ ],
+ "Insulina regular — correção subcutânea": [
+  {
+   "marca": "Humulin R",
+   "fonte": "https://consultaremedios.com.br/humulin-r/bula"
+  },
+  {
+   "marca": "Novolin R",
+   "fonte": "https://consultaremedios.com.br/novolin-r/bula"
+  }
+ ],
+ "Cloreto de potássio oral": [
+  {
+   "marca": "Slow-K",
+   "fonte": "https://consultaremedios.com.br/slow-k/bula"
+  },
+  {
+   "marca": "Clotássio",
+   "fonte": "https://consultaremedios.com.br/clotassio/bula"
+  }
+ ],
+ "Complexo B injetável": [
+  {
+   "marca": "Hyplex B",
+   "fonte": "https://consultaremedios.com.br/hyplex-b/bula"
+  }
+ ],
+ "Lidocaína — anestesia local": [
+  {
+   "marca": "Xylestesin",
+   "fonte": "https://consultaremedios.com.br/xylestesin-sem-vasoconstritor/bula"
+  }
+ ],
+ "Permetrina 5% loção": [
+  {
+   "marca": "Nedax Plus",
+   "fonte": "https://consultaremedios.com.br/nedax-plus/bula"
+  },
+  {
+   "marca": "Keltrina Plus",
+   "fonte": "https://consultaremedios.com.br/keltrina-plus/bula"
+  }
+ ],
+ "Permetrina 1% loção": [
+  {
+   "marca": "Kwell",
+   "fonte": "https://consultaremedios.com.br/kwell/bula"
+  },
+  {
+   "marca": "Keltrina",
+   "fonte": "https://consultaremedios.com.br/keltrina/bula"
+  },
+  {
+   "marca": "Pediletan",
+   "fonte": "https://consultaremedios.com.br/pediletan/bula"
+  },
+  {
+   "marca": "Pioletal",
+   "fonte": "https://consultaremedios.com.br/pioletal/bula"
+  }
+ ],
+ "Nistatina + óxido de zinco pomada (100.000 UI/g + 200 mg/g)": [
+  {
+   "marca": "Dermodex Tratamento",
+   "fonte": "https://consultaremedios.com.br/dermodex-tratamento/bula"
+  }
+ ],
+ "Miconazol creme 2%": [
+  {
+   "marca": "Vodol",
+   "fonte": "https://consultaremedios.com.br/vodol/bula"
+  }
+ ],
+ "Neomicina + bacitracina pomada": [
+  {
+   "marca": "Nebacetin",
+   "fonte": "https://consultaremedios.com.br/nebacetin/bula"
+  }
+ ],
+ "Sulfadiazina de prata 1% creme": [
+  {
+   "marca": "Dermazine",
+   "fonte": "https://consultaremedios.com.br/dermazine/bula"
+  }
+ ],
+ "Hidrocortisona 1% creme": [
+  {
+   "marca": "Berlison",
+   "fonte": "https://consultaremedios.com.br/berlison/bula"
+  }
+ ],
+ "Dexametasona 0,1% creme": [
+  {
+   "marca": "Dexason",
+   "fonte": "https://consultaremedios.com.br/dexason-creme/bula"
+  }
+ ],
+ "Cloreto de sódio 0,9% — lavagem nasal": [
+  {
+   "marca": "Rinosoro",
+   "fonte": "https://consultaremedios.com.br/rinosoro/bula"
+  },
+  {
+   "marca": "Maresis",
+   "fonte": "https://consultaremedios.com.br/maresis/bula"
+  },
+  {
+   "marca": "Salsep",
+   "fonte": "https://consultaremedios.com.br/salsep/bula"
+  }
+ ]
+}
