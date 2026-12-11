@@ -1302,7 +1302,7 @@ const ADULTO = [
     sus: "consta na RENAME 2024 (componente Especializado).", fonte: "SBC 2015 e 2021; AHA/ASA 2026." },
   { cat: "Cardiovascular", nome: "Enoxaparina", via: "SC", apres: "Seringas de 20, 40, 60, 80 e 100 mg (100 mg/mL)",
     modo: "dose", min: 1, max: 1, conc: 100, maxDose: 150, freq: "12/12 h",
-    ind: "Anticoagulação plena na SCA, no TEP e na TVP. Profilaxia de TEV: 40 mg SC 1x/dia.",
+    ind: "Anticoagulação plena na SCA, no TEP e na TVP. A profilaxia de TEV está em item próprio.",
     obs: "≥ 75 anos na SCA: 0,75 mg/kg 12/12 h, sem bólus, com máx. de 75 mg nas duas primeiras doses. Depuração de creatinina < 30 mL/min: 1 mg/kg 1x/dia (profilaxia: 20 mg/dia); abaixo de 15 mL/min, não usar e preferir heparina não fracionada. IAM com supra em < 75 anos tratado com fibrinolítico: bólus de 30 mg IV + 1 mg/kg SC (máx. 100 mg nas duas primeiras doses). TEV: alternativa de 1,5 mg/kg 1x/dia. Contraindicada em sangramento ativo e trombocitopenia induzida por heparina. Reversão parcial com protamina.",
     sus: "as seringas de 40 e 60 mg constam na RENAME 2024 (Especializado, para gestantes com trombofilia); no hospital, compra hospitalar.", fonte: "Bula Clexane (cópia); SBC 2015 e 2021." },
   { cat: "Cardiovascular", nome: "Heparina não fracionada", via: "IV", un: "U", conc: 5000, modo: "dose", freq: "bólus; depois infusão contínua",
@@ -1333,8 +1333,8 @@ const ADULTO = [
     faixas: [ { ate: 60, txt: "30 mg (6 mL)" }, { ate: 70, txt: "35 mg (7 mL)" }, { ate: 80, txt: "40 mg (8 mL)" }, { ate: 90, txt: "45 mg (9 mL)" }, { ate: Infinity, txt: "50 mg (10 mL)" } ],
     freq: "bólus único em 5–10 s",
     ind: "IAM com supra de ST até 12 h, quando a angioplastia primária não é possível em tempo hábil (inclusive no pré-hospitalar).",
-    obs: "Em maiores de 75 anos, considerar metade da dose. Mesmas contraindicações da alteplase no IAM. Incompatível com soluções glicosadas. No AVC isquêmico, a dose é outra (0,25 mg/kg, máx. 25 mg) e não está no protocolo do SUS.",
-    sus: "fora da RENAME; custeada por procedimento hospitalar e no pré-hospitalar (SAMU).", fonte: "Bula Metalyse (cópia de 2009); EMA; SBC 2015." },
+    obs: "Em maiores de 75 anos, considerar metade da dose (ESC 2023, classe IIa; SBC 2015): < 60 kg, 15 mg (3 mL); 60–69 kg, 17,5 mg (3,5 mL); 70–79 kg, 20 mg (4 mL); 80–89 kg, 22,5 mg (4,5 mL); ≥ 90 kg, 25 mg (5 mL). A bula dosa só pelo peso e cita a meia dose ao descrever o estudo STREAM, em que ela reduziu a hemorragia intracraniana nessa idade. Mesmas contraindicações da alteplase no IAM. Incompatível com soluções glicosadas. No AVC isquêmico, a dose é outra (0,25 mg/kg, máx. 25 mg) e não está no protocolo do SUS.",
+    sus: "fora da RENAME; custeada por procedimento hospitalar e no pré-hospitalar (SAMU).", fonte: "Bula Metalyse (cópias de 2009 e do paciente atual); EMA; SBC 2015; ESC 2023; STREAM (N Engl J Med 2013).", nv: "Posologia da bula profissional vigente (não foi possível abri-la)." },
   { cat: "Cardiovascular", nome: "Estreptoquinase — IAM com supra", via: "IV", apres: "Frasco 750.000 ou 1.500.000 UI",
     fx: [["Dose", "1.500.000 UI em 100 mL de SF 0,9% ou SG 5%, em 30–60 min"]],
     tags: ["Disponibilidade incerta: descontinuação registrada em 2018"],
@@ -2628,6 +2628,86 @@ const ADULTO_PS = [
       { rot: "Imunoglobulina humana antitetânica 250 UI", ps: ["Imunoglobulina humana antitetânica 250 UI IM"] },
       { rot: "Soro antitetânico 5.000 UI", ps: ["Soro antitetânico 5.000 UI IM"] },
     ] },
+  /* ---------- Entrega 2: medicamentos que faltavam (bulas lidas em 11/12/2026) ---------- */
+  { cat: "Respiratório (alta)", nome: "Salbutamol spray (alta)", via: "Inalatória", apres: "Aerossol 100 mcg/jato (frasco com 200 doses)",
+    sus: SUS_B, fonte: "bula Aerolin spray (GSK, 2025); GINA 2025; GOLD 2025.", nv: "uso do espaçador no adulto (a bula só o menciona de passagem).",
+    ind: "Resgate do broncoespasmo após crise de asma ou exacerbação de DPOC.",
+    fx: [["Dose (bula)", "1–2 jatos se necessário"], ["Máximo (bula)", "2 jatos, 4 vezes ao dia"]],
+    obs: "GINA: depois da alta, o resgate é só se necessário, e não de horário (o uso regular por 1–2 semanas pode piorar a asma), sempre junto de corticoide inalatório. Precisar mais de 2 vezes por semana indica asma mal controlada. Orientar retorno se o alívio durar menos de 3 horas. O frasco não tem contador: são 200 doses. Cautela em tireotoxicose, hipocalemia e diabetes.",
+    rx: { nome: "Sulfato de salbutamol 100 mcg/dose, aerossol oral — 1 frasco", uso: "INALATÓRIO", opc: [
+      ["2 jatos se necessário", "Aplicar 2 jatos, de preferência com espaçador, se houver falta de ar ou chiado, com intervalo mínimo de 4 horas (no máximo 4 vezes ao dia). Agitar o frasco antes de usar. Procurar atendimento se o alívio durar menos de 3 horas."],
+      ["2 jatos 6/6 h por 5 dias", "Aplicar 2 jatos, de preferência com espaçador, de 6 em 6 horas por 5 dias (no máximo 4 vezes ao dia); depois, somente se houver falta de ar ou chiado. Agitar o frasco antes de usar. Procurar atendimento se o alívio durar menos de 3 horas."]] } },
+  { cat: "Respiratório (alta)", nome: "Ipratrópio (alta)", via: "Inalatória",
+    sus: SUS_B, fonte: "bula Atrovent e Atrovent N (Boehringer, cópia); GINA 2025.", nv: "duração de 5 dias na alta (a bula trata de uso contínuo na DPOC).",
+    ind: "Manutenção do broncoespasmo na DPOC (indicação de bula); dias seguintes à exacerbação de DPOC.",
+    fx: [["Spray 20 mcg/jato", "2 jatos, 4 vezes ao dia; máx. 12 jatos/dia"], ["Gotas 0,25 mg/mL", "40 gotas (2 mL = 0,5 mg), 3 a 4 vezes ao dia, diluídas em SF até 3–4 mL"]],
+    obs: "Na asma, a GINA manda suspender o ipratrópio depois da fase hospitalar: não há benefício após as primeiras horas. A dose do adulto nas gotas é 40 gotas; 20 gotas é dose de 6 a 12 anos. Cautela em predisposição a glaucoma de ângulo fechado (não atingir os olhos: bocal ou máscara bem ajustada) e em obstrução urinária ou hiperplasia de próstata. Suspender se houver broncoespasmo paradoxal.",
+    aps: [
+      { rot: "Spray 20 mcg/jato", rx: { nome: "Brometo de ipratrópio 20 mcg/dose, aerossol oral — 1 frasco", uso: "INALATÓRIO", opc: [["2 jatos 4x/dia", "Aplicar 2 jatos 4 vezes ao dia (de 6 em 6 horas). Não ultrapassar 12 jatos por dia. Evitar contato com os olhos."]] } },
+      { rot: "Gotas 0,25 mg/mL (frasco 20 mL)", rx: { nome: "Brometo de ipratrópio 0,25 mg/mL, solução para inalação — 2 frascos", uso: "INALATÓRIO", opc: [
+        ["40 gotas 8/8 h por 5 dias", "Fazer inalação com 40 gotas diluídas em 1 a 2 mL de soro fisiológico, de 8 em 8 horas, por 5 dias. Usar bocal ou máscara bem ajustada, evitando os olhos. Desprezar a sobra do copinho."],
+        ["40 gotas 6/6 h por 5 dias", "Fazer inalação com 40 gotas diluídas em 1 a 2 mL de soro fisiológico, de 6 em 6 horas, por 5 dias. Usar bocal ou máscara bem ajustada, evitando os olhos. Desprezar a sobra do copinho."]] } },
+    ] },
+  { cat: "Olhos", nome: "Gentamicina colírio", via: "Oftálmica", apres: "Solução oftálmica 5 mg/mL (frasco 5 mL)",
+    sus: SUS_B, fonte: "bula Gentamicina colírio (Allergan, cópia de 2023).", nv: "pomada oftálmica de gentamicina 5 mg/g (consta na RENAME; bula não localizada).",
+    ind: "Conjuntivite bacteriana e outras infecções externas do olho (antibiótico tópico disponível no SUS).",
+    fx: [["Dose (bula)", "2 gotas no olho afetado, 3 a 4 vezes ao dia"], ["Duração", "em geral 7 dias"]],
+    obs: "Suspender e reavaliar se houver secreção purulenta crescente, inflamação ou piora da dor. Retirar as lentes de contato antes e recolocar só após 10–15 min. Usuário de lente com olho vermelho doloroso: encaminhar (risco de ceratite). Frasco válido por 30 dias depois de aberto.",
+    rx: { nome: "Sulfato de gentamicina 5 mg/mL, solução oftálmica", uso: "OFTÁLMICO", ctrl: "atm", opc: [["2 gotas 6/6 h por 7 dias", "Pingar 2 gotas no olho afetado de 6 em 6 horas por 7 dias."], ["2 gotas 8/8 h por 7 dias", "Pingar 2 gotas no olho afetado de 8 em 8 horas por 7 dias."]] } },
+  { cat: "Olhos", nome: "Tetraciclina pomada oftálmica", via: "Oftálmica", apres: "Pomada oftálmica 5 mg/g (0,5%), bisnaga de 3,5 g",
+    sus: SUS_B, fonte: "bula Cinatrex (Cifarma, cópia de 2025).", nv: "duração de 7 dias (a bula não fixa).",
+    ind: "Infecções oculares externas por germes sensíveis (inclui clamídia); alternativa em pomada disponível no SUS.",
+    fx: [["Dose (bula)", "pequena quantidade no saco conjuntival inferior, a cada 4–6 h"]],
+    obs: "A pomada do SUS é a 0,5% (5 mg/g), e não a 1%. Embaça a visão por alguns minutos após aplicar. Risco de superinfecção, inclusive por fungos, no uso prolongado. Contraindicada na alergia a tetraciclinas.",
+    rx: { nome: "Cloridrato de tetraciclina 5 mg/g, pomada oftálmica", uso: "OFTÁLMICO", ctrl: "atm", opc: [["6/6 h por 7 dias", "Aplicar pequena quantidade da pomada por dentro da pálpebra inferior do olho afetado de 6 em 6 horas por 7 dias."]] } },
+  { cat: "Olhos", nome: "Hipromelose colírio", via: "Oftálmica",
+    sus: SUS_B, fonte: "bulas GenTeal (0,3%) e Filmcel (0,5%), cópias.", nv: "frequência máxima diária da solução a 0,3% (a bula não fixa).",
+    ind: "Olho seco, irritação ocular; alívio na conjuntivite viral ou alérgica (lágrima artificial disponível no SUS).",
+    fx: [["0,3%", "1–2 gotas em cada olho"], ["0,5%", "1 gota em cada olho, quantas vezes for necessário"]],
+    obs: "A solução a 0,5% não deve ser usada com lentes de contato gelatinosas. Não encostar o bico do frasco no olho.",
+    aps: [
+      { rot: "Solução oftálmica 0,3% (3 mg/mL)", rx: { nome: "Hipromelose 3 mg/mL, solução oftálmica", uso: "OFTÁLMICO", opc: [["1 gota 4x/dia", "Pingar 1 gota em cada olho 4 vezes ao dia, ou sempre que houver ardor ou sensação de areia."]] } },
+      { rot: "Solução oftálmica 0,5% (5 mg/mL)", rx: { nome: "Hipromelose 5 mg/mL, solução oftálmica", uso: "OFTÁLMICO", opc: [["1 gota 4x/dia", "Pingar 1 gota em cada olho 4 vezes ao dia, ou sempre que houver ardor ou sensação de areia. Não usar com lentes de contato gelatinosas."]] } },
+    ] },
+  { cat: "Olhos", nome: "Colírio anestésico (uso na unidade)", via: "Oftálmica", apres: "Proximetacaína 0,5% (5 mg/mL) ou tetracaína 1% + fenilefrina 0,1%",
+    sus: SUS_N, fonte: "bulas Anestalcon (Alcon/Novartis) e Anestésico colírio (Allergan), cópias.", nv: "início e duração do efeito da tetracaína + fenilefrina.",
+    ind: "Anestesia tópica para retirada de corpo estranho da córnea ou da conjuntiva e para exame do olho doloroso.",
+    fx: [["Proximetacaína 0,5%", "1–2 gotas antes do procedimento; efeito em cerca de 30 s, por 15 min ou mais"], ["Tetracaína 1% + fenilefrina 0,1%", "1 gota no olho afetado"]],
+    obs: "Uso só pelo médico, no procedimento: não prescrever nem entregar para casa (o uso repetido lesa o epitélio e pode opacificar ou perfurar a córnea). Orientar a não esfregar o olho anestesiado. Lentes de contato só depois de passar o efeito. Tetracaína + fenilefrina: cautela em câmara anterior rasa (pode precipitar glaucoma agudo), cardiopatia e hipertireoidismo. A proximetacaína fica em geladeira.",
+    ps: ["Proximetacaína 0,5% colírio 1–2 gotas no olho acometido, antes do procedimento", "Tetracaína 1% + fenilefrina 0,1% colírio 1 gota no olho acometido, antes do procedimento"] },
+  { cat: "Olhos", nome: "Fluoresceína colírio", via: "Oftálmica", apres: "Solução oftálmica 1% (10 mg/mL), frasco de 3 mL",
+    sus: SUS_N, fonte: "bula Fluoresceína (Allergan, cópia).", nv: "leitura com luz azul de cobalto e tiras de fluoresceína (não constam da bula lida).",
+    ind: "Pesquisa de lesão do epitélio da córnea e da conjuntiva: abrasão, úlcera, ceratite, corpo estranho.",
+    fx: [["Dose (bula)", "1 gota, ou mais a critério médico, no olho examinado"]],
+    obs: "Aplicada só pelo médico. Não usar com lentes de contato gelatinosas: retirar antes. Não encostar o bico do frasco no olho (contaminação). Contém tiomersal.",
+    ps: ["Fluoresceína 1% colírio 1 gota no olho acometido + exame da córnea"] },
+  { cat: "Ouvidos", nome: "Polimixina B + neomicina + fluocinolona + lidocaína", via: "Otológica", apres: "Solução otológica, frasco 5 mL: por mL, polimixina B 10.000 UI + neomicina 3,5 mg + fluocinolona 0,25 mg + lidocaína 20 mg",
+    sus: SUS_B, fonte: "bula Otosynalar (cópia de 2025); IN Anvisa 360/2025.", nv: "duração de 7 dias e idade mínima (a bula não fixa).",
+    ind: "Otite externa aguda com membrana timpânica íntegra (associação otológica disponível no SUS).",
+    fx: [["Dose (bula)", "3–4 gotas na orelha afetada, 2 a 4 vezes ao dia"]],
+    obs: "Contraindicada na perfuração do tímpano (ototoxicidade da neomicina) e nas infecções da orelha por fungos ou vírus (herpes, varicela). Não recomendada no 1º trimestre da gravidez. Em crianças, pelo menor tempo e na menor quantidade possíveis. Dermatite de contato pela neomicina. Manter o ouvido seco.",
+    rx: { nome: "Sulfato de polimixina B + sulfato de neomicina + fluocinolona acetonida + cloridrato de lidocaína, solução otológica", uso: "OTOLÓGICO", ctrl: "atm", opc: [
+      ["3 gotas 8/8 h por 7 dias", "Pingar 3 gotas no ouvido afetado de 8 em 8 horas por 7 dias. Não molhar o ouvido."],
+      ["4 gotas 6/6 h por 7 dias", "Pingar 4 gotas no ouvido afetado de 6 em 6 horas por 7 dias. Não molhar o ouvido."]] } },
+  { cat: "Cardiovascular", nome: "Enoxaparina — profilaxia de TEV", via: "SC", apres: "Seringa 40 mg/0,4 mL ou 20 mg/0,2 mL",
+    sus: "as seringas de 40 e 60 mg constam na RENAME 2024 só no Especializado (gestantes com trombofilia); no hospital, compra hospitalar. A heparina sódica 5.000 UI/0,25 mL consta no Básico.", fonte: "bula Clexane (Sanofi, cópia de 2025).",
+    ind: "Profilaxia de tromboembolismo venoso em paciente clínico acamado por doença aguda (insuficiência cardíaca, insuficiência respiratória, infecção grave, doença reumática).",
+    fx: [["Paciente clínico", "40 mg SC 1 vez ao dia"], ["Depuração de creatinina < 30 mL/min", "20 mg SC 1 vez ao dia"], ["Duração (bula)", "no mínimo 6 dias, até voltar a andar; máx. 14 dias"]],
+    obs: "Contraindicada em sangramento ativo de grande porte, AVC hemorrágico recente e trombocitopenia induzida por heparina nos últimos 100 dias. Contar plaquetas antes e durante o uso. Baixo peso (mulher < 45 kg, homem < 57 kg): maior exposição com a dose fixa. O ajuste renal não vale para a hemodiálise. Nunca por via IM; não expelir a bolha de ar das seringas de 20 e 40 mg. Cateter peridural: aguardar pelo menos 12 h após a dose.",
+    ps: ["Enoxaparina 40 mg SC 1 vez ao dia (profilaxia de TEV)", "Enoxaparina 20 mg SC 1 vez ao dia (profilaxia de TEV; depuração de creatinina < 30 mL/min)"] },
+  { cat: "Neurológico", nome: "Fenitoína — manutenção", via: "IV / VO", apres: "Ampola 250 mg/5 mL (50 mg/mL) | Comprimido 100 mg",
+    sus: SUS_B, fonte: "bulas Hidantal e Fenital (Cristália, 2026).", nv: "intervalo entre o ataque e a primeira dose de manutenção (a bula diz só “seguido por”).",
+    ind: "Manutenção após a dose de ataque no estado de mal epiléptico; epilepsia já em uso de fenitoína.",
+    fx: [["Após o ataque (bula)", "100 mg IV ou VO a cada 6–8 h"], ["Via oral, uso contínuo", "100 mg 3 vezes ao dia; usual 300–400 mg/dia; máx. 600 mg/dia"], ["Idosos", "iniciar com 3 mg/kg/dia, em doses divididas"]],
+    obs: "IV: no máximo 50 mg/min, com monitor (hipotensão e arritmia, sobretudo em idosos). A bula não recomenda diluir; se for preciso, só em SF 0,9%, com filtro de 0,22 micra, lavando o acesso com SF antes e depois (precipita em soro glicosado). Nível sérico alvo: 10–20 mcg/mL (nistagmo por volta de 20, ataxia por volta de 30); corrigir pela albumina. Muitas interações. Não suspender de forma abrupta.",
+    ps: ["Fenitoína 100 mg (2 mL) EV lento, em no mínimo 2 min, de 8/8 h", "Fenitoína 100 mg VO de 8/8 h"],
+    rx: { nome: "Fenitoína 100 mg, comprimido", ctrl: "c1", opc: [["1 cp 8/8 h", "Tomar 1 comprimido por via oral de 8 em 8 horas. Uso contínuo. Não interromper sem orientação médica."]] } },
+  { cat: "Sangramento", nome: "Pantoprazol injetável", via: "IV", apres: "Frasco-ampola 40 mg (pó) + diluente de 10 mL (SF 0,9%)",
+    sus: "não consta na RENAME 2024 (nenhum inibidor de bomba injetável consta); compra hospitalar.", fonte: "bula Pantozol EV (Takeda, cópia de 2025); ACG 2021; ESGE 2021.", nv: "preparo e estabilidade da infusão contínua (a bula não descreve): a solução sugerida é cálculo e deve ser validada com a farmácia.",
+    ind: "Hemorragia digestiva alta não varicosa, em complemento à endoscopia, e prevenção do ressangramento.",
+    fx: [["Hemorragia digestiva alta (bula)", "80 mg IV em bólus; depois 8 mg/h em infusão contínua por 72 h"], ["Alternativa intermitente (ACG 2021)", "40 mg IV 2 a 4 vezes ao dia por 3 dias; o bólus inicial de 80 mg é opcional"], ["Outras indicações", "40 mg IV 1x/dia"]],
+    obs: "Reconstituir cada frasco com os 10 mL do diluente. Bólus em no mínimo 2 min, ou diluído em 100 mL de SF 0,9% ou SG 5% em 15 min. Não misturar com outros medicamentos. Usar em até 12 h depois de reconstituído. Infusão de 8 mg/h (cálculo): 2 frascos (80 mg em 20 mL) + 100 mL de SF = 120 mL, a 12 mL/h; cada bolsa dura 10 h. A ESGE prefere a infusão contínua; a ACG aceita contínua ou intermitente. Não atrasa a endoscopia. Passar para via oral assim que possível.",
+    ps: ["Pantoprazol 80 mg (2 fr, cada um em 10 mL do diluente) EV em bólus lento, em no mínimo 2 min", "Pantoprazol 80 mg (2 fr reconstituídos) + SF 0,9% 100 mL EV em BIC a 12 mL/h (8 mg/h)", "Pantoprazol 40 mg (1 fr em 10 mL do diluente) EV em bólus lento, em no mínimo 2 min, de 12/12 h"] },
 ];
 /* FASE2-FIM */
 const CATS_EMERG = ADULTO.map(m => m.cat).filter((c, k, a) => a.indexOf(c) === k);
@@ -2654,6 +2734,8 @@ const psFeno = k => w => { const d = dPiso(w, k, 50); return "Fenobarbital " + f
 const psEnox = (fim) => w => "Enoxaparina " + fmt(dKg(w, 1, 10, 150)) + " mg SC " + fim;
 const altIam = w => w >= 65 ? [50, 35] : [0.75 * w, 0.5 * w];   // bula: dose cheia a partir de 65 kg
 const tnk = w => w < 60 ? "30 mg (6 mL)" : w < 70 ? "35 mg (7 mL)" : w < 80 ? "40 mg (8 mL)" : w < 90 ? "45 mg (9 mL)" : "50 mg (10 mL)";
+/* Metade da dose por faixa de peso, para maiores de 75 anos (STREAM; ESC 2023; SBC 2015). */
+const tnkMeia = w => w < 60 ? "15 mg (3 mL)" : w < 70 ? "17,5 mg (3,5 mL)" : w < 80 ? "20 mg (4 mL)" : w < 90 ? "22,5 mg (4,5 mL)" : "25 mg (5 mL)";
 const psTerli = (mlPorMg, forma, unid) => w => { const d = w < 50 ? 1 : w <= 70 ? 1.5 : 2; return "Terlipressina " + fmt(d) + " mg (" + fmt(d * mlPorMg) + " mL " + forma + " = " + Math.ceil(d) + " " + unid + ") EV em bólus lento, a cada 4 h"; };
 const psNac = (k, i, t) => w => { const q = Math.min(w, 100), v = w < 40 ? [100, 250, 500] : [200, 500, "1.000"];
   return "Acetilcisteína " + fmt(k * q) + " mg (" + fmt(k * q / 100) + " mL = " + Math.ceil(k * q / 300) + " amp) + SG 5% " + v[i] + " mL EV em " + t; };
@@ -2680,7 +2762,7 @@ const PS_ADULTO = {
     w => { const b = altIam(w)[1]; return "Alteplase " + fmt(b) + " mg (" + fmt(b) + " mL) EV em BIC a " + fmt(b) + " mL/h por 60 min"; }],
   "Alteplase — TEP": ["Alteplase 10 mg (10 mL) EV em bólus em 1–2 min",
     w => { const r = (w < 65 ? Math.min(1.5 * w, 100) : 100) - 10; return "Alteplase " + fmt(r) + " mg (" + fmt(r) + " mL) EV em BIC a " + fmt(r / 2) + " mL/h por 2 h"; }],
-  "Tenecteplase — IAM com supra": [w => "Tenecteplase " + tnk(w) + " EV em bólus único, em 5–10 s"],
+  "Tenecteplase — IAM com supra": [w => "Tenecteplase " + tnk(w) + " EV em bólus único, em 5–10 s", w => "Tenecteplase " + tnkMeia(w) + " EV em bólus único, em 5–10 s (meia dose: > 75 anos)"],
   "Estreptoquinase — IAM com supra": ["Estreptoquinase 1.500.000 UI (1 fr de 1.500.000 UI ou 2 fr de 750.000 UI) + SF 0,9% 100 mL EV em 60 min"],
   "Alteplase — AVC isquêmico": [
     w => { const b = Math.min(0.9 * w, 90) * 0.1; return "Alteplase " + fmt(b) + " mg (" + fmt(b) + " mL) EV em bólus em 1 min"; },
@@ -3049,6 +3131,7 @@ function partesReceita(w, i) {
       const m = efetivo(m0, k), rx = m.rx;
       if (!rx.nome) return;
       const t = instrucaoRx(m, ch), it = { titulo: rx.nome, texto: typeof t === "function" ? (w ? t(w) : "[informe o peso para calcular]") : t, uso: rx.uso || "ORAL" };
+      it.subst = semAcento(m0.nome).split(/[^a-z]+/)[0];   // substância, para o limite de 3 por receita de controle especial
       (rx.ctrl === "c1" ? c1 : rx.ctrl === "b1" ? b1 : comuns).push(it);
     });
   });
@@ -3058,7 +3141,13 @@ function partesReceita(w, i) {
     return sub.join("\n\n\n"); };
   const partes = [];
   if (comuns.length) partes.push({ id: "comum", titulo: "Receita", texto: monta(comuns) });
-  if (c1.length) partes.push({ id: "c1", titulo: CTRL_ROT.c1, texto: monta(c1) });
+  /* Portaria 344/98, art. 57: no máximo 3 substâncias por receita de controle especial. */
+  const lotes = [];
+  c1.forEach(it => { let l = lotes[lotes.length - 1];
+    if (!l || (l.subs.indexOf(it.subst) < 0 && l.subs.length === 3)) { l = { subs: [], itens: [] }; lotes.push(l); }
+    if (l.subs.indexOf(it.subst) < 0) l.subs.push(it.subst);
+    l.itens.push(it); });
+  lotes.forEach((l, k) => partes.push({ id: "c1" + (k ? "-" + k : ""), titulo: CTRL_ROT.c1 + (lotes.length > 1 ? " (" + (k + 1) + " de " + lotes.length + ")" : ""), texto: monta(l.itens) }));
   b1.forEach((it, k) => partes.push({ id: "b1-" + k, titulo: CTRL_ROT.b1 + (b1.length > 1 ? " (" + (k + 1) + " de " + b1.length + ")" : ""), texto: monta([it]) }));
   return partes;
 }
@@ -3563,7 +3652,16 @@ const MARCAS = {
   "Sulfadiazina de prata 1% creme": ["Dermazine"],
   "Hidrocortisona 1% creme": ["Berlison"],
   "Dexametasona 0,1% creme": ["Dexason"],
-  "Cloreto de sódio 0,9% — lavagem nasal": ["Rinosoro", "Maresis", "Salsep"]
+  "Cloreto de sódio 0,9% — lavagem nasal": ["Rinosoro", "Maresis", "Salsep"],
+  "Salbutamol spray (alta)": ["Aerolin", "Aerogold", "Aerodini"],
+  "Ipratrópio (alta)": ["Atrovent", "Atrovent N", "Ipraneo"],
+  "Tetraciclina pomada oftálmica": ["Cinatrex"],
+  "Hipromelose colírio": ["GenTeal", "Filmcel"],
+  "Colírio anestésico (uso na unidade)": ["Anestalcon"],
+  "Polimixina B + neomicina + fluocinolona + lidocaína": ["Otosynalar"],
+  "Enoxaparina — profilaxia de TEV": ["Clexane", "Versa", "Enoxalow"],
+  "Fenitoína — manutenção": ["Hidantal", "Fenital"],
+  "Pantoprazol injetável": ["Pantozol"]
 };
 /* MARCAS-FIM */
 const marcasDe = m => MARCAS[m.nome] || [];
