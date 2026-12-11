@@ -23,20 +23,20 @@
     --bg: #0e1318; --card: #18212a; --card-2: #1f2a35; --text: #e7edf3; --muted: #97a6b5;
     --line: #27323e; --accent: #6db3ff; --accent-soft: #1a3048; --on-accent: #08131d;
     --warn-bg: #3d3210; --warn-text: #ffdf8a; --danger-bg: #4a1c1c; --danger-text: #ffb3b3;
-    --hover-line: #3a4857; --ph: #6f7f8f; --cuid: #b9c5d1; --sombra: 0 1px 2px rgba(0, 0, 0, .35); --veu: rgba(0, 0, 0, .6);
+    --hover-line: #3a4857; --edge: #26313c; --ph: #6f7f8f; --cuid: #b9c5d1; --sombra: 0 1px 2px rgba(0, 0, 0, .35); --veu: rgba(0, 0, 0, .6);
     --vo-bg: #143524; --vo: #8fe0ac; --im-bg: #3d2c12; --im: #ffc47a; --iv-bg: #3a1f3f; --iv: #e3a8ef;
     --hh: 110px; color-scheme: dark;
   }
   body.ped { --accent: #5fd4c4; --accent-soft: #15322f; }
   html[data-tema="claro"] {
     --bg: #f1f4f8; --card: #ffffff; --card-2: #eef2f6; --text: #14202b; --muted: #55636f;
-    --line: #d5dde6; --accent: #0b5cab; --accent-soft: #e3eefb; --on-accent: #ffffff;
+    --line: #d5dde6; --accent: #0b5cab; --accent-soft: #d6e6fa; --on-accent: #ffffff;
     --warn-bg: #fff4d6; --warn-text: #6b4a00; --danger-bg: #fde5e5; --danger-text: #8f1717;
-    --hover-line: #aebccb; --ph: #6b7885; --cuid: #33414e; --sombra: 0 1px 2px rgba(16, 24, 40, .08); --veu: rgba(16, 24, 40, .45);
+    --hover-line: #5f6b78; --edge: #808c99; --ph: #5c6874; --cuid: #33414e; --sombra: 0 1px 2px rgba(16, 24, 40, .08); --veu: rgba(16, 24, 40, .45);
     --vo-bg: #e2f4e8; --vo: #1c6b3a; --im-bg: #fdebd3; --im: #8a4b00; --iv-bg: #f3e6f7; --iv: #7a2a8f;
     color-scheme: light;
   }
-  html[data-tema="claro"] body.ped { --accent: #0a7a70; --accent-soft: #dcf2ef; }
+  html[data-tema="claro"] body.ped { --accent: #076c63; --accent-soft: #cfeeea; }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
@@ -65,7 +65,7 @@
   .inputs { display: flex; flex-wrap: wrap; order: 3; flex: 1 1 100%; margin: 3px -4px 0; }
   .field {
     display: flex; align-items: center; flex: 1 1 120px; min-width: 0; margin: 3px 4px;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 4px 0 10px;
+    background: var(--bg); border: 1px solid var(--edge); border-radius: 10px; padding: 0 4px 0 10px;
     transition: border-color .15s ease, box-shadow .15s ease;
   }
   .field:hover { border-color: var(--hover-line); }
@@ -80,7 +80,7 @@
   body.adulto #campoIdade, body.adulto:not(.temrx) #painel { display: none !important; }
   input, select, textarea {
     font: inherit; color: var(--text); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0;
+    border: 1px solid var(--edge); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0;
     transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
   }
   select { cursor: pointer; }
@@ -103,7 +103,7 @@
   .chips.rola { -webkit-mask-image: linear-gradient(to right, #000 93%, transparent); mask-image: linear-gradient(to right, #000 93%, transparent); }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    flex: 0 0 auto; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+    flex: 0 0 auto; border: 1px solid var(--edge); background: var(--bg); color: var(--text);
     border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; margin-right: 6px;
     transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .1s ease;
   }
@@ -180,7 +180,7 @@
   .btn:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
   .btn.on, .btn.solid { background: var(--accent); color: var(--on-accent); }
   .btn.on:hover, .btn.solid:hover { background: var(--accent); filter: brightness(1.1); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .btn:disabled { opacity: .55; cursor: default; transform: none; }
   .btn:disabled:hover { background: transparent; box-shadow: none; filter: none; }
   .card .btn { margin-top: 10px; display: block; }
   .card .btn.abrecat { display: inline-block; margin: 8px 8px 0 0; }
@@ -201,7 +201,7 @@
   .it:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
   /* O contorno de foco aparece só na navegação pelo teclado (onde o navegador sabe distinguir). */
   .it:focus:not(:focus-visible), .btn:focus:not(:focus-visible), .chip:focus:not(:focus-visible) { outline: none; }
-  .it.on { background: var(--accent-soft); border-left-color: var(--accent); }
+  .it.on { background: var(--accent-soft); border-left-color: var(--accent); box-shadow: inset 2px 0 0 var(--accent); }
   .it .l1 { display: flex; align-items: center; justify-content: space-between; }
   .it .esq { min-width: 0; }
   .it .nm { font-weight: 600; font-size: 14.5px; }
@@ -236,7 +236,7 @@
   #painel { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--veu); display: none; }
   #painel.aberto { display: flex; align-items: flex-end; justify-content: center; }
   #painel .folha {
-    background: var(--card); width: 100%; max-height: 92vh; display: flex; flex-direction: column;
+    background: var(--card); width: 100%; max-height: 92vh; display: flex; flex-direction: column; overflow-y: auto;
     border-radius: 16px 16px 0 0; padding: 14px; padding-bottom: calc(14px + env(safe-area-inset-bottom));
   }
   #painel h2 { margin: 0 0 4px; font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--text); }
@@ -247,6 +247,10 @@
   /* Partes da receita: o título aparece só na tela; o texto copiado não leva aviso. */
   .rxTit { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 4px; }
   .rxTit:empty { display: none; }
+  /* Aviso de que a receita saiu em mais de uma parte: fica no alto, à vista, para nenhuma ser esquecida. */
+  #rxPartes { background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  #rxPartes:empty { display: none; }
+  .ct { display: none; }
   .rxParte { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
   .rxParte textarea { font: 14px/1.45 Menlo, Consolas, monospace; resize: vertical; }
   .rxParte .btn { margin-top: 6px; width: 100%; }
@@ -283,6 +287,13 @@
     #rxTexto { min-height: 0; height: calc(100vh - var(--hh) - 196px); }
     #fecharRx { display: none; }
   }
+  /* Em telas de 1024 a 1279 px os botões extras encolhem para a busca não ficar espremida. */
+  @media (min-width: 980px) and (max-width: 1279px) {
+    .extras .lg { display: none; }
+    .extras .ct { display: inline; }
+    .field { flex: 0 0 108px; }
+    #campoIdade { flex: 0 0 150px; }
+  }
   @media (min-width: 1280px) { h1 small { display: inline; } }
 </style>
 </head>
@@ -297,7 +308,7 @@
         <button class="btn" id="modoFicha" type="button">Ficha</button>
       </div>
       <div class="extras">
-        <button class="btn" id="novoPac" type="button" title="Limpa peso, idade, busca, receita e ficha">Novo paciente</button>
+        <button class="btn" id="novoPac" type="button" title="Novo paciente: limpa peso, idade, busca, receita e ficha"><span class="lg">Novo paciente</span><span class="ct">Novo</span></button>
         <button class="btn" id="tema" type="button"></button>
       </div>
       <div class="inputs">
@@ -341,6 +352,7 @@
     <div class="folha">
       <h2 id="painelTitulo">Receita</h2>
       <p id="rxInfo"></p>
+      <div id="rxPartes" role="status"></div>
       <div class="rxTit" id="rxTit0"></div>
       <textarea id="rxTexto" spellcheck="false" placeholder="Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar."></textarea>
       <div class="acoes">
@@ -1447,7 +1459,7 @@ const ADULTO = [
       { rot: "MgSO₄ 10% (1 g = 10 mL)", fx: [["Torsades / PCR", "2 g (20 mL) IV em 1–2 min; repetir em 5–10 min"], ["Asma grave", "2 g (20 mL) em 100 mL de SF, em 20 min, dose única"], ["Eclâmpsia — ataque", "4 g (40 mL) IV em 5–15 min"], ["Eclâmpsia — manutenção", "1–2 g/h: 50 mL (5 g) + 200 mL de SF, a 50 mL/h = 1 g/h"], ["Nova convulsão", "mais 2 g IV"], ["Hipomagnesemia", "6 g (60 mL) em 500 mL, em 24 h"]] },
     ] },
   { cat: "Metabólico e eletrólitos", nome: "Cloreto de sódio hipertônico 3%", via: "IV", apres: "Preparo: 445 mL de SF 0,9% + 55 mL de NaCl 20% = 500 mL a 3%",
-    fx: [["Hiponatremia grave sintomática", "150 mL em 20 min; dosar o sódio e repetir até 2 vezes, ou até subir 5 mEq/L"], ["Bólus", "preparar os 500 mL a 3% e infundir 150 mL"], ["Hipertensão intracraniana", "250 mL em 15–30 min"]],
+    fx: [["Hiponatremia grave sintomática", "150 mL em 20 min; dosar o sódio e repetir até 2 vezes, ou até subir 5 mEq/L"], ["Como fazer o bólus", "dos 500 mL preparados, programar 150 mL na bomba (450 mL/h por 20 min); o restante serve para repetir"], ["Hipertensão intracraniana", "250 mL em 15–30 min"]],
     ind: "Hiponatremia com convulsão, coma ou sinais de herniação; hipertensão intracraniana.",
     obs: "Limites de correção: 10 mEq/L nas primeiras 24 h e 8 mEq/L a cada 24 h seguintes (desmielinização osmótica). Dosar o sódio após cada bólus. Preferir acesso central em infusão prolongada.",
     sus: "o SF 0,9% e o NaCl 20% constam na RENAME 2024 (Básico); a solução a 3% pronta não.", fonte: "Diretriz europeia de hiponatremia 2014.", nv: "Dose na hipertensão intracraniana." },
@@ -2317,7 +2329,7 @@ const ADULTO_PS = [
     sus: SUS_N, fonte: "bula Nebacetin (cópia); IN Anvisa 285/2024 (lista de medicamentos isentos de prescrição).",
     ind: "Feridas superficiais, escoriações, pequenas queimaduras.",
     fx: [["Dose", "aplicar 2 a 5 vezes ao dia; em áreas extensas, por no máximo 8–10 dias"]],
-    obs: "Dermatite de contato pela neomicina é frequente. Evitar áreas extensas e na insuficiência renal grave. A bula contraindica na gravidez e na amamentação. É isento de prescrição: não exige receita em 2 vias.",
+    obs: "Dermatite de contato pela neomicina é frequente. Evitar áreas extensas e na insuficiência renal grave. A bula contraindica na gravidez e na amamentação. É isento de prescrição.",
     rx: { nome: "Sulfato de neomicina + bacitracina zíncica, pomada", uso: "TÓPICO", opc: [["3x/dia por 7 dias", "Aplicar fina camada na lesão, após limpeza com água e sabão, 3 vezes ao dia por 7 dias."]] } },
   { cat: "Pele e tópicos", nome: "Sulfadiazina de prata", via: "Tópica", apres: "Creme 1% (10 mg/g)",
     sus: SUS_B, fonte: "bula Dermazine (cópia); IN Anvisa 360/2025.",
@@ -2603,7 +2615,8 @@ ADULTO.forEach(m => { m.chave = "A:" + m.nome; });
 const dKg = (w, k, passo, teto) => Math.min(Math.round(k * w / passo) * passo, teto || Infinity);
 /* Como dKg, mas arredondando para baixo: a linha nunca passa da dose por kg que o rótulo anuncia. */
 const dPiso = (w, k, passo, teto) => Math.min(Math.max(passo, Math.floor(k * w / passo + 1e-9) * passo), teto || Infinity);
-const psKg = (nome, k, passo, conc, fim, teto) => w => { const d = dPiso(w, k, passo, teto); return nome + " " + fmt(d) + " mg (" + fmt(d / conc) + " mL; " + fmt(k) + " mg/kg) " + fim; };
+const psKg = (nome, k, passo, conc, fim, teto) => w => { const d = dPiso(w, k, passo, teto);
+  return nome + " " + fmt(d) + " mg (" + fmt(d / conc) + " mL; " + (teto && k * w > teto ? "máx. " + fmt(teto) + " mg" : fmt(k) + " mg/kg") + ") " + fim; };
 const psSux = (k, passo, conc) => w => { const d = dPiso(w, k, passo); return "Succinilcolina " + fmt(d) + " mg (" + fmt(d / conc) + " mL da solução de " + conc + " mg/mL" + (conc === 10 ? " = " + Math.ceil(d / 100) + " fr" : "") + "; " + fmt(k) + " mg/kg) EV em bólus"; };
 const psRoc = k => w => { const d = dPiso(w, k, 5); return "Rocurônio " + fmt(d) + " mg (" + fmt(d / 10) + " mL = " + Math.ceil(d / 50) + " fr; " + fmt(k) + " mg/kg) EV em bólus"; };
 const psFeno = k => w => { const d = dPiso(w, k, 50); return "Fenobarbital " + fmt(d) + " mg (" + fmt(d / 100) + " mL; " + k + " mg/kg) EV lento em " + Math.max(30, Math.ceil(d / 50 / 5) * 5) + " min (máx. 50 mg/min)"; };
@@ -3113,8 +3126,8 @@ function buscarPS(texto, w) {
   const q = semAcento((texto || "").trim()), out = [];
   if (q.length < 2) return out;
   /* Primeiro os que casam pelo nome; depois os achados pela apresentação ou pela indicação. */
-  const porNome = m0 => casaBusca(q, m0.nome, "");
-  const achados = ADULTO.filter(m0 => temPS(m0) && casaBusca(q, m0.nome, textoItem(m0)));
+  const porNome = m0 => casaBusca(q, m0.nome, "", "");
+  const achados = ADULTO.filter(m0 => temPS(m0) && casaBusca(q, m0.nome, textoItem(m0), marcasDe(m0).join(" ")));
   achados.filter(porNome).concat(achados.filter(m0 => !porNome(m0))).forEach(m0 => {
     if (out.length >= 12) { out.mais = true; return; }   // há mais resultados do que cabem
     const guarda = apSel[chave(m0)];
@@ -3272,13 +3285,23 @@ function el(tag, cls, txt) {
   return e;
 }
 function semAcento(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
-/* A busca aceita vários termos, e todos precisam casar. No nome o termo vale em qualquer posição;
-   na apresentação e na indicação, só no início de uma palavra ("dor" não acha "vasodilatador"). */
-function casaBusca(q, nome, resto) {
-  const termos = q.split(/\s+/).map(t => t.replace(/[^a-z0-9,.%]/g, "")).filter(Boolean);
-  if (!termos.length) return true;
-  const n = semAcento(nome), r = " " + semAcento(resto || "").replace(/[^a-z0-9,.%]+/g, " ");
-  return termos.every(t => n.indexOf(t) >= 0 || r.indexOf(" " + t) >= 0);
+/* A busca aceita vários termos, e todos precisam casar. Regras, para não trazer lixo nem perder o óbvio:
+   - no nome, o termo vale em qualquer posição (3 letras ou mais); com 1 ou 2 letras, só a palavra inteira ("im", "sf");
+   - na apresentação, indicação, via e classe: até 4 letras, só no início da palavra ("dor" não acha "vasodilatador");
+     com 5 ou mais, em qualquer posição ("amigdalite" acha "faringoamigdalite");
+   - nome comercial: 4 letras ou mais, no início da palavra ("dor" não acha Dormonid).
+   Sinais como hífen, barra e dois-pontos separam termos, na consulta e no texto, do mesmo jeito. */
+const APELIDOS = { itu: ["urinaria", "cistite", "pielonefrite"], sf: ["fisiologico"], sg: ["glicosado"], ev: ["iv"], sro: ["reidratacao"], sca: ["coronariana", "iam"], pcr: ["parada"] };
+function limpaBusca(t) { return semAcento(t || "").replace(/[^a-z0-9,.%]+/g, " ").trim(); }
+function casaBusca(q, nome, resto, marcas) {
+  if (!q || !q.trim()) return true;
+  const termos = limpaBusca(q).split(" ").filter(Boolean);
+  if (!termos.length) return false;   // só sinais: nada a procurar
+  const n = " " + limpaBusca(nome) + " ", r = " " + limpaBusca(resto) + " ", mk = " " + limpaBusca(marcas);
+  const um = t => (t.length >= 3 ? n.indexOf(t) >= 0 : n.indexOf(" " + t + " ") >= 0) ||
+    (t.length >= 5 ? r.indexOf(t) >= 0 : t.length >= 3 ? r.indexOf(" " + t) >= 0 : r.indexOf(" " + t + " ") >= 0) ||
+    (t.length >= 4 && mk.indexOf(" " + t) >= 0);
+  return termos.every(t => um(t) || (APELIDOS[t] || []).some(um));
 }
 /* Nomes comerciais por item, só para a busca e para a linha "Nomes comerciais" do cartão:
    nunca entram na conduta nem na receita, que seguem pelo nome genérico. */
@@ -3511,7 +3534,7 @@ const MARCAS = {
 };
 /* MARCAS-FIM */
 const marcasDe = m => MARCAS[m.nome] || [];
-const textoItem = m => (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ") + " " + marcasDe(m).join(" ");
+const textoItem = m => (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ") + " " + (m.via || "") + " " + (m.cat || "");
 function contaSel() { return Object.keys(selecionados).length; }
 
 function lerEntradas() {
@@ -3533,7 +3556,8 @@ function montarChips() {
   if (modoApp === "adu") GRUPOS_ADU.forEach(g => {
     const b = el("button", "btn" + (g[0] === grupoAdu ? " on" : ""), g[1]);
     b.type = "button";
-    b.onclick = () => { grupoAdu = g[0]; catAtual = "Todos"; $("busca").value = ""; recomecarLista(); montarChips(); medirCabecalho(); render(); };
+    b.onclick = () => { grupoAdu = g[0]; catAtual = "Todos"; $("busca").value = ""; recomecarLista(); montarChips(); medirCabecalho(); render();
+      const on = document.querySelector("#grupos .btn.on"); if (on) on.focus(); };   // o foco acompanha o grupo escolhido
     gr.appendChild(b);
   });
   cats().forEach(c => {
@@ -3747,7 +3771,7 @@ function render() {
       card.appendChild(el("div", "apres", g[2] + (k === 0 ? " Escolha uma classe ou digite na busca o nome do medicamento ou a indicação." : "")));
       g[1].forEach(cat => {
         const n = listaAtual().filter(m => m.cat === cat).length, bt = el("button", "btn abrecat", cat + " (" + n + ")");
-        bt.type = "button"; bt.onclick = () => escolherCat(cat); card.appendChild(bt); total += n;
+        bt.type = "button"; bt.onclick = () => { escolherCat(cat); const on = document.querySelector("#chips .chip.on"); if (on) on.focus(); }; card.appendChild(bt); total += n;
       });
       lista.appendChild(card);
     });
@@ -3757,10 +3781,10 @@ function render() {
   if (!soCategorias) catsMed().forEach(cat => {
     if (catAtual !== "Todos" && catAtual !== DOMI && catAtual !== cat) return;
     const itens = listaAtual().filter(m => m.cat === cat && (catAtual !== DOMI || m.rx) &&
-      (!q || casaBusca(q, m.nome, textoItem(m))));
+      (!q || casaBusca(q, m.nome, textoItem(m), marcasDe(m).join(" "))));
     if (itens.length) grupos.push({ cat: cat, itens: itens.map(m => ({ id: chave(m), m: m })) });
   });
-  const topicos = ped && (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos") ? TOPICOS.filter(t => !q || casaBusca(q, t[0], t[1] + " " + (MARCAS[t[0]] || []).join(" "))) : [];
+  const topicos = ped && (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos") ? TOPICOS.filter(t => !q || casaBusca(q, t[0], t[1], (MARCAS[t[0]] || []).join(" "))) : [];
   if (topicos.length) grupos.push({ cat: "Tópicos", itens: [{ id: "__topicos" }] });
   const planos = grupos.reduce((a, g) => a.concat(g.itens), []);
   if (planos.length) {
@@ -3837,14 +3861,14 @@ function render() {
   desenharPartes(partes.slice(1));
   const comIdade = i != null && (ped || MEDS.some(m => selecionados[m.nome]));   // a idade só importa para itens pediátricos
   $("rxInfo").textContent = n ? "Calculada para " + (w ? fmt(w) + " kg" : "peso não informado") + (comIdade ? ", " + idadeTxt(i) : "") +
-    ". Revise doses, duração e quantidades. Edite o texto por último: ele é refeito quando você muda o peso ou os itens." +
-    (partes.length > 1 ? " A receita está em " + partes.length + " partes: copie cada uma no receituário correspondente." : "")
+    ". Revise doses, duração e quantidades. Edite o texto por último: ele é refeito quando você muda o peso ou os itens."
     : "Nenhum item marcado.";
-  $("copiarRx").textContent = "Copiar";
+  $("rxPartes").textContent = partes.length > 1 ? "Receita em " + partes.length + " partes, uma para cada receituário: " + partes.map(x => x.titulo).join(" · ") + "." : "";
+  $("copiarRx").textContent = partes.length > 1 ? "Copiar 1 de " + partes.length + ": " + partes[0].titulo : "Copiar";
 }
 
-$("abrirRx").onclick = () => { $("painel").className = "aberto"; };
-$("fecharRx").onclick = () => { $("painel").className = ""; };
+$("abrirRx").onclick = () => { $("painel").className = ($("painel").className.replace(/\s*aberto/g, "") + " aberto").trim(); };
+$("fecharRx").onclick = () => { $("painel").className = $("painel").className.replace(/\s*aberto/g, "").trim(); };
 $("painel").onclick = ev => { if (ev.target.id === "painel") $("painel").className = ""; };
 $("limparRx").onclick = () => {
   $("painel").className = "";
@@ -3863,10 +3887,10 @@ function desenharPartes(extras) {
   const box = $("rxExtras"); box.textContent = "";
   $("painel").className = ($("painel").className.replace(/\s*multi/g, "") + (extras.length ? " multi" : "")).trim();
   const linhas = t => t.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 38)), 1);   // conta também as quebras de linhas longas
-  $("rxTexto").rows = extras.length ? Math.max(4, Math.min(14, linhas($("rxTexto").value))) : 2;
-  extras.forEach(p => {
-    const d = el("div", "rxParte"), t = el("textarea"), b = el("button", "btn solid", "Copiar " + p.titulo.toLowerCase());
-    d.appendChild(el("div", "rxTit", p.titulo)); t.value = p.texto; t.rows = Math.max(3, Math.min(10, linhas(p.texto))); t.spellcheck = false;
+  $("rxTexto").rows = extras.length ? Math.max(4, Math.min(8, linhas($("rxTexto").value))) : 2;   // primeira caixa baixa: a parte seguinte fica à vista
+  extras.forEach((p, k) => {
+    const d = el("div", "rxParte"), t = el("textarea"), b = el("button", "btn solid", "Copiar " + (k + 2) + " de " + (extras.length + 1) + ": " + p.titulo);
+    d.appendChild(el("div", "rxTit", p.titulo)); t.value = p.texto; t.rows = Math.max(3, Math.min(8, linhas(p.texto))); t.spellcheck = false;
     b.type = "button"; b.onclick = () => copiarDe(t, b);
     d.appendChild(t); d.appendChild(b); box.appendChild(d);
   });
@@ -3874,7 +3898,9 @@ function desenharPartes(extras) {
 
 /* Tema claro ou escuro: o botão troca e a escolha fica guardada neste navegador (só a preferência, nada do paciente). */
 function pintarTema() { const escuro = document.documentElement.getAttribute("data-tema") === "escuro";
-  $("tema").textContent = escuro ? "☀ Claro" : "☾ Escuro"; $("tema").title = escuro ? "Usar o tema claro" : "Usar o tema escuro"; }
+  const b = $("tema"); b.textContent = ""; b.appendChild(el("span", null, escuro ? "☀" : "☾")); b.appendChild(el("span", "lg", escuro ? " Claro" : " Escuro"));
+  b.title = escuro ? "Usar o tema claro" : "Usar o tema escuro"; b.setAttribute("aria-label", b.title);
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", escuro ? "#18212a" : "#ffffff"); }
 $("tema").onclick = () => {
   const novo = document.documentElement.getAttribute("data-tema") === "escuro" ? "claro" : "escuro";
   document.documentElement.setAttribute("data-tema", novo);
@@ -3890,7 +3916,7 @@ $("novoPac").onclick = () => {
   [selecionados, apSel, durSel, alvoSel, infSel, psSel, opSel, selItem].forEach(o => { Object.keys(o).forEach(k => { delete o[k]; }); });
   ficha = fichaNova(ficha.caixa); catAtual = "Todos"; listaNova = true; $("painel").className = "";
   if (modoApp === "ficha") montarFicha(); else montarChips();
-  render(); medirCabecalho(); window.scrollTo(0, 0); $("peso").focus();
+  rotuloFicha(); render(); medirCabecalho(); window.scrollTo(0, 0); $("peso").focus();
 };
 
 function medirCabecalho() {

@@ -612,7 +612,7 @@ async function testeTema(browser) {
   const { page, erros } = await abrir(browser, 1366);
   const lido = () => page.evaluate(() => ({ tema: document.documentElement.getAttribute("data-tema"), fundo: getComputedStyle(document.body).backgroundColor, texto: getComputedStyle(document.body).color, cor: getComputedStyle(document.body).getPropertyValue("--accent").trim() }));
   const a = await lido();
-  checa("computador em modo claro abre no tema claro", a.tema === "claro" && a.fundo === "rgb(241, 244, 248)" && a.cor === "#0a7a70", JSON.stringify(a));
+  checa("computador em modo claro abre no tema claro", a.tema === "claro" && a.fundo === "rgb(241, 244, 248)" && a.cor === "#076c63", JSON.stringify(a));
   await page.click("#modoAdu");
   checa("tema claro: Adulto em azul", (await lido()).cor === "#0b5cab", JSON.stringify(await lido()));
   await page.click("#tema");
@@ -703,10 +703,10 @@ async function testePendencias(browser) {
   /* Busca: vários termos; indicação casa pelo início da palavra. */
   await page.fill("#busca", "amoxicilina clavulanato"); await page.waitForTimeout(300);
   checa("busca com dois termos acha a associação", /^Amoxicilina \+ clavulanato/.test(await page.locator("#det h3").innerText()) && (await page.locator("#rol .it").count()) === 1, await page.locator("#rol").innerText());
-  const fb = await page.evaluate(() => ({ dor: buscarPS("dor", 70).map(x => x.item), muitos: buscarPS("a", 70).length, mais: buscarPS("di", 70).mais }));
+  const fb = await page.evaluate(() => ({ dor: buscarPS("dor", 70).map(x => x.item), muitos: buscarPS("a", 70).length, mais: buscarPS("dor", 70).mais }));
   checa("busca da Ficha: 'dor' não traz vasodilatador", fb.dor.indexOf("Esmolol") < 0 && fb.dor.length > 0, fb.dor.join(", "));
   await page.fill("#busca", ""); await page.waitForTimeout(300);
-  await page.click("#modoFicha"); await page.fill("#f-busca-med", "di"); await page.waitForTimeout(150);
+  await page.click("#modoFicha"); await page.fill("#f-busca-med", "dor"); await page.waitForTimeout(150);
   checa("busca da Ficha avisa quando há mais resultados", fb.mais === true && /mais resultados/i.test(await page.locator("#f-res").innerText()), (await page.locator("#f-res").innerText()).slice(-80));
   await page.click("#modoAdu");
   await page.locator("#chips .chip", { hasText: /^Alergia$/ }).focus(); await page.keyboard.press("Enter");
@@ -748,7 +748,105 @@ async function testeMarcas(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias, testeMarcas];
+/* Achados da revisão independente da entrega 1. */
+async function marcarTres(page) {
+  await page.click("#modoAdu");
+  for (const q of ["ibuprofeno", "amoxicilina", "tramadol oral"]) {
+    await page.fill("#busca", q); await page.waitForTimeout(250);
+    await page.locator("#det button", { hasText: /receita/i }).first().click();
+  }
+  await page.fill("#busca", ""); await page.waitForTimeout(250);
+}
+async function testeRevisaoE1(browser) {
+  /* I1: abaixo de 980 px a folha da receita rola por dentro e as partes extras são alcançáveis. */
+  let ctx = await browser.newPage({ viewport: { width: 910, height: 512 }, colorScheme: "light" });
+  await ctx.goto("file://" + path.resolve(__dirname, "..", "index.html"));
+  await marcarTres(ctx);
+  await ctx.click("#abrirRx");
+  checa("ao abrir a receita em tela estreita a marca de várias partes continua", await ctx.evaluate(() => /multi/.test(document.getElementById("painel").className)));
+  let ok = true; try { await ctx.locator("#rxExtras .rxParte .btn").last().click({ timeout: 4000 }); } catch (e) { ok = false; }
+  await ctx.waitForTimeout(400);   // a cópia é assíncrona
+  checa("em tela estreita o botão de copiar da última parte é alcançável", ok && /Copiado/i.test(await ctx.locator("#rxExtras .rxParte .btn").last().innerText()), ok ? await ctx.locator("#rxExtras .rxParte .btn").last().innerText() : "clique não alcançou o botão");
+  await ctx.close();
+
+  /* I5: na altura útil de um monitor de 768 px a segunda parte fica à vista e os botões dizem "1 de 2". */
+  ctx = await browser.newPage({ viewport: { width: 1366, height: 625 }, colorScheme: "light" });
+  await ctx.goto("file://" + path.resolve(__dirname, "..", "index.html"));
+  await marcarTres(ctx);
+  const v = await ctx.evaluate(() => { const t = document.querySelector("#rxExtras .rxTit").getBoundingClientRect(); return { baixo: t.bottom, alt: window.innerHeight, b0: document.getElementById("copiarRx").textContent, b1: document.querySelector("#rxExtras .btn").textContent, aviso: document.getElementById("rxPartes").textContent }; });
+  checa("título da segunda parte visível sem rolar em 1366×625", v.baixo < v.alt, JSON.stringify(v));
+  checa("botões de copiar dizem qual parte é", /1 de 2/.test(v.b0) && /2 de 2/.test(v.b1) && /Controle especial/.test(v.b1), JSON.stringify(v));
+  checa("aviso de partes em destaque lista os receituários", /2 partes/.test(v.aviso) && /Controle especial/.test(v.aviso), v.aviso);
+  await ctx.evaluate(() => { document.getElementById("limparRx").click(); });
+  await ctx.close();
+
+  /* I4: em 1024 px a busca da Pediatria tem largura útil. */
+  ctx = await browser.newPage({ viewport: { width: 1024, height: 768 }, colorScheme: "light" });
+  await ctx.goto("file://" + path.resolve(__dirname, "..", "index.html"));
+  const lb = await ctx.evaluate(() => document.getElementById("busca").getBoundingClientRect().width);
+  checa("busca da Pediatria com pelo menos 200 px em 1024 px", lb >= 200, "largura " + lb);
+  await ctx.close();
+
+  const { page, erros } = await abrir(browser, 1366);
+  await page.click("#modoAdu");
+  const b = await page.evaluate(() => {
+    const nomes = q => buscarPS(q, 70).map(x => x.item);
+    const tela = q => { document.getElementById("busca").value = q; render(); return [].slice.call(document.querySelectorAll("#rol .it")).map(e => e.textContent); };
+    return { pre: nomes("pré-eclâmpsia"), conc: tela("50 mg/mL").length, dip: tela("dipirona 500 mg/mL").length, mais: tela("++").length, amig: nomes("amigdalite"), sinus: tela("sinusite").join("|"),
+      dor: nomes("dor"), itu: tela("itu").join("|"), sf: tela("sf").join("|"), im: tela("im").join("|"), alergia: tela("alergia").join("|"), vazio: (document.getElementById("busca").value = "", render(), 0) };
+  });
+  checa("busca com hífen: pré-eclâmpsia acha hidralazina e sulfato de magnésio", b.pre.some(x => /Hidralazina/.test(x)) && b.pre.some(x => /magnésio/.test(x)), b.pre.join(", "));
+  checa("busca com barra: '50 mg/mL' e 'dipirona 500 mg/mL' acham itens", b.conc > 0 && b.dip > 0, b.conc + " / " + b.dip);
+  checa("busca só com sinais não lista tudo", b.mais === 0, "itens: " + b.mais);
+  checa("diagnóstico composto: amigdalite acha amoxicilina e penicilina benzatina", b.amig.some(x => /^Amoxicilina/.test(x)) && b.amig.some(x => /benzatina/.test(x)), b.amig.join(", "));
+  checa("sinusite acha a budesonida nasal (rinossinusite)", /Budesonida nasal/.test(b.sinus), b.sinus.slice(0, 200));
+  checa("'dor' não traz esmolol nem midazolam", b.dor.length > 0 && !b.dor.some(x => /Esmolol|Midazolam/.test(x)), b.dor.join(", "));
+  checa("abreviações: 'itu' acha nitrofurantoína e 'sf' acha o soro fisiológico", /Nitrofuranto/.test(b.itu) && /Soro fisiológico 0,9%/.test(b.sf), b.itu.length + " || " + b.sf.length);
+  checa("'im' busca a via, não pedaços de nome", /Cetoprofeno/.test(b.im) && !/Nimesulida|Simeticona/.test(b.im), b.im.slice(0, 200));
+  checa("'alergia' traz a classe Alergia", /Loratadina/.test(b.alergia) && /Dexclorfeniramina/.test(b.alergia), b.alergia.slice(0, 200));
+
+  /* M4: "Novo paciente" zera o rótulo da aba Ficha. */
+  await page.fill("#busca", "dipirona"); await page.waitForTimeout(250);
+  await page.locator("#det button", { hasText: /Conduta/ }).first().click();
+  const antes = await page.locator("#modoFicha").innerText();
+  page.once("dialog", d => d.accept());
+  await page.click("#novoPac");
+  checa("'Novo paciente' zera o contador da aba Ficha", /\(/.test(antes) && (await page.locator("#modoFicha").innerText()).trim() === "Ficha", antes + " → " + await page.locator("#modoFicha").innerText());
+
+  /* M8: o foco acompanha o grupo e a classe escolhidos pelo teclado. */
+  await page.locator("#grupos button", { hasText: /Emerg/ }).focus(); await page.keyboard.press("Enter");
+  checa("o foco fica no grupo escolhido", await page.evaluate(() => { const a = document.activeElement; return !!a && a.parentNode.id === "grupos" && /Emerg/.test(a.textContent); }), await page.evaluate(() => document.activeElement.tagName + " " + document.activeElement.textContent));
+  await page.locator("button.abrecat", { hasText: /^Sangramento/ }).focus(); await page.keyboard.press("Enter");
+  checa("abrir uma classe pela tela 'Todos' leva o foco para a classe", await page.evaluate(() => { const a = document.activeElement; return !!a && a.classList.contains("chip") && a.classList.contains("on") && a.textContent === "Sangramento"; }), await page.evaluate(() => document.activeElement.tagName + " " + document.activeElement.textContent));
+
+  /* Textos e rótulos. */
+  const t = await page.evaluate(() => {
+    const vias2 = MEDS.concat(ADULTO).filter(m => /2 vias/.test((m.obs || "") + (m.ind || ""))).map(m => m.nome);
+    const eto = linhasPS(ADULTO.filter(m => m.nome === "Etomidato")[0], 250);
+    return { vias2: vias2, eto: eto, nacl: JSON.stringify(ADULTO.filter(m => m.nome === "Cloreto de sódio hipertônico 3%")[0].fx) };
+  });
+  checa("nenhum cartão fala em receita de 2 vias", t.vias2.length === 0, t.vias2.join(", "));
+  checa("etomidato no teto diz 'máx. 60 mg' em vez do mg/kg", /MÁX\. 60 MG/.test(t.eto[0]) && !/0,3 MG\/KG/.test(t.eto[0]), t.eto.join(" | "));
+  checa("salina a 3%: sem a linha ambígua de bólus e com o volume a programar", !/"Bólus"/.test(t.nacl) && /programar/i.test(t.nacl), t.nacl);
+
+  /* M5: contraste do tema claro. */
+  const c = await page.evaluate(() => {
+    const lum = h => { const n = parseInt(h.replace("#", ""), 16), f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); };
+    const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    document.documentElement.setAttribute("data-tema", "claro");
+    const v = (el, n) => getComputedStyle(el).getPropertyValue(n).trim();
+    const r = document.documentElement, bd = document.body;
+    const out = { ph: cr(v(r, "--ph"), v(r, "--bg")), borda: cr(v(r, "--edge"), v(r, "--card")) };
+    bd.className = "ped"; out.ped = cr(v(bd, "--accent"), v(bd, "--accent-soft"));
+    bd.className = "adulto"; return out;
+  });
+  checa("tema claro: placeholder e verde da Pediatria com contraste de 4,5:1", c.ph >= 4.5 && c.ped >= 4.5, JSON.stringify(c));
+  checa("tema claro: borda de campos e chips com contraste de 3:1", c.borda >= 3, JSON.stringify(c));
+  checa("revisão da entrega 1 sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias, testeMarcas, testeRevisaoE1];
 
 (async () => {
   const browser = await chromium.launch();

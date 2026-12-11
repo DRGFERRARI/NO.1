@@ -289,3 +289,25 @@ Pedidos do médico depois de usar o aplicativo na Santa Casa. O desenho aprovado
   - Cada nome foi conferido na bula publicada em consultaremedios.com.br (princípio ativo e forma compatíveis com o item); os endereços estão em `docs/nomes-comerciais-fontes.json`. O bulário da Anvisa não pôde ser lido deste ambiente.
   - Ficaram fora: marcas com composição diferente da do item (Somalgin Cardio, Tandrilax, Dramin sem B6, Sorine, Lisador, Buscoduo e outras); marcas cuja bula só mostra outra via ou forma (Ancoron e Gardenal nos itens injetáveis, Akineton, Dilacoron, Pulmicort, Miflasona no item de spray); marcas sem bula localizada ou possivelmente descontinuadas (Levophed, Quelicin, Ketalar, Inderal, Floxacin, Streptase, Toradol e outras); e Dalacin C nos itens injetáveis de clindamicina, por não ter fonte lida. Por isso propranolol, norfloxacino e estreptoquinase não têm nome comercial.
   - Limites conhecidos: Capoten e Zofran entraram com composição conferida, mas sem confirmação de que seguem à venda; em cartões que reúnem duas concentrações ou dois sais (permetrina 1% e 5%, diclofenaco sódico e potássico, naproxeno, ciprofloxacino otológico com e sem corticoide), a linha lista as marcas juntas — daí o lembrete "confira forma e concentração".
+
+## Revisão independente da entrega 1
+
+Um revisor independente testou a entrega no navegador (cerca de 600 consultas de busca, 541 pesos de 30 a 300 kg, 2.230 saídas de receita comparadas com a versão publicada, os 282 itens nos dois temas). Não achou nada crítico: nenhuma dose acima do rótulo nas linhas alteradas, nenhum aviso de receituário no texto copiado, nenhum dado gravado além do tema, nenhum erro de JavaScript; as 1.450 receitas pediátricas saem idênticas às publicadas, e no adulto só mudam as de itens controlados, pela troca do cabeçalho. Achados importantes, todos corrigidos com teste:
+
+| Achado | Correção |
+|---|---|
+| Em janela estreita (zoom de 150% num monitor de 1366 px, ou celular), a folha da receita não rolava e as partes extras ficavam inalcançáveis | A folha rola por dentro em qualquer largura; abrir a folha não apaga mais a marca de várias partes |
+| Na altura útil de um monitor de 768 px, a segunda parte da receita ficava fora da vista, com risco de copiar só a primeira | Aviso em destaque no alto ("Receita em 2 partes, uma para cada receituário: Receita · Controle especial"), botões "Copiar 1 de 2: Receita" e "Copiar 2 de 2: Controle especial", e primeira caixa mais baixa |
+| Termo com hífen, barra ou dois-pontos nunca casava ("pré-eclâmpsia", "50 mg/mL", "1:1.000") | Sinais separam termos do mesmo jeito na consulta e no texto |
+| Diagnóstico escrito como palavra composta deixou de ser achado ("amigdalite" × "faringoamigdalite", "sinusite" × "rinossinusite") | Termos de 5 letras ou mais valem em qualquer posição da indicação; só os curtos exigem início de palavra |
+| Em 1024 px, a busca da Pediatria ficava com 61 px | Entre 980 e 1279 px os botões extras encolhem ("Novo", só o ícone do tema) e os campos de peso e idade estreitam: a busca fica com mais de 200 px |
+
+Menores corrigidos junto: "Novo paciente" zera o contador da aba Ficha; contraste do tema claro (texto de exemplo dos campos, verde da Pediatria, borda de campos e chips agora com 3:1, item escolhido da lista mais marcado); a busca também procura a via e a classe ("im", "alergia"), entende "itu", "sf", "sg", "ev", "sro", "sca" e "pcr", e só casa nome comercial a partir de 4 letras ("dor" não traz Dormonid); busca só com sinais não lista tudo; o foco do teclado acompanha o grupo e a classe abertos pela tela "Todos"; etomidato no teto mostra "máx. 60 mg"; salina a 3% diz como tirar o bólus dos 500 mL preparados; saiu "não exige receita em 2 vias" do cartão de neomicina + bacitracina.
+
+Ficaram como estão, por decisão registrada:
+
+- **Arredondamento para baixo nas linhas por kg.** No pior caso a linha fica 15% abaixo da dose por kg anunciada entre 50 e 120 kg (succinilcolina "1 mg/kg" a 59 kg: 50 mg) e até 23% abaixo entre 30 e 40 kg. Passos menores reduziriam a perda, mas dariam volumes pouco práticos (etomidato 21 mg = 10,5 mL, mais de uma ampola). As linhas que abrem primeiro na intubação ficam em pelo menos 1,21 mg/kg de succinilcolina e 1,06 mg/kg de rocurônio.
+- **Enoxaparina (1 mg/kg), vancomicina (15 mg/kg) e fenitoína** continuam arredondando ao valor mais próximo (seringa de 10 em 10 mg; frascos de 500 mg): a enoxaparina pode passar do rótulo em até 14% a 35 kg, e a vancomicina fica dentro da faixa de 15–20 mg/kg do cartão.
+- **Texto editado da receita** é refeito quando se muda o peso, os itens ou o item aberto (o aviso do painel diz para editar por último).
+- **Portaria 344/98, art. 57** (lida): cada receita de controle especial leva no máximo 3 substâncias da lista C1. Hoje o bloco "Controle especial" só pode reunir 3 substâncias (codeína em associação, tramadol e haloperidol); se entrarem outras, o bloco precisará se dividir.
+- Não verificado: navegador antigo de verdade, o monitor do hospital (o contraste é cálculo) e a colagem no Wareline.
