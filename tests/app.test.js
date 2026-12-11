@@ -860,7 +860,7 @@ async function abrirEscala(page, busca, nome) {
 async function testeEscalas(browser) {
   const { page, erros } = await abrir(browser, 1366);
   await page.click("#modoEsc");
-  checa("aba Escalas abre com lista e grupos", await page.evaluate(() => /escalas/.test(document.body.className) && document.querySelectorAll("#rol .it").length >= 4 && document.querySelectorAll("#chips .chip").length >= 3), await page.evaluate(() => document.body.className + " " + document.querySelectorAll("#rol .it").length));
+  checa("aba Escalas abre com lista e grupos", await page.evaluate(() => /escalas/.test(document.body.className) && document.querySelectorAll("#rol .it").length >= 30 && document.querySelectorAll("#chips .chip").length >= 3), await page.evaluate(() => document.body.className + " " + document.querySelectorAll("#rol .it").length));
   /* Glasgow: soma com opções */
   let c = await abrirEscala(page, "glasgow", /Glasgow/);
   checa("antes de responder, a escala pede os itens que faltam", /Faltam? \d+ ite/i.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
@@ -872,8 +872,19 @@ async function testeEscalas(browser) {
   await op("Resposta motora", "Localiza"); await page.click("#escFicha");
   const f1 = await page.evaluate(() => ficha.esc);
   checa("enviar de novo troca a linha da mesma escala na Ficha", /^ECG 14 /.test(f1) && f1.split("\n").length === 1, f1);
-  await c.locator(".escItem", { hasText: "pupil" }).locator("button.op", { hasText: /Nenhuma/ }).click();
+  await c.locator(".escItem", { hasText: "Resposta verbal" }).locator("button.op", { hasText: /NT/ }).click();
+  const lnt = await page.locator("#escLinha").innerText();
+  checa("componente não testável: sem total, com NT na linha", (await page.locator("#escRes .tot").count()) === 0 && /^ECG AO 4, RV NT, RM 5 \(total não informado/.test(lnt), lnt);
+  c = await abrirEscala(page, "glasgow pupilar", /pupilar/);
+  await op("Abertura ocular", "Espontânea"); await op("Resposta verbal", "Orientad"); await op("Resposta motora", "Localiza");
+  checa("ECG-P: sem marcar as pupilas, vale 'ambas reagem'", (await page.locator("#escRes .tot").innerText()).trim() === "14", await page.locator("#escRes").innerText());
+  await c.locator(".escItem", { hasText: "pupilar" }).locator("button.op", { hasText: /Nenhuma/ }).click();
   checa("reatividade pupilar subtrai (ECG-P)", (await page.locator("#escRes .tot").innerText()).trim() === "12", await page.locator("#escRes").innerText());
+  /* Wells TEP: meios pontos e duas leituras */
+  c = await abrirEscala(page, "wells tep", /Wells para tromboembolismo/);
+  await c.locator("label.ck", { hasText: "Frequência cardíaca" }).click(); await c.locator("label.ck", { hasText: "Hemoptise" }).click(); await c.locator("label.ck", { hasText: "Diagnóstico alternativo" }).click();
+  const wt = await page.locator("#escRes").innerText();
+  checa("Wells TEP 1,5 + 1 + 3 = 5,5: TEP provável (> 4), com a leitura em três níveis ao lado", /5,5/.test(wt) && /TEP provável/.test(wt) && /três níveis: probabilidade moderada/i.test(wt), wt);
   /* CURB-65: soma com critérios de sim/não */
   c = await abrirEscala(page, "curb", /CURB-65/);
   await c.locator("label.ck").nth(0).click(); await c.locator("label.ck").nth(2).click();
@@ -885,7 +896,7 @@ async function testeEscalas(browser) {
   checa("regra sem critério marcado mostra o resultado negativo", /nenhum critério marcado/i.test(await page.locator("#escRes").innerText()), await page.locator("#escRes").innerText());
   await c.locator("label.ck").nth(0).click();
   const lp = await page.locator("#escLinha").innerText();
-  checa("regra com critério marcado lista o critério na linha", /^PERC: /.test(lp) && /\(.+\)/.test(lp), lp);
+  checa("regra com critério marcado lista o critério na linha", /^PERC: [^:]+: .+/.test(lp), lp);
   /* Cockcroft-Gault: cálculo */
   c = await abrirEscala(page, "creatinina", /creatinina/i);
   await c.locator("input[data-id='idade']").fill("60"); await c.locator("input[data-id='peso']").fill("70"); await c.locator("input[data-id='cr']").fill("1,0");
@@ -901,7 +912,7 @@ async function testeEscalas(browser) {
     const pk2 = CALC_ESC.parkland({ peso: 70, scq: 30, coef: 2, horas: 2, infundido: 500 }, e("parkland"));
     return { h: ckd(1, 60, 0), m: ckd(1, 60, 1), baixo: ckd(2.5, 75, 0), invalido: ckd(0, 60, 0), pk: pk.linha, pk2: pk2.linha, pkRuim: CALC_ESC.parkland({ peso: 70, scq: 130, coef: 4 }, e("parkland")) };
   });
-  checa("CKD-EPI 2021: homem 60 anos Cr 1,0 = 86 (G2); mulher = 65 (G2); homem 75 anos Cr 2,5 = 26 (G4)", /^86 G2/.test(k.h) && /^65 G2/.test(k.m) && /^26 G4/.test(k.baixo) && k.invalido === null, JSON.stringify(k));
+  checa("CKD-EPI 2021: homem 60 anos Cr 1,0 = 86 (G2); mulher = 64 (64,48; G2); homem 75 anos Cr 2,5 = 26 (G4)", /^86 G2/.test(k.h) && /^64 G2/.test(k.m) && /^26 G4/.test(k.baixo) && k.invalido === null, JSON.stringify(k));
   checa("Parkland 4 mL: 100 kg, 50% = 20.000 mL; 10.000 nas primeiras 8 h (1.250 mL/h) e 10.000 nas 16 h seguintes (625 mL/h)", /20\.000 mL/.test(k.pk) && /10\.000 mL nas primeiras 8 h \(1\.250 mL\/h\)/.test(k.pk) && /16 h seguintes \(625 mL\/h\)/.test(k.pk), k.pk);
   checa("Parkland com 2 h decorridas e 500 mL já feitos: (2.100 − 500) ÷ 6 h = 267 mL/h; SCQ inválida não calcula", /4\.200 mL/.test(k.pk2) && /267 mL\/h/.test(k.pk2) && !k.pkRuim, JSON.stringify([k.pk2, k.pkRuim]));
   /* Ficha */
@@ -921,8 +932,8 @@ async function testeEscalas(browser) {
       if (/PROVIS/i.test(JSON.stringify(e))) ruins.push(e.id + ": dado provisório, não conferido em fonte");
       if (e.modo === "soma") {
         let mn = 0, mx = 0;
-        e.itens.forEach(it => { if (it.tipo === "radio") { const ps = it.opcoes.map(o => o[1]); mn += Math.min.apply(null, ps); mx += Math.max.apply(null, ps); } else if (it.tipo === "check") { if (it.pts > 0) mx += it.pts; else mn += it.pts; } else ruins.push(e.id + ": tipo " + it.tipo + " em soma"); });
-        const meio = e.itens.some(it => it.tipo === "radio" ? it.opcoes.some(o => o[1] % 1 !== 0) : it.pts % 1 !== 0);
+        e.itens.forEach(it => { if (it.tipo === "radio") { const ps = it.opcoes.map(o => o[1]).filter(x => x != null); mn += Math.min.apply(null, ps); mx += Math.max.apply(null, ps); } else if (it.tipo === "check") { if (it.pts > 0) mx += it.pts; else mn += it.pts; } else ruins.push(e.id + ": tipo " + it.tipo + " em soma"); });
+        const meio = e.itens.some(it => it.tipo === "radio" ? it.opcoes.some(o => o[1] != null && o[1] % 1 !== 0) : it.pts % 1 !== 0);
         for (let t = mn; t <= mx; t += meio ? 0.5 : 1) if (!(e.interp || []).some(b => t >= b.min && t <= b.max)) { ruins.push(e.id + ": total " + t + " sem interpretação"); break; }
       } else if (e.modo === "regra") {
         if (!e.negativo || !e.niveis || !e.niveis.length) ruins.push(e.id + ": regra sem níveis ou negativo");
@@ -932,7 +943,7 @@ async function testeEscalas(browser) {
     });
     return { n: ESCALAS.length, ruins: ruins };
   });
-  checa("dados das escalas íntegros (campos, níveis e interpretação para todo total possível)", d.ruins.length === 0 && d.n >= 4, d.n + " escalas; " + d.ruins.slice(0, 6).join(" | "));
+  checa("dados das escalas íntegros (campos, níveis e interpretação para todo total possível)", d.ruins.length === 0 && d.n === 30, d.n + " escalas; " + d.ruins.slice(0, 6).join(" | "));
   checa("escalas sem erro de JavaScript", erros.length === 0, erros.join(" | "));
   await page.close();
 }

@@ -313,3 +313,51 @@ Ficaram como estão, por decisão registrada:
 - Não verificado: navegador antigo de verdade, o monitor do hospital (o contraste é cálculo) e a colagem no Wareline.
 
 Uma segunda revisão de telas, feita em outra sessão sobre um commit anterior (1366, 1024 e 390 px, claro e escuro), apontou os mesmos pontos principais — folha da receita sem rolagem no celular, busca espremida na Pediatria em 1024 px, bordas fracas no tema claro, contraste do texto de exemplo e do verde da Pediatria, rótulo "notificação b", cor do tema fixa — todos já corrigidos acima; conferido de novo em 390×844 com cinco itens e quatro partes (o último "Copiar" é alcançável). Dela entrou ainda: "Copiado ✓" permanece como marca da parte já copiada e volta ao rótulo se o texto for editado. Ficaram como estão: no celular o cabeçalho fixo ocupa cerca de um terço da tela (o uso real é no computador); "Prurizin" aparece também no cartão pediátrico de hidroxizina, embora a bula lida só mostre comprimidos (a chave é compartilhada com o adulto; vale o lembrete de conferir a forma); "Imigran" foi conferido em comprimidos, e o item de sumatriptano aceita via oral.
+
+# Entrega 2 de 11/12/2026 — medicamentos que faltavam e aba Escalas
+
+## Medicamentos (11 itens novos e a meia dose do tenecteplase)
+
+Levantados em bula lida (fabricante ou cópias em bula.com.br, consultaremedios.com.br e bulas.med.br; o bulário da Anvisa negou acesso) e na RENAME 2024. O levantamento completo, com as frases das bulas e os endereços, está em `docs/medicamentos-entrega2-fontes.md`.
+
+| Item | O que entrou | Onde a bula diverge do hábito |
+|---|---|---|
+| Salbutamol spray (alta) | 2 jatos se necessário, no máximo 4 vezes ao dia; opção de 6/6 h por 5 dias | "4–8 jatos de 4/4 h" excede a bula; a GINA manda usar só se necessário depois da alta |
+| Ipratrópio (alta) | spray: 2 jatos 4x/dia; gotas: 40 gotas 3–4x/dia | 20 gotas é dose de 6 a 12 anos; na asma a GINA manda suspender após a fase hospitalar |
+| Gentamicina colírio | 2 gotas 3–4x/dia, em geral 7 dias | — |
+| Tetraciclina pomada oftálmica | 5 mg/g (0,5%), a cada 4–6 h | a pomada do SUS não é a 1% |
+| Hipromelose colírio | 0,3% e 0,5% | — |
+| Colírio anestésico e fluoresceína | uso na unidade: linha de conduta, sem receita | não prescrever anestésico para casa |
+| Polimixina B + neomicina + fluocinolona + lidocaína | 3–4 gotas 2–4x/dia | a bula não fixa duração nem idade mínima; contraindicada na perfuração do tímpano |
+| Enoxaparina — profilaxia de TEV | 40 mg SC 1x/dia; 20 mg se depuração < 30 mL/min | a bula limita a 6–14 dias |
+| Fenitoína — manutenção | 100 mg IV ou VO a cada 6–8 h; receita de controle especial | a bula não recomenda diluir; ataque de bula é 10–15 mg/kg (o item de ataque já registra a diferença) |
+| Pantoprazol injetável | 80 mg em bólus + 8 mg/h por 72 h, ou 40 mg 12/12 h | o esquema contínuo consta da bula brasileira |
+| Tenecteplase | segunda linha com a meia dose por faixa de peso, para maiores de 75 anos | a bula dosa só por peso; a meia dose vem do STREAM, da ESC 2023 (IIa) e da SBC 2015 |
+
+Não verificado em fonte, e dito no cartão: o preparo da infusão contínua de pantoprazol (2 frascos + 100 mL de SF, a 12 mL/h) é cálculo, a validar com a farmácia; a bula profissional vigente do tenecteplase não pôde ser aberta; duração do tratamento nos itens em que a bula não a fixa (ipratrópio na alta, tetraciclina, gota otológica); início e duração do efeito da tetracaína + fenilefrina; pomada oftálmica de gentamicina (consta na RENAME, bula não localizada).
+
+**Receita de controle especial em lotes de até 3 substâncias** (Portaria 344/98, art. 57, lido): com a fenitoína, o aplicativo passa a ter quatro substâncias desse tipo, e o bloco se divide sozinho ("Controle especial (1 de 2)").
+
+## Aba Escalas (30 escalas)
+
+Cada escala foi conferida na fonte original ou na diretriz que a adota, por dois levantamentos independentes; os arquivos com os critérios, os endereços lidos e o que não foi lido estão em `docs/escalas-fontes-A.json` e `docs/escalas-fontes-B.json`. O cartão de cada escala cita a fonte e, quando há, o que não foi verificado.
+
+- Neurologia: Glasgow (com "não testável": o total não é informado), Glasgow com resposta pupilar, NIHSS, ABCD2.
+- Cardiologia: HEART, TIMI (sem supra), Killip, CHA₂DS₂-VA, CHA₂DS₂-VASc, HAS-BLED.
+- Tromboembolismo venoso: Wells para TEP (duas leituras), Wells para TVP, PERC.
+- Infecção: CURB-65, qSOFA, McIsaac, dengue (grupos A a D, pelo manual do Ministério da Saúde de 2024).
+- Abdome: Alvarado, Glasgow-Blatchford. Rim: Cockcroft-Gault, CKD-EPI 2021.
+- Trauma: regra canadense de TC de crânio, Ottawa (tornozelo, pé, joelho), Parkland.
+- Pediatria: Glasgow pediátrico, PECARN (< 2 anos e ≥ 2 anos). Álcool: CIWA-Ar.
+
+Decisões tomadas na montagem:
+
+- **Ureia em mg/dL, não BUN.** CURB-65: ureia > 42 mg/dL (7 mmol/L × 6,006). Glasgow-Blatchford: 39 / 48 / 60 / 150 mg/dL de ureia; os números 18,2 / 22,4 / 28 / 70 que circulam são de BUN.
+- **Dengue:** os nove sinais de choque do manual ficaram num critério só, para que taquicardia ou taquipneia isoladas não classifiquem o paciente como grupo D. Foram adotados os 8 sinais de alarme do fluxograma (o Quadro 1 do manual lista 7).
+- **CHA₂DS₂-VA** (sem o ponto do sexo) vem primeiro, por ser o adotado pela ESC 2024 e pela SBC 2025; o CHA₂DS₂-VASc original fica disponível.
+- **Wells para TEP:** a leitura em dois níveis (≤ 4 improvável; > 4 provável), que define D-dímero ou angiotomografia, é a principal; a de três níveis aparece ao lado. O D-dímero ajustado pela idade ficou de fora (diretriz não aberta).
+- **Divergências entre fontes, com a versão adotada:** regra canadense, "2 ou mais vômitos" e "65 anos ou mais" (caixa do JAMA 2005); HEART, troponina 1–3× e ≥ 3× (folheto oficial); Wells TVP, cirurgia em 12 semanas (versão de 2003); PERC, saturação < 95% (versão de 2008); CIWA-Ar, faixas da ASAM 2020 (< 10, 10–18, ≥ 19).
+- **Fórmulas conferidas com exemplos:** Cockcroft-Gault (60 anos, 70 kg, creatinina 1,0: 77,8 mL/min; mulher, 66,1); CKD-EPI 2021 (homem de 60 anos, creatinina 1,0: 86; mulher: 64); Parkland (100 kg, 50%: 20.000 mL).
+- **Não verificado em fonte, e dito no cartão:** manual do ATLS (coeficientes de 3 e 4 mL e metas de diurese do Parkland); textos integrais de vários artigos originais lidos só em resumo ou em reprodução (Killip 1967, Lip 2010, Pisters 2010, Wells, Stiell, Sullivan 1989); fonte primária das faixas de gravidade do NIHSS; as traduções do NIHSS, do CIWA-Ar e do Glasgow pediátrico são próprias.
+
+A linha da escala vai para o novo campo "Escalas e escores" da Ficha (sai como `ESCORES:` antes da HD) ou é copiada; reenviar a mesma escala troca a linha anterior.

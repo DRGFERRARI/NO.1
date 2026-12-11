@@ -1,0 +1,1749 @@
+[
+ {
+  "id": "glasgow",
+  "nome": "Escala de coma de Glasgow",
+  "sigla": "ECG / GCS",
+  "grupo": "Neurologia",
+  "quando": "Qualquer paciente com alteração do nível de consciência; no trauma cranioencefálico, classifica a gravidade inicial.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Abertura ocular (O)",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Espontânea — olhos abertos antes de qualquer estímulo",
+      4
+     ],
+     [
+      "Ao som — abre após ordem falada ou gritada",
+      3
+     ],
+     [
+      "À pressão — abre após pressão na ponta do dedo",
+      2
+     ],
+     [
+      "Ausente — não abre em nenhum momento, sem fator interferente",
+      1
+     ],
+     [
+      "NT (não testável) — olhos fechados por fator local",
+      null
+     ]
+    ],
+    "ajuda": "Pontuar a melhor resposta observada. Estímulo: primeiro som (voz falada, depois gritada); depois pressão."
+   },
+   {
+    "rot": "Resposta verbal (V)",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Orientada — informa corretamente nome, local e data",
+      5
+     ],
+     [
+      "Confusa — não orientado, mas comunica-se de forma coerente",
+      4
+     ],
+     [
+      "Palavras — palavras isoladas inteligíveis",
+      3
+     ],
+     [
+      "Sons — apenas gemidos",
+      2
+     ],
+     [
+      "Ausente — nenhuma resposta audível, sem fator interferente",
+      1
+     ],
+     [
+      "NT (não testável) — fator que interfere na comunicação (ex.: tubo traqueal, traqueostomia)",
+      null
+     ]
+    ],
+    "ajuda": "Intubado/traqueostomizado: registrar V = NT, não V = 1."
+   },
+   {
+    "rot": "Melhor resposta motora (M)",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Obedece a comandos — cumpre ordem de duas ações",
+      6
+     ],
+     [
+      "Localiza — leva a mão acima da clavícula ao estímulo em cabeça/pescoço",
+      5
+     ],
+     [
+      "Flexão normal — flexiona o cotovelo rapidamente, sem padrão predominantemente anormal",
+      4
+     ],
+     [
+      "Flexão anormal — flexiona o cotovelo com padrão claramente anormal (lenta, estereotipada, braço sobre o tórax, antebraço em rotação, polegar cerrado, perna em extensão)",
+      3
+     ],
+     [
+      "Extensão — estende o cotovelo",
+      2
+     ],
+     [
+      "Ausente — nenhum movimento em braços/pernas, sem fator interferente",
+      1
+     ],
+     [
+      "NT (não testável) — paralisia ou outro fator limitante",
+      null
+     ]
+    ],
+    "ajuda": "Locais de estímulo: pressão na ponta do dedo, pinçamento do trapézio ou incisura supraorbital."
+   }
+  ],
+  "interp": [
+   {
+    "min": 13,
+    "max": 15,
+    "curta": "TCE leve",
+    "txt": "Soma 13–15: traumatismo cranioencefálico leve (classificação de gravidade inicial de uso corrente, citada pelo site oficial da escala)."
+   },
+   {
+    "min": 9,
+    "max": 12,
+    "curta": "TCE moderado",
+    "txt": "Soma 9–12: traumatismo cranioencefálico moderado."
+   },
+   {
+    "min": 3,
+    "max": 8,
+    "curta": "TCE grave",
+    "txt": "Soma 3–8: traumatismo cranioencefálico grave (3 = coma profundo)."
+   }
+  ],
+  "obs": "Registrar sempre os três componentes (ex.: O3 V4 M5 = 12). Componente não testável: anotar NT, nunca 1, e NÃO informar o total (o aplicativo não deve somar quando houver NT; as opções NT têm pontos = null). Antes de pontuar, checar fatores que interferem (sedação, bloqueio neuromuscular, barreira de idioma, lesões locais, lesão medular). A faixa leve/moderado/grave vale para trauma craniano; em outras causas de coma, descrever os componentes.",
+  "fonte": "Teasdale G et al. The Glasgow Coma Scale at 40 years. Lancet Neurol 2014; PMID 25030516 (abordagem estruturada); auxílio oficial 'Glasgow Coma Scale: Do it this way' (c) Sir Graham Teasdale 2015, glasgowcomascale.org",
+  "lido_em": [
+   "https://www.glasgowcomascale.org/downloads/GCS-Assessment-Aid-English.pdf",
+   "https://www.glasgowcomascale.org/faq/",
+   "https://www.glasgowcomascale.org/what-is-gcs/"
+  ],
+  "nao_verificado": [
+   "O site oficial grafa a faixa grave como 'severe (sum score < 8)'; aqui foi usada a convenção 3–8 (≤ 8), que não foi lida em fonte primária (ATLS/diretrizes) nesta pesquisa.",
+   "O artigo Teasdale 2014 (Lancet Neurol) não foi lido; os critérios vêm do auxílio oficial em PDF do site glasgowcomascale.org.",
+   "Tradução para o português feita a partir do auxílio em inglês; a versão oficial em português do site não foi baixada."
+  ]
+ },
+ {
+  "id": "glasgow_p",
+  "nome": "Glasgow com resposta pupilar (GCS-P)",
+  "sigla": "ECG-P / GCS-P",
+  "grupo": "Neurologia",
+  "quando": "Trauma cranioencefálico: combina o Glasgow com a reatividade pupilar para estimar prognóstico (GCS-P = Glasgow − número de pupilas arreativas).",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Abertura ocular (O)",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Espontânea — olhos abertos antes de qualquer estímulo",
+      4
+     ],
+     [
+      "Ao som — abre após ordem falada ou gritada",
+      3
+     ],
+     [
+      "À pressão — abre após pressão na ponta do dedo",
+      2
+     ],
+     [
+      "Ausente — não abre em nenhum momento, sem fator interferente",
+      1
+     ],
+     [
+      "NT (não testável) — olhos fechados por fator local",
+      null
+     ]
+    ],
+    "ajuda": "Pontuar a melhor resposta observada. Estímulo: primeiro som (voz falada, depois gritada); depois pressão."
+   },
+   {
+    "rot": "Resposta verbal (V)",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Orientada — informa corretamente nome, local e data",
+      5
+     ],
+     [
+      "Confusa — não orientado, mas comunica-se de forma coerente",
+      4
+     ],
+     [
+      "Palavras — palavras isoladas inteligíveis",
+      3
+     ],
+     [
+      "Sons — apenas gemidos",
+      2
+     ],
+     [
+      "Ausente — nenhuma resposta audível, sem fator interferente",
+      1
+     ],
+     [
+      "NT (não testável) — fator que interfere na comunicação (ex.: tubo traqueal, traqueostomia)",
+      null
+     ]
+    ],
+    "ajuda": "Intubado/traqueostomizado: registrar V = NT, não V = 1."
+   },
+   {
+    "rot": "Melhor resposta motora (M)",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Obedece a comandos — cumpre ordem de duas ações",
+      6
+     ],
+     [
+      "Localiza — leva a mão acima da clavícula ao estímulo em cabeça/pescoço",
+      5
+     ],
+     [
+      "Flexão normal — flexiona o cotovelo rapidamente, sem padrão predominantemente anormal",
+      4
+     ],
+     [
+      "Flexão anormal — flexiona o cotovelo com padrão claramente anormal (lenta, estereotipada, braço sobre o tórax, antebraço em rotação, polegar cerrado, perna em extensão)",
+      3
+     ],
+     [
+      "Extensão — estende o cotovelo",
+      2
+     ],
+     [
+      "Ausente — nenhum movimento em braços/pernas, sem fator interferente",
+      1
+     ],
+     [
+      "NT (não testável) — paralisia ou outro fator limitante",
+      null
+     ]
+    ],
+    "ajuda": "Locais de estímulo: pressão na ponta do dedo, pinçamento do trapézio ou incisura supraorbital."
+   },
+   {
+    "rot": "Reatividade pupilar à luz",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Ambas as pupilas reagem à luz",
+      0
+     ],
+     [
+      "Uma pupila não reage à luz",
+      -1
+     ],
+     [
+      "Nenhuma pupila reage à luz (ambas arreativas)",
+      -2
+     ]
+    ],
+    "ajuda": "Escore de reatividade pupilar (PRS) = número de pupilas arreativas (0, 1 ou 2), subtraído do Glasgow."
+   }
+  ],
+  "interp": [
+   {
+    "min": 3,
+    "max": 15,
+    "curta": "GCS-P 3–15",
+    "txt": "Quanto menor o GCS-P, pior o desfecho, de forma progressiva em toda a faixa. Não há faixas leve/moderado/grave próprias do GCS-P: classificar a gravidade pelo Glasgow."
+   },
+   {
+    "min": 1,
+    "max": 2,
+    "curta": "GCS-P 1–2 (abaixo do piso do Glasgow)",
+    "txt": "Só ocorre com Glasgow 3–4 e pupila(s) arreativa(s). Na base CRASH + IMPACT: Glasgow 3 = mortalidade 51% e desfecho desfavorável 70%; GCS-P 1 = mortalidade 74% e desfecho desfavorável 90%."
+   }
+  ],
+  "obs": "Faixa possível: 1 a 15. Não substitui o registro separado de cada componente do Glasgow e das pupilas. Registrar sempre os três componentes (ex.: O3 V4 M5 = 12). Componente não testável: anotar NT, nunca 1, e NÃO informar o total (o aplicativo não deve somar quando houver NT; as opções NT têm pontos = null). Antes de pontuar, checar fatores que interferem (sedação, bloqueio neuromuscular, barreira de idioma, lesões locais, lesão medular).",
+  "fonte": "Brennan PM, Murray GD, Teasdale GM. J Neurosurg 2018;128(6):1612-1620; PMID 29631516",
+  "doi": "10.3171/2017.12.JNS172780",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/29631516/ (resumo, via ferramenta PubMed)",
+   "https://www.glasgowcomascale.org/what-is-gcs-p/",
+   "https://www.glasgowcomascale.org/downloads/GCS-Assessment-Aid-English.pdf"
+  ],
+  "nao_verificado": [
+   "Texto integral de Brennan 2018 não lido (só resumo e página oficial); o momento de aferição dos desfechos (6 meses) e a tabela de desfecho por valor de GCS-P não foram conferidos.",
+   "Como tratar componente NT no GCS-P não é abordado na página oficial lida."
+  ]
+ },
+ {
+  "id": "nihss",
+  "nome": "Escala de AVC do NIH",
+  "sigla": "NIHSS",
+  "grupo": "Neurologia",
+  "quando": "Suspeita de AVC agudo: quantifica o déficit neurológico na admissão e no seguimento (ex.: antes e após trombólise).",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "1a. Nível de consciência",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Alerta; responde prontamente",
+      0
+     ],
+     [
+      "1 — Não alerta, mas desperta com estímulo mínimo para obedecer, responder ou reagir",
+      1
+     ],
+     [
+      "2 — Não alerta: exige estímulo repetido para manter a atenção, ou está obnubilado e só se move (movimento não estereotipado) com estímulo forte ou doloroso",
+      2
+     ],
+     [
+      "3 — Apenas respostas reflexas motoras ou autonômicas, ou totalmente irresponsivo, flácido e arreflexo",
+      3
+     ]
+    ],
+    "ajuda": "Sempre escolher uma resposta, mesmo com tubo traqueal, barreira de idioma ou trauma orotraqueal. Só pontuar 3 se não houver movimento (exceto postura reflexa) ao estímulo doloroso."
+   },
+   {
+    "rot": "1b. Perguntas: mês atual e idade",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Responde corretamente às duas",
+      0
+     ],
+     [
+      "1 — Responde corretamente a uma",
+      1
+     ],
+     [
+      "2 — Não responde corretamente a nenhuma",
+      2
+     ]
+    ],
+    "ajuda": "Vale só a primeira resposta; sem crédito parcial e sem dicas. Afásico ou torporoso que não compreende = 2. Intubado, trauma orotraqueal, disartria grave, barreira de idioma ou outro problema não decorrente de afasia = 1."
+   },
+   {
+    "rot": "1c. Comandos: abrir e fechar os olhos; apertar e soltar a mão não parética",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Executa as duas tarefas",
+      0
+     ],
+     [
+      "1 — Executa uma tarefa",
+      1
+     ],
+     [
+      "2 — Não executa nenhuma",
+      2
+     ]
+    ],
+    "ajuda": "Só a primeira tentativa. Se não responder ao comando, demonstrar por mímica. Vale tentativa inequívoca não completada por fraqueza. Trocar por outro comando de uma etapa se as mãos não puderem ser usadas."
+   },
+   {
+    "rot": "2. Melhor olhar conjugado (só movimentos horizontais)",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Normal",
+      0
+     ],
+     [
+      "1 — Paralisia parcial do olhar: anormal em um ou ambos os olhos, sem desvio forçado nem paresia total",
+      1
+     ],
+     [
+      "2 — Desvio forçado ou paresia total do olhar, não vencidos pela manobra oculocefálica",
+      2
+     ]
+    ],
+    "ajuda": "Desvio conjugado vencido por atividade voluntária ou reflexa = 1. Paresia isolada de III, IV ou VI nervo = 1. Testável em todo afásico; não se faz prova calórica."
+   },
+   {
+    "rot": "3. Campos visuais",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Sem perda visual",
+      0
+     ],
+     [
+      "1 — Hemianopsia parcial",
+      1
+     ],
+     [
+      "2 — Hemianopsia completa",
+      2
+     ],
+     [
+      "3 — Hemianopsia bilateral (cego, inclusive cegueira cortical)",
+      3
+     ]
+    ],
+    "ajuda": "Confrontação (contagem de dedos ou ameaça visual), quadrantes superiores e inferiores. Pontuar 1 só com assimetria nítida (inclui quadrantanopsia). Cego por qualquer causa = 3. Extinção à estimulação dupla simultânea = 1 (e o achado vale para o item 11)."
+   },
+   {
+    "rot": "4. Paralisia facial",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Movimentos normais e simétricos",
+      0
+     ],
+     [
+      "1 — Paralisia leve (apagamento do sulco nasolabial, assimetria ao sorrir)",
+      1
+     ],
+     [
+      "2 — Paralisia parcial (paralisia total ou quase total da face inferior)",
+      2
+     ],
+     [
+      "3 — Paralisia completa de um ou ambos os lados (sem movimento nas faces superior e inferior)",
+      3
+     ]
+    ],
+    "ajuda": "Pedir (ou mostrar por mímica) para mostrar os dentes, elevar as sobrancelhas e fechar os olhos. Pouco responsivo: avaliar a simetria da careta ao estímulo doloroso."
+   },
+   {
+    "rot": "5a. Motor — braço esquerdo",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Sem queda: mantém 90° (sentado) ou 45° (deitado) por 10 s",
+      0
+     ],
+     [
+      "1 — Queda: mantém 90°/45°, mas cai antes de 10 s, sem tocar o leito ou outro apoio",
+      1
+     ],
+     [
+      "2 — Algum esforço contra a gravidade: não alcança ou não mantém 90°/45°, cai até o leito",
+      2
+     ],
+     [
+      "3 — Sem esforço contra a gravidade: o membro cai",
+      3
+     ],
+     [
+      "4 — Sem movimento",
+      4
+     ],
+     [
+      "NT — amputação ou fusão articular no ombro (não pontua; registrar o motivo)",
+      0
+     ]
+    ],
+    "ajuda": "Braços estendidos, palmas para baixo. Testar um membro por vez, começando pelo não parético. Afásico: estimular com voz e mímica, sem estímulo doloroso."
+   },
+   {
+    "rot": "5b. Motor — braço direito",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Sem queda: mantém 90° (sentado) ou 45° (deitado) por 10 s",
+      0
+     ],
+     [
+      "1 — Queda: mantém 90°/45°, mas cai antes de 10 s, sem tocar o leito ou outro apoio",
+      1
+     ],
+     [
+      "2 — Algum esforço contra a gravidade: não alcança ou não mantém 90°/45°, cai até o leito",
+      2
+     ],
+     [
+      "3 — Sem esforço contra a gravidade: o membro cai",
+      3
+     ],
+     [
+      "4 — Sem movimento",
+      4
+     ],
+     [
+      "NT — amputação ou fusão articular no ombro (não pontua; registrar o motivo)",
+      0
+     ]
+    ],
+    "ajuda": "Braços estendidos, palmas para baixo. Testar um membro por vez, começando pelo não parético. Afásico: estimular com voz e mímica, sem estímulo doloroso."
+   },
+   {
+    "rot": "6a. Motor — perna esquerda",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Sem queda: mantém 30° por 5 s",
+      0
+     ],
+     [
+      "1 — Queda: cai ao fim de 5 s, sem tocar o leito",
+      1
+     ],
+     [
+      "2 — Algum esforço contra a gravidade: cai no leito em até 5 s",
+      2
+     ],
+     [
+      "3 — Sem esforço contra a gravidade: cai no leito imediatamente",
+      3
+     ],
+     [
+      "4 — Sem movimento",
+      4
+     ],
+     [
+      "NT — amputação ou fusão articular no quadril (não pontua; registrar o motivo)",
+      0
+     ]
+    ],
+    "ajuda": "Sempre em decúbito dorsal, perna elevada a 30°. Testar um membro por vez, começando pelo não parético."
+   },
+   {
+    "rot": "6b. Motor — perna direita",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Sem queda: mantém 30° por 5 s",
+      0
+     ],
+     [
+      "1 — Queda: cai ao fim de 5 s, sem tocar o leito",
+      1
+     ],
+     [
+      "2 — Algum esforço contra a gravidade: cai no leito em até 5 s",
+      2
+     ],
+     [
+      "3 — Sem esforço contra a gravidade: cai no leito imediatamente",
+      3
+     ],
+     [
+      "4 — Sem movimento",
+      4
+     ],
+     [
+      "NT — amputação ou fusão articular no quadril (não pontua; registrar o motivo)",
+      0
+     ]
+    ],
+    "ajuda": "Sempre em decúbito dorsal, perna elevada a 30°. Testar um membro por vez, começando pelo não parético."
+   },
+   {
+    "rot": "7. Ataxia de membros",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Ausente",
+      0
+     ],
+     [
+      "1 — Presente em um membro",
+      1
+     ],
+     [
+      "2 — Presente em dois membros",
+      2
+     ],
+     [
+      "NT — amputação ou fusão articular (não pontua; registrar o motivo)",
+      0
+     ]
+    ],
+    "ajuda": "Índex-nariz e calcanhar-joelho dos dois lados, de olhos abertos. Só pontuar se desproporcional à fraqueza. Ausente em quem não compreende ou está paralisado."
+   },
+   {
+    "rot": "8. Sensibilidade",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Normal; sem perda sensitiva",
+      0
+     ],
+     [
+      "1 — Perda leve a moderada: picada menos aguda ou romba no lado afetado, ou perde a dor superficial mas percebe o toque",
+      1
+     ],
+     [
+      "2 — Perda grave ou total: não percebe o toque em face, braço e perna",
+      2
+     ]
+    ],
+    "ajuda": "Só conta perda atribuída ao AVC. Coma (item 1a = 3) = 2 automaticamente. AVC de tronco com perda bilateral = 2. Tetraplégico que não responde = 2. Torporoso ou afásico: em geral 0 ou 1."
+   },
+   {
+    "rot": "9. Melhor linguagem",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Sem afasia; normal",
+      0
+     ],
+     [
+      "1 — Afasia leve a moderada: perda evidente de fluência ou de compreensão, sem limitação importante das ideias expressas; o examinador identifica a figura ou os objetos pela resposta",
+      1
+     ],
+     [
+      "2 — Afasia grave: comunicação por expressão fragmentada; o ouvinte precisa inferir e adivinhar; o examinador não identifica o material pela resposta",
+      2
+     ],
+     [
+      "3 — Mudo, afasia global: sem fala útil nem compreensão auditiva",
+      3
+     ]
+    ],
+    "ajuda": "Descrever a figura, nomear os objetos e ler as frases do formulário. Intubado: pedir que escreva. Coma (item 1a = 3) = 3 automaticamente. Só pontuar 3 se mudo e sem cumprir nenhum comando de uma etapa."
+   },
+   {
+    "rot": "10. Disartria",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Normal",
+      0
+     ],
+     [
+      "1 — Leve a moderada: arrasta ao menos algumas palavras; no pior caso é entendido com alguma dificuldade",
+      1
+     ],
+     [
+      "2 — Grave: fala ininteligível (sem disfasia ou desproporcional a ela), ou mudo/anártrico",
+      2
+     ],
+     [
+      "NT — intubado ou outra barreira física à fala (não pontua; registrar o motivo)",
+      0
+     ]
+    ],
+    "ajuda": "Pedir para ler ou repetir as palavras da lista. Com afasia grave, avaliar a articulação da fala espontânea."
+   },
+   {
+    "rot": "11. Extinção e desatenção (negligência)",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "0 — Sem anormalidade",
+      0
+     ],
+     [
+      "1 — Desatenção visual, tátil, auditiva, espacial ou pessoal, ou extinção à estimulação bilateral simultânea em uma modalidade",
+      1
+     ],
+     [
+      "2 — Hemidesatenção profunda ou extinção em mais de uma modalidade; não reconhece a própria mão ou só se orienta para um lado do espaço",
+      2
+     ]
+    ],
+    "ajuda": "Nunca é 'não testável'. Perda visual grave com estímulo cutâneo normal = 0. Afásico que parece atentar para os dois lados = 0."
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 0,
+    "curta": "sem pontuação",
+    "txt": "Nenhum item pontuado."
+   },
+   {
+    "min": 1,
+    "max": 4,
+    "curta": "leve",
+    "txt": "1–4: AVC leve."
+   },
+   {
+    "min": 5,
+    "max": 15,
+    "curta": "moderado",
+    "txt": "5–15: AVC moderado."
+   },
+   {
+    "min": 16,
+    "max": 20,
+    "curta": "moderado a grave",
+    "txt": "16–20: AVC moderado a grave."
+   },
+   {
+    "min": 21,
+    "max": 42,
+    "curta": "grave",
+    "txt": "21–42: AVC grave."
+   }
+  ],
+  "obs": "Aplicar os itens na ordem, sem voltar para corrigir; pontuar o que o paciente faz, não o que se supõe que consiga; não treinar o paciente. 'Não testável' (NT/UN) só existe nos itens 5 e 6 (amputação ou fusão articular), 7 (amputação ou fusão articular) e 10 (intubação ou barreira física), sempre com o motivo anotado; nos demais itens o examinador é obrigado a escolher uma pontuação. As faixas de gravidade são convenção difundida, sem fonte primária única.",
+  "fonte": "NIH Stroke Scale, formulário oficial NINDS/NIH (Rev 10/1/2003). Faixas de gravidade: tabela do Manual MSD/Merck (sem citação primária).",
+  "lido_em": [
+   "https://www.ninds.nih.gov/sites/default/files/documents/NIH_Stroke_Scale_508C.pdf",
+   "https://www.bu.edu/bravi/files/2018/11/NIH_Stroke_Scale.pdf",
+   "https://www.merckmanuals.com/en-ca/professional/multimedia/table/the-national-institutes-of-health-stroke-scale"
+  ],
+  "nao_verificado": [
+   "Fonte primária das faixas 1–4 / 5–15 / 16–20 / 21–42 não localizada (o Manual MSD/Merck as lista sem citação; costuma-se atribuí-las a Brott 1989, que não foi lido). A faixa '0' não consta da tabela do Manual MSD.",
+   "O formulário NINDS não diz como somar itens NT; aqui foram tratados como 0 ponto (prática usual).",
+   "Tradução própria a partir do formulário em inglês; a versão brasileira validada (Cincura et al., Cerebrovasc Dis 2009) não foi consultada."
+  ]
+ },
+ {
+  "id": "abcd2",
+  "nome": "ABCD2",
+  "sigla": "ABCD2",
+  "grupo": "Neurologia",
+  "quando": "Ataque isquêmico transitório (AIT) diagnosticado: estima o risco de AVC nos 2 dias seguintes.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Idade ≥ 60 anos",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Pressão arterial ≥ 140/90 mmHg",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Sistólica ≥ 140 ou diastólica ≥ 90 mmHg na avaliação inicial."
+   },
+   {
+    "rot": "Quadro clínico",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Fraqueza unilateral",
+      2
+     ],
+     [
+      "Alteração da fala sem fraqueza",
+      1
+     ],
+     [
+      "Outros sintomas",
+      0
+     ]
+    ]
+   },
+   {
+    "rot": "Duração dos sintomas",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "≥ 60 min",
+      2
+     ],
+     [
+      "10–59 min",
+      1
+     ],
+     [
+      "< 10 min",
+      0
+     ]
+    ]
+   },
+   {
+    "rot": "Diabetes",
+    "tipo": "check",
+    "pts": 1
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 3,
+    "curta": "baixo risco",
+    "txt": "Risco de AVC em 2 dias de 1,0% (34% dos pacientes das coortes)."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "curta": "risco moderado",
+    "txt": "Risco de AVC em 2 dias de 4,1% (45% dos pacientes)."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "curta": "alto risco",
+    "txt": "Risco de AVC em 2 dias de 8,1% (21% dos pacientes); avaliação imediata."
+   }
+  ],
+  "obs": "Não usar isoladamente para decidir alta. NICE NG128 (2019), rec. 1.1.6: não usar escores como o ABCD2 para estimar o risco de AVC nem para definir a urgência do encaminhamento (isolados, discriminam mal baixo e alto risco). Declaração científica da AHA (2023): identificar o alto risco com protocolo que inclua imagem aguda do encéfalo e dos vasos, uso criterioso de escalas e exames complementares; escore moderado ou alto (≥ 4) pode ser considerado para internação. O escore é anterior à dupla antiagregação: em análise post hoc do POINT (2026), o risco observado em 2 dias com dupla antiagregação foi 1,3%, contra 5,1% previsto.",
+  "fonte": "Johnston SC et al. Lancet 2007;369(9558):283-92; PMID 17258668",
+  "doi": "10.1016/S0140-6736(07)60150-0",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/17258668/ (resumo, via ferramenta PubMed)",
+   "https://www.nice.org.uk/guidance/ng128/chapter/Recommendations",
+   "https://pubmed.ncbi.nlm.nih.gov/36655570/ (resumo da declaração AHA 2023, via ferramenta PubMed)",
+   "https://newsroom.heart.org/news/stroke-symptoms-even-if-they-disappear-within-an-hour-need-emergency-assessment",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13055761/fullTextXML"
+  ],
+  "nao_verificado": [
+   "Texto integral da declaração AHA 2023 (Amin HP et al., Stroke 2023;54:e109-e121; PMID 36655570) inacessível (HTTP 403): a frase 'não usar isoladamente para decidir alta' NÃO foi localizada literalmente; o que foi lido é o resumo e o comunicado oficial da AHA. A recomendação explícita contra o uso isolado lida em fonte é a do NICE NG128.",
+   "Detalhe 'sistólica ≥ 140 OU diastólica ≥ 90, na primeira aferição' não consta do resumo (que traz apenas '≥ 140/90 mm Hg').",
+   "Riscos em 7 e 90 dias por faixa não constam do resumo lido."
+  ]
+ },
+ {
+  "id": "tc_cranio_canadense",
+  "nome": "Regra canadense de TC de crânio",
+  "sigla": "CCHR",
+  "grupo": "Trauma",
+  "quando": "Adulto (≥ 16 anos) com TCE leve — trauma fechado há até 24 h com perda de consciência testemunhada, amnésia definida ou desorientação testemunhada, e Glasgow 13–15 — para decidir se precisa de TC de crânio.",
+  "modo": "regra",
+  "itens": [
+   {
+    "rot": "Glasgow < 15 duas horas após o trauma",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "alto"
+   },
+   {
+    "rot": "Suspeita de fratura de crânio aberta ou com afundamento",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "alto"
+   },
+   {
+    "rot": "Qualquer sinal de fratura de base de crânio",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "alto",
+    "ajuda": "Hemotímpano, olhos de guaxinim, otorreia ou rinorreia liquórica, sinal de Battle."
+   },
+   {
+    "rot": "Vômitos: 2 ou mais episódios",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "alto"
+   },
+   {
+    "rot": "Idade ≥ 65 anos",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "alto"
+   },
+   {
+    "rot": "Amnésia para fatos anteriores ao impacto ≥ 30 min",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "medio"
+   },
+   {
+    "rot": "Mecanismo perigoso",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "medio",
+    "ajuda": "Pedestre atropelado por veículo automotor, ocupante ejetado do veículo, ou queda de altura ≥ 3 pés (cerca de 0,9 m) ou de ≥ 5 degraus."
+   }
+  ],
+  "niveis": [
+   {
+    "nivel": "alto",
+    "curta": "alto risco — TC indicada",
+    "txt": "Risco de intervenção neurocirúrgica: TC de crânio indicada. Na derivação, os 5 critérios de alto risco tiveram sensibilidade de 100% (IC 95% 92–100%) para necessidade de intervenção neurológica, com TC em 32% dos pacientes."
+   },
+   {
+    "nivel": "medio",
+    "curta": "médio risco — TC indicada",
+    "txt": "Risco de lesão cerebral clinicamente importante na TC: TC de crânio indicada. Os 7 critérios juntos tiveram sensibilidade de 98,4% (IC 95% 96–99%) e especificidade de 49,6% para lesão clinicamente importante, com TC em 54% dos pacientes."
+   }
+  ],
+  "negativo": {
+   "curta": "sem critérios — TC dispensável pela regra",
+   "txt": "Nenhum critério presente em paciente a quem a regra se aplica: TC de crânio não é necessária pela regra."
+  },
+  "obs": "A regra NÃO se aplica a: ausência de trauma, Glasgow < 13, idade < 16 anos, uso de varfarina/anticoagulante oral ou distúrbio de coagulação, fratura aberta de crânio evidente. Também foram excluídos dos estudos: TCE mínimo (sem perda de consciência, amnésia ou desorientação), déficit neurológico focal, convulsão antes da avaliação, sinais vitais instáveis por trauma grave, gestantes e retorno para reavaliação do mesmo trauma — nesses casos decidir fora da regra.",
+  "fonte": "Stiell IG et al. Lancet 2001;357(9266):1391-6; PMID 11356436. Validação: Stiell IG et al. JAMA 2005;294(12):1511-8; PMID 16189364",
+  "doi": "10.1016/s0140-6736(00)04561-x",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/11356436/ (resumo, via ferramenta PubMed)",
+   "https://pubmed.ncbi.nlm.nih.gov/16189364/ (resumo, via ferramenta PubMed)",
+   "https://jamanetwork.com/journals/jama/fullarticle/201596",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC2950184/",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3997198/fullTextXML",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11063395/fullTextXML"
+  ],
+  "nao_verificado": [
+   "Texto integral do artigo de derivação (Lancet 2001) não lido. O resumo no PubMed grafa 'vomiting >2 episodes' e 'age >65 years'; a caixa da regra no artigo de validação dos mesmos autores (JAMA 2005) traz '2 ou mais episódios' e '65 anos ou mais', versão adotada aqui (mais sensível).",
+   "A caixa da regra no JAMA 2005 foi lida por ferramenta de leitura de página, que devolveu o conteúdo em paráfrase, não em transcrição literal.",
+   "Conversão de '3 pés' para 0,9 m é aritmética (o artigo de Smits, JAMA 2005, lido de passagem, usa 'mais de 1 metro')."
+  ]
+ },
+ {
+  "id": "heart",
+  "nome": "HEART",
+  "sigla": "HEART",
+  "grupo": "Cardiologia",
+  "quando": "Dor torácica no pronto-socorro, sem supradesnivelamento de ST: estima o risco de evento cardíaco maior (MACE) em 6 semanas para apoiar alta, observação ou estratégia invasiva.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "História",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Pouco suspeita",
+      0
+     ],
+     [
+      "Moderadamente suspeita",
+      1
+     ],
+     [
+      "Altamente suspeita",
+      2
+     ]
+    ],
+    "ajuda": "Avaliação clínica da anamnese (padrão da dor, início e duração, relação com esforço, sintomas associados, resposta a nitrato)."
+   },
+   {
+    "rot": "ECG",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Normal",
+      0
+     ],
+     [
+      "Alteração inespecífica da repolarização, bloqueio de ramo esquerdo ou marca-passo",
+      1
+     ],
+     [
+      "Desvio significativo do segmento ST",
+      2
+     ]
+    ],
+    "ajuda": "1 ponto também para hipertrofia ventricular esquerda, efeito digitálico e alterações antigas inalteradas. 2 pontos: infra ou supradesnivelamento significativo de ST na ausência de bloqueio de ramo, hipertrofia ventricular esquerda ou digoxina."
+   },
+   {
+    "rot": "Idade",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "≤ 45 anos",
+      0
+     ],
+     [
+      "46–64 anos",
+      1
+     ],
+     [
+      "≥ 65 anos",
+      2
+     ]
+    ]
+   },
+   {
+    "rot": "Fatores de risco",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Nenhum fator de risco conhecido",
+      0
+     ],
+     [
+      "1 ou 2 fatores de risco",
+      1
+     ],
+     [
+      "3 ou mais fatores de risco, ou história de doença aterosclerótica",
+      2
+     ]
+    ],
+    "ajuda": "Fatores: hipercolesterolemia, hipertensão, diabetes melito, tabagismo, história familiar positiva, obesidade (IMC > 30 kg/m²). Doença aterosclerótica: infarto, revascularização coronária, AVC ou doença arterial periférica prévios."
+   },
+   {
+    "rot": "Troponina",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "≤ limite superior da normalidade",
+      0
+     ],
+     [
+      "1 a 3 vezes o limite",
+      1
+     ],
+     [
+      "≥ 3 vezes o limite",
+      2
+     ]
+    ],
+    "ajuda": "Primeira troponina da chegada, em relação ao limite de referência do ensaio local."
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 3,
+    "curta": "baixo risco",
+    "txt": "MACE em 6 semanas de 1,7% (36,4% dos pacientes). Apoia conduta conservadora e alta precoce."
+   },
+   {
+    "min": 4,
+    "max": 6,
+    "curta": "risco intermediário",
+    "txt": "MACE em 6 semanas de 16,6%. Alta imediata não é opção: observação clínica, troponina seriada e investigação não invasiva de isquemia."
+   },
+   {
+    "min": 7,
+    "max": 10,
+    "curta": "alto risco",
+    "txt": "MACE em 6 semanas de 50,1%. Tratamento agressivo precoce, possivelmente estratégia invasiva sem teste não invasivo prévio."
+   }
+  ],
+  "obs": "MACE = infarto, angioplastia, cirurgia de revascularização ou morte por qualquer causa. Validado com troponina convencional; pacientes com supra de ST foram excluídos. Não seguir o escore às cegas: é ferramenta de estratificação. O site oficial traz dados agrupados (n = 6.174): MACE 1,9% (0–3), 13% (4–6) e 50% (7–10).",
+  "fonte": "Six AJ, Backus BE, Kelder JC. Neth Heart J 2008;16(6):191-6; PMID 18665203. Backus BE et al. Int J Cardiol 2013;168(3):2153-8; PMID 23465250",
+  "doi": "10.1016/j.ijcard.2013.01.255",
+  "lido_em": [
+   "https://www.heartscore.nl/resources/flyer.pdf",
+   "https://www.heartscore.nl/score/",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC2442661/",
+   "https://pubmed.ncbi.nlm.nih.gov/23465250/ (resumo, via ferramenta PubMed)",
+   "https://pubmed.ncbi.nlm.nih.gov/18665203/ (resumo, via ferramenta PubMed)",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4916625/fullTextXML"
+  ],
+  "nao_verificado": [
+   "Texto integral de Backus 2013 não lido (só resumo); os descritores vêm do folheto oficial do site heartscore.nl e de Six 2008.",
+   "Limites de idade se sobrepõem nas fontes: folheto oficial '≤ 45 / 45–65 / ≥ 65'; Six 2008 '< 45 / 45–65 / ≥ 65' (45 anos = 1 ponto); Nieuwets 2016 (mesmo grupo) '≤ 45 / > 45 a < 65 / ≥ 65', versão adotada aqui.",
+   "Troponina: Six 2008 usava '1–2× o limite = 1; > 2× = 2'; o folheto oficial e a validação usam '1–3× = 1; ≥ 3× = 2' (adotado). Valor exatamente igual a 3× é ambíguo no folheto.",
+   "O texto de ajuda do item História (elementos da anamnese) é orientação geral, não transcrição da fonte."
+  ]
+ },
+ {
+  "id": "timi_sca_sst",
+  "nome": "TIMI para angina instável / IAM sem supra de ST",
+  "sigla": "TIMI (AI/IAMSSST)",
+  "grupo": "Cardiologia",
+  "quando": "Angina instável ou infarto sem supradesnivelamento de ST: estima o risco de morte, infarto ou isquemia recorrente grave em 14 dias.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Idade ≥ 65 anos",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "3 ou mais fatores de risco para doença coronariana",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "História familiar de doença coronariana, hipertensão, hipercolesterolemia, diabetes, tabagismo atual."
+   },
+   {
+    "rot": "Estenose coronariana prévia ≥ 50%",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Cateterismo prévio com pelo menos uma estenose ≥ 50%; sem cateterismo prévio = 0."
+   },
+   {
+    "rot": "Uso de AAS nos últimos 7 dias",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Angina grave: 2 ou mais episódios nas últimas 24 h",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Desvio do segmento ST ≥ 0,5 mm no ECG de admissão",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Marcadores de necrose miocárdica elevados (CK-MB e/ou troponina)",
+    "tipo": "check",
+    "pts": 1
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 1,
+    "curta": "4,7% em 14 dias",
+    "txt": "Evento composto em 14 dias: 4,7%."
+   },
+   {
+    "min": 2,
+    "max": 2,
+    "curta": "8,3% em 14 dias",
+    "txt": "Evento composto em 14 dias: 8,3%."
+   },
+   {
+    "min": 3,
+    "max": 3,
+    "curta": "13,2% em 14 dias",
+    "txt": "Evento composto em 14 dias: 13,2%."
+   },
+   {
+    "min": 4,
+    "max": 4,
+    "curta": "19,9% em 14 dias",
+    "txt": "Evento composto em 14 dias: 19,9%."
+   },
+   {
+    "min": 5,
+    "max": 5,
+    "curta": "26,2% em 14 dias",
+    "txt": "Evento composto em 14 dias: 26,2%."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "curta": "40,9% em 14 dias",
+    "txt": "Evento composto em 14 dias: 40,9%."
+   }
+  ],
+  "obs": "Evento composto = morte por qualquer causa, infarto novo ou recorrente, ou isquemia recorrente grave com revascularização de urgência, em 14 dias (coorte de heparina não fracionada do TIMI 11B). Derivado e validado em pacientes de ensaios clínicos (TIMI 11B e ESSENCE) já com diagnóstico de angina instável ou infarto sem supra de ST.",
+  "fonte": "Antman EM et al. JAMA 2000;284(7):835-42; PMID 10938172",
+  "doi": "10.1001/jama.284.7.835",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/10938172/ (resumo, via ferramenta PubMed)",
+   "https://jamanetwork.com/journals/jama/fullarticle/192996",
+   "https://timi.org/calculators/timi-risk-score-calculator-for-ua-nstemi/"
+  ],
+  "nao_verificado": [
+   "O limiar '≥ 0,5 mm' do desvio de ST vem da calculadora oficial do TIMI Study Group (timi.org); no texto do JAMA lido, o item aparece só como 'desvio de ST no ECG de apresentação'.",
+   "Agrupamento em baixo (0–2), intermediário (3–4) e alto risco (5–7), usual em diretrizes, não foi lido em fonte e por isso não foi usado."
+  ]
+ },
+ {
+  "id": "killip",
+  "nome": "Classificação de Killip-Kimball",
+  "sigla": "Killip",
+  "grupo": "Cardiologia",
+  "quando": "Infarto agudo do miocárdio: classifica, pelo exame físico à beira do leito, a gravidade da insuficiência cardíaca e o risco de morte.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Classe de Killip",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "I — Sem sinais clínicos de insuficiência cardíaca",
+      1
+     ],
+     [
+      "II — Estertores pulmonares, terceira bulha (B3) e/ou pressão venosa jugular elevada",
+      2
+     ],
+     [
+      "III — Edema agudo de pulmão",
+      3
+     ],
+     [
+      "IV — Choque cardiogênico ou hipotensão (PAS < 90 mmHg) com sinais de vasoconstrição periférica (oligúria, cianose, sudorese)",
+      4
+     ]
+    ]
+   }
+  ],
+  "interp": [
+   {
+    "min": 1,
+    "max": 1,
+    "curta": "Killip I",
+    "txt": "Mortalidade de 6% na série original (33% dos 250 pacientes)."
+   },
+   {
+    "min": 2,
+    "max": 2,
+    "curta": "Killip II",
+    "txt": "Mortalidade de 17% na série original (38% dos pacientes)."
+   },
+   {
+    "min": 3,
+    "max": 3,
+    "curta": "Killip III",
+    "txt": "Mortalidade de 38% na série original (10% dos pacientes)."
+   },
+   {
+    "min": 4,
+    "max": 4,
+    "curta": "Killip IV",
+    "txt": "Mortalidade de 81% na série original (19% dos pacientes)."
+   }
+  ],
+  "obs": "Mortalidades da série original de 1967 (250 pacientes com suspeita de infarto em uma unidade coronariana, era pré-reperfusão, sem ajuste para fatores de confusão): não usar os percentuais como risco atual. Na era da reperfusão a classe segue como preditor independente de mortalidade, com padrão semelhante no infarto com e sem supra de ST (coorte brasileira de 1.906 pacientes; Mello et al., 2014).",
+  "fonte": "Killip T 3rd, Kimball JT. Am J Cardiol 1967;20(4):457-64; PMID 6059183 — citado conforme Mello BHG et al. Arq Bras Cardiol 2014; PMID 25014060",
+  "doi": "10.1016/0002-9149(67)90023-9",
+  "lido_em": [
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4150661/fullTextXML",
+   "https://pubmed.ncbi.nlm.nih.gov/6059183/ (registro sem resumo, via ferramenta PubMed)"
+  ],
+  "nao_verificado": [
+   "Artigo original de 1967 não lido (sem resumo no PubMed e sem texto aberto): definições das classes e mortalidades (6%, 17%, 38%, 81%) foram lidas na descrição que Mello et al. (Arq Bras Cardiol 2014) fazem do original.",
+   "Detalhe frequentemente citado de que na classe II os estertores ocupam até 50% dos campos pulmonares não consta da fonte lida."
+  ]
+ },
+ {
+  "id": "cha2ds2_va",
+  "nome": "CHA₂DS₂-VA",
+  "sigla": "CHA2DS2-VA",
+  "grupo": "Cardiologia",
+  "quando": "Fibrilação ou flutter atrial sem prótese valvar mecânica nem estenose mitral moderada a grave: estima o risco tromboembólico para decidir anticoagulação oral (versão sem sexo, adotada pela ESC 2024 e pela SBC 2025).",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Insuficiência cardíaca",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Insuficiência cardíaca clínica ou disfunção ventricular esquerda moderada a grave."
+   },
+   {
+    "rot": "Hipertensão arterial",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Hipertensão ou uso de anti-hipertensivo."
+   },
+   {
+    "rot": "Idade",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "< 65 anos",
+      0
+     ],
+     [
+      "65–74 anos",
+      1
+     ],
+     [
+      "≥ 75 anos",
+      2
+     ]
+    ]
+   },
+   {
+    "rot": "Diabetes melito",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "AVC, AIT ou tromboembolismo arterial prévio",
+    "tipo": "check",
+    "pts": 2
+   },
+   {
+    "rot": "Doença vascular",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Infarto prévio, doença arterial periférica ou placa aórtica (doença coronariana angiograficamente significativa)."
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 0,
+    "curta": "baixo risco — sem anticoagulação",
+    "txt": "SBC 2025: sem indicação de terapia antitrombótica (classe I, nível A). ESC 2024: só os pacientes com escore 0 ficam sem anticoagulação."
+   },
+   {
+    "min": 1,
+    "max": 1,
+    "curta": "considerar anticoagulação",
+    "txt": "ESC 2024: considerar anticoagulação oral (classe IIa). SBC 2025: pode ser instituída, pesando benefício clínico, risco de sangramento, forma de apresentação da FA e preferência do paciente (classe IIa, nível B)."
+   },
+   {
+    "min": 2,
+    "max": 8,
+    "curta": "anticoagulação recomendada",
+    "txt": "ESC 2024 e SBC 2025 (classe I, nível A): anticoagulação oral recomendada; preferir anticoagulante oral direto a antagonista da vitamina K, exceto com prótese valvar mecânica ou estenose mitral moderada a grave."
+   }
+  ],
+  "obs": "A indicação depende dos fatores de risco, não do tipo de FA (paroxística, persistente ou permanente) nem do retorno ao ritmo sinusal. Anticoagular independentemente do escore: cardiomiopatia hipertrófica e amiloidose cardíaca (ESC 2024 e SBC 2025); a SBC inclui também hipertireoidismo. Após cardioversão: anticoagular por no mínimo 4 semanas em todos, qualquer que seja o escore (SBC 2025). Escore de sangramento alto não contraindica anticoagulação. Reavaliar o risco periodicamente. Não validado em gestantes.",
+  "fonte": "Van Gelder IC et al. 2024 ESC Guidelines for AF. Eur Heart J 2024;45:3314-3414; PMID 39210723. Cintra FD et al. Diretriz Brasileira de Fibrilação Atrial – 2025. Arq Bras Cardiol 2025;122(9):e20250618; PMID 41294177",
+  "doi": "10.36660/abc.20250618",
+  "lido_em": [
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13400077/fullTextXML",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11666470/fullTextXML",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11865665/fullTextXML"
+  ],
+  "nao_verificado": [
+   "Texto integral da diretriz ESC 2024 (Eur Heart J) inacessível (HTTP 403): pontos e condutas foram lidos no artigo-resumo dos próprios autores da diretriz (Europace 2024; PMC11666470) e em comentário (Eur Cardiol 2025; PMC11865665). A classe I para escore ≥ 2 na ESC não foi lida literalmente (o resumo diz 'is advised'); a classe IIa para escore 1 foi lida no comentário.",
+   "A SBC 2025 tem incoerência interna: o texto corrido (seção 6.1) fala em 'escore zero ... individualizada' e, na versão em inglês, em 'homens com 1 e mulheres com 2'; o Quadro 5 de recomendações (usado aqui) é claro: 0 = não, 1 = considerar, ≥ 2 = anticoagular.",
+   "Definições detalhadas de cada fator (ajuda) vêm de revisão do grupo de Lip (Eur Heart J Suppl 2020; PMC7753878), não das tabelas das diretrizes."
+  ]
+ },
+ {
+  "id": "cha2ds2_vasc",
+  "nome": "CHA₂DS₂-VASc (versão original, com sexo)",
+  "sigla": "CHA2DS2-VASc",
+  "grupo": "Cardiologia",
+  "quando": "Fibrilação atrial não valvar: escore original de risco tromboembólico (Lip 2010), ainda usado em serviços e diretrizes que não migraram para o CHA₂DS₂-VA.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Insuficiência cardíaca",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Insuficiência cardíaca clínica ou disfunção ventricular esquerda moderada a grave."
+   },
+   {
+    "rot": "Hipertensão arterial",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Hipertensão ou uso de anti-hipertensivo."
+   },
+   {
+    "rot": "Idade",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "< 65 anos",
+      0
+     ],
+     [
+      "65–74 anos",
+      1
+     ],
+     [
+      "≥ 75 anos",
+      2
+     ]
+    ]
+   },
+   {
+    "rot": "Diabetes melito",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "AVC, AIT ou tromboembolismo arterial prévio",
+    "tipo": "check",
+    "pts": 2
+   },
+   {
+    "rot": "Doença vascular",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Infarto prévio, doença arterial periférica ou placa aórtica (doença coronariana angiograficamente significativa)."
+   },
+   {
+    "rot": "Sexo feminino",
+    "tipo": "check",
+    "pts": 1
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 0,
+    "curta": "baixo risco",
+    "txt": "Categoria de baixo risco no estudo original: nenhum evento tromboembólico (0%) na coorte de validação (Euro Heart Survey)."
+   },
+   {
+    "min": 1,
+    "max": 1,
+    "curta": "risco intermediário",
+    "txt": "Categoria intermediária no estudo original: 0,6% de eventos tromboembólicos na coorte de validação. Se o único ponto for sexo feminino, o risco é semelhante ao de homem com escore 0."
+   },
+   {
+    "min": 2,
+    "max": 9,
+    "curta": "alto risco",
+    "txt": "Categoria de alto risco no estudo original: 3,0% de eventos tromboembólicos na coorte de validação. Em mulher, descontar o ponto do sexo antes de decidir (equivale a usar o CHA₂DS₂-VA)."
+   }
+  ],
+  "obs": "ESC 2024 e SBC 2025 substituíram este escore pelo CHA₂DS₂-VA: o sexo feminino é modificador de risco dependente da idade, não fator de risco independente, e sua inclusão criava limiares diferentes para homens e mulheres. Para decidir anticoagulação, usar o CHA₂DS₂-VA (0 = não; 1 = considerar; ≥ 2 = anticoagular).",
+  "fonte": "Lip GYH et al. Chest 2010;137(2):263-72; PMID 19762550",
+  "doi": "10.1378/chest.09-1584",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/19762550/ (resumo, via ferramenta PubMed)",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7753878/fullTextXML",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11666470/fullTextXML",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13400077/fullTextXML"
+  ],
+  "nao_verificado": [
+   "Texto integral de Lip 2010 não lido: pontos por critério, categorias (0 / 1 / ≥ 2) e taxas de evento (0%, 0,6%, 3,0%) foram lidos em revisão do mesmo grupo (Eur Heart J Suppl 2020; PMC7753878).",
+   "Limiares por sexo das diretrizes anteriores (ex.: ESC 2020 — anticoagular homem ≥ 2 e mulher ≥ 3; considerar homem 1 e mulher 2) não foram lidos em fonte primária."
+  ]
+ },
+ {
+  "id": "has_bled",
+  "nome": "HAS-BLED",
+  "sigla": "HAS-BLED",
+  "grupo": "Cardiologia",
+  "quando": "Fibrilação atrial com indicação de anticoagulação: estima o risco de sangramento maior em 1 ano e aponta fatores de risco corrigíveis.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "H — Hipertensão não controlada (PAS > 160 mmHg)",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "A — Função renal alterada",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Diálise crônica, transplante renal ou creatinina ≥ 2,26 mg/dL (200 µmol/L); a SBC 2025 inclui clearance de creatinina ≤ 50 mL/min."
+   },
+   {
+    "rot": "A — Função hepática alterada",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Cirrose, ou bilirrubina > 2× o limite superior com AST, ALT ou fosfatase alcalina > 3× o limite superior."
+   },
+   {
+    "rot": "S — AVC prévio",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "B — Sangramento maior prévio ou predisposição a sangramento",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Predisposição: anemia e/ou trombocitopenia grave. AVC hemorrágico prévio também pontua aqui."
+   },
+   {
+    "rot": "L — INR lábil (tempo na faixa terapêutica < 60%)",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Só pontua em uso de antagonista da vitamina K (varfarina)."
+   },
+   {
+    "rot": "E — Idade > 65 anos",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "D — Fármacos: antiagregante plaquetário ou anti-inflamatório não esteroide em uso",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "D — Abuso de álcool",
+    "tipo": "check",
+    "pts": 1
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 2,
+    "curta": "sem alto risco de sangramento",
+    "txt": "Escore < 3: sem critério de alto risco. Manter controle dos fatores modificáveis e reavaliar periodicamente."
+   },
+   {
+    "min": 3,
+    "max": 9,
+    "curta": "alto risco de sangramento",
+    "txt": "Escore ≥ 3: alto risco, mas NÃO contraindica anticoagulação. Corrigir o que for modificável (controlar a pressão, suspender anti-inflamatório e álcool, trocar varfarina por anticoagulante oral direto) e acompanhar mais de perto."
+   }
+  ],
+  "obs": "Serve para identificar e corrigir fatores de risco, não para negar anticoagulante. O risco é dinâmico: reavaliar. Divergência: a SBC 2025 mantém o HAS-BLED (pode ser considerado; classe IIa, nível B); a ESC 2024 não endossa nenhum escore de sangramento específico e recomenda não suspender a anticoagulação apenas por fatores de risco de sangramento.",
+  "fonte": "Pisters R et al. Chest 2010;138(5):1093-100; PMID 20299623",
+  "doi": "10.1378/chest.10-0134",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/20299623/ (resumo, via ferramenta PubMed)",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13400077/fullTextXML",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7753878/fullTextXML",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11865665/fullTextXML"
+  ],
+  "nao_verificado": [
+   "Texto integral de Pisters 2010 inacessível (HTTP 403): as definições (PAS > 160 mmHg; creatinina ≥ 200 µmol/L = 2,26 mg/dL; bilirrubina > 2× com enzimas > 3×; TTR < 60%) foram lidas na Tabela 6 da diretriz SBC 2025 e em revisão do grupo de Lip (PMC7753878). As taxas de sangramento por pontuação do estudo original não foram lidas.",
+   "Idade: o resumo original diz '> 65 anos'; a revisão de Lip traz '≥ 65'.",
+   "Álcool: o limiar varia entre fontes (original: 'abuso de álcool'; Tabela 6 da SBC 2025: '> 20 U por semana'; outras fontes: ≥ 8 doses/semana, não lido).",
+   "Posição da ESC 2024 sobre escores de sangramento lida em comentário (Eur Cardiol 2025; PMC11865665), não no texto da diretriz."
+  ]
+ },
+ {
+  "id": "wells_tep",
+  "nome": "Escore de Wells para tromboembolismo pulmonar",
+  "sigla": "Wells TEP",
+  "grupo": "Tromboembolismo venoso",
+  "quando": "Suspeita clínica de TEP: estima a probabilidade pré-teste para escolher entre D-dímero e angiotomografia de tórax.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Sinais e sintomas clínicos de TVP",
+    "tipo": "check",
+    "pts": 3,
+    "ajuda": "No mínimo edema de membro inferior e dor à palpação do trajeto venoso profundo."
+   },
+   {
+    "rot": "Diagnóstico alternativo menos provável que TEP",
+    "tipo": "check",
+    "pts": 3
+   },
+   {
+    "rot": "Frequência cardíaca > 100 bpm",
+    "tipo": "check",
+    "pts": 1.5
+   },
+   {
+    "rot": "Imobilização (> 3 dias) ou cirurgia nas últimas 4 semanas",
+    "tipo": "check",
+    "pts": 1.5
+   },
+   {
+    "rot": "TVP ou TEP prévios",
+    "tipo": "check",
+    "pts": 1.5
+   },
+   {
+    "rot": "Hemoptise",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Câncer (em tratamento, tratado nos últimos 6 meses ou em cuidados paliativos)",
+    "tipo": "check",
+    "pts": 1
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 1.5,
+    "curta": "probabilidade baixa (< 2)",
+    "txt": "Três níveis: < 2 = baixa. Prevalência de TEP de 1,3% (Wells 2001). Com D-dímero negativo, TEP excluído sem imagem (valor preditivo negativo 99,5%)."
+   },
+   {
+    "min": 2,
+    "max": 6,
+    "curta": "probabilidade moderada (2–6)",
+    "txt": "Três níveis: 2 a 6 = moderada. Prevalência de TEP de 16,2% (Wells 2001). Exame de imagem."
+   },
+   {
+    "min": 6.5,
+    "max": 12.5,
+    "curta": "probabilidade alta (> 6)",
+    "txt": "Três níveis: > 6 = alta. Prevalência de TEP de 37,5% (Wells 2001). Exame de imagem."
+   }
+  ],
+  "interp_alt": {
+   "rotulo": "Dois níveis (versão dicotomizada)",
+   "faixas": [
+    {
+     "min": 0,
+     "max": 4,
+     "curta": "TEP improvável (≤ 4)",
+     "txt": "Dosar D-dímero. Normal (≤ 500 ng/mL): TEP excluído, sem anticoagular (TEV em 3 meses de 0,5%; IC 95% 0,2–1,1%). Alterado: angiotomografia."
+    },
+    {
+     "min": 4.5,
+     "max": 12.5,
+     "curta": "TEP provável (> 4)",
+     "txt": "Angiotomografia de tórax direto, sem D-dímero. Angiotomografia negativa: TEV em 3 meses de 1,3% (IC 95% 0,7–2,0%)."
+    }
+   ]
+  },
+  "obs": "Na derivação, 7,8% dos pacientes com escore ≤ 4 tinham TEP; com D-dímero negativo, 2,2% (1,7% na validação). O D-dímero só exclui TEP quando combinado com probabilidade baixa/improvável; nos demais, a decisão é por imagem.",
+  "fonte": "Wells PS et al. Thromb Haemost 2000;83(3):416-20; PMID 10744147. Wells PS et al. Ann Intern Med 2001;135(2):98-107; PMID 11453709. Conduta em 2 níveis: van Belle A et al. (Christopher Study). JAMA 2006;295(2):172-9; PMID 16403929",
+  "doi": "10.7326/0003-4819-135-2-200107170-00010",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/10744147/ (resumo, via ferramenta PubMed)",
+   "https://pubmed.ncbi.nlm.nih.gov/11453709/ (resumo, via ferramenta PubMed)",
+   "https://pubmed.ncbi.nlm.nih.gov/16403929/ (resumo, via ferramenta PubMed)",
+   "https://jamanetwork.com/journals/jama/fullarticle/202176",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4272774/fullTextXML"
+  ],
+  "nao_verificado": [
+   "Textos integrais de Wells 2000 e 2001 não lidos (só resumos); os detalhes entre parênteses dos critérios (TVP: edema + dor à palpação; imobilização > 3 dias; câncer nos últimos 6 meses) vêm da Tabela 1 do Christopher Study (JAMA 2006).",
+   "Diretriz ESC 2019 de TEP (inacessível, HTTP 403) não lida: ponto de corte do D-dímero ajustado por idade (idade × 10 µg/L acima de 50 anos) e versão simplificada do Wells não foram conferidos e não foram incluídos."
+  ]
+ },
+ {
+  "id": "wells_tvp",
+  "nome": "Escore de Wells para trombose venosa profunda",
+  "sigla": "Wells TVP",
+  "grupo": "Tromboembolismo venoso",
+  "quando": "Suspeita de TVP de membro inferior em paciente ambulatorial ou de pronto-socorro: estima a probabilidade pré-teste para escolher entre D-dímero e ultrassonografia.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Câncer ativo (em tratamento, tratado nos últimos 6 meses ou em cuidados paliativos)",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Paralisia, paresia ou imobilização gessada recente de membro inferior",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Acamado por 3 dias ou mais recentemente, ou cirurgia de grande porte nas últimas 12 semanas com anestesia geral ou regional",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Dor localizada à palpação do trajeto do sistema venoso profundo",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Edema de todo o membro inferior",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Panturrilha com 3 cm ou mais de diferença em relação ao lado assintomático",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Medir 10 cm abaixo da tuberosidade da tíbia."
+   },
+   {
+    "rot": "Edema com cacifo restrito à perna sintomática",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Veias superficiais colaterais (não varicosas)",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "TVP prévia documentada",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Diagnóstico alternativo pelo menos tão provável quanto TVP",
+    "tipo": "check",
+    "pts": -2
+   }
+  ],
+  "interp": [
+   {
+    "min": -2,
+    "max": 1,
+    "curta": "TVP improvável (≤ 1)",
+    "txt": "Dosar D-dímero. Negativo: TVP excluída, sem ultrassonografia (probabilidade de TVP de 1,2%; IC 95% 0,7–1,8%). Positivo: ultrassonografia."
+   },
+   {
+    "min": 2,
+    "max": 9,
+    "curta": "TVP provável (≥ 2)",
+    "txt": "Ultrassonografia venosa indicada; D-dímero negativo não basta para excluir."
+   }
+  ],
+  "interp_alt": {
+   "rotulo": "Três níveis",
+   "faixas": [
+    {
+     "min": -2,
+     "max": 0,
+     "curta": "probabilidade baixa (≤ 0)",
+     "txt": "Baixa probabilidade pré-teste."
+    },
+    {
+     "min": 1,
+     "max": 2,
+     "curta": "probabilidade moderada (1–2)",
+     "txt": "Probabilidade pré-teste moderada."
+    },
+    {
+     "min": 3,
+     "max": 9,
+     "curta": "probabilidade alta (≥ 3)",
+     "txt": "Alta probabilidade pré-teste."
+    }
+   ]
+  },
+  "obs": "Sintomas nas duas pernas: pontuar a mais sintomática. Em paciente com câncer, a combinação 'improvável + D-dímero negativo' não é segura nem eficiente (metanálise de dados individuais, BMJ 2014). Versões: a de 1997 (3 níveis) usava cirurgia de grande porte nas últimas 4 semanas e não tinha o item TVP prévia; a de 2003 (2 níveis, adotada aqui) usa 12 semanas e inclui TVP prévia.",
+  "fonte": "Wells PS et al. N Engl J Med 2003;349(13):1227-35; PMID 14507948",
+  "doi": "10.1056/NEJMoa023153",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/14507948/ (resumo, via ferramenta PubMed)",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3948465/fullTextXML",
+   "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4272774/fullTextXML",
+   "https://www.msdmanuals.com/professional/multimedia/table/wells-score-probability-of-deep-venous-thrombosis-based-on-clinical-factors",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC1609160/"
+  ],
+  "nao_verificado": [
+   "Texto integral do NEJM 2003 inacessível (HTTP 403): a redação dos itens foi lida em reprodução 'adaptada de Wells 2003' (Thromb J 2014; PMC4272774) e na Tabela 1 de Geersing et al. (BMJ 2014; PMC3948465, com Wells entre os autores).",
+   "As fontes divergem no item cirurgia: 12 semanas (reprodução da versão 2003) × 4 semanas (Tabela de Geersing 2014 e Manual MSD, que seguem a versão de 1997). Mantidas as 12 semanas da versão 2003.",
+   "Prevalência de TVP por nível (5%, 17% e 53% em baixa, moderada e alta, segundo Wells, JAMA 2006) apareceu apenas em resultado de busca, não em texto lido; por isso não entrou na interpretação.",
+   "A nota de rodapé da reprodução lida tem erro tipográfico para 'improvável'; o corte ≤ 1 / ≥ 2 foi confirmado na Tabela 1 de Geersing 2014."
+  ]
+ },
+ {
+  "id": "perc",
+  "nome": "Critérios PERC para exclusão de TEP",
+  "sigla": "PERC",
+  "grupo": "Tromboembolismo venoso",
+  "quando": "Suspeita de TEP com probabilidade pré-teste BAIXA pela impressão clínica (< 15%): se nenhum critério estiver presente, dispensa o D-dímero.",
+  "modo": "regra",
+  "itens": [
+   {
+    "rot": "Idade ≥ 50 anos",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "positivo"
+   },
+   {
+    "rot": "Frequência cardíaca ≥ 100 bpm",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "positivo"
+   },
+   {
+    "rot": "Saturação de O₂ < 95%",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "positivo"
+   },
+   {
+    "rot": "Hemoptise",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "positivo"
+   },
+   {
+    "rot": "Uso de estrogênio",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "positivo"
+   },
+   {
+    "rot": "Cirurgia ou trauma com internação nas últimas 4 semanas",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "positivo"
+   },
+   {
+    "rot": "TVP ou TEP prévios",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "positivo"
+   },
+   {
+    "rot": "Edema unilateral de membro inferior",
+    "tipo": "check",
+    "pts": 1,
+    "nivel": "positivo"
+   }
+  ],
+  "niveis": [
+   {
+    "nivel": "positivo",
+    "curta": "PERC positivo — não exclui TEP",
+    "txt": "Um ou mais critérios presentes: o PERC não exclui TEP. Prosseguir a investigação (D-dímero ou imagem, conforme a probabilidade clínica)."
+   }
+  ],
+  "negativo": {
+   "curta": "PERC negativo — TEP excluído sem exames",
+   "txt": "Nenhum critério presente E baixa suspeita clínica (< 15%): não solicitar D-dímero. Na validação multicêntrica (n = 8.138), TEV ou morte em 45 dias em 1,0% (IC 95% 0,6–1,6%); sensibilidade 97,4%, especificidade 21,9%; aplicável a cerca de 20% dos pacientes."
+  },
+  "obs": "Só vale com probabilidade pré-teste baixa pela impressão clínica (< 15%); não aplicar em probabilidade intermediária ou alta. A regra foi derivada para ficar abaixo do limiar de teste (1,8%).",
+  "fonte": "Kline JA et al. J Thromb Haemost 2004;2(8):1247-55; PMID 15304025. Kline JA et al. J Thromb Haemost 2008;6(5):772-80; PMID 18318689",
+  "doi": "10.1111/j.1538-7836.2008.02944.x",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/15304025/ (resumo, via ferramenta PubMed)",
+   "https://pubmed.ncbi.nlm.nih.gov/18318689/ (resumo, via ferramenta PubMed)"
+  ],
+  "nao_verificado": [
+   "Textos integrais não lidos (só resumos). Os resumos não dizem que a saturação é medida em ar ambiente.",
+   "O resumo de 2004 traz 'SaO2 > 94%', 'sem uso de hormônio' e 'sem trauma ou cirurgia recente'; o de 2008 traz 'SaO2 ≥ 95%', 'sem uso de estrogênio' e 'sem cirurgia/trauma com hospitalização em 4 semanas' (redação de 2008 adotada).",
+   "Posição de diretrizes (ex.: ESC 2019) sobre o PERC não foi lida."
+  ]
+ }
+]
