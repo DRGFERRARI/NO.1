@@ -1052,7 +1052,28 @@ async function testeRevisaoE2(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias, testeMarcas, testeRevisaoE1, testeEscalas, testeMedsE2, testeRevisaoE2];
+/* Entrega 3: nome e ícone. */
+async function testeNomeIcone(browser) {
+  const fs = require("fs");
+  const { page, erros } = await abrir(browser, 1366);
+  const d = await page.evaluate(() => { const l = document.querySelector('link[rel="icon"]'), a = document.querySelector('link[rel="apple-touch-icon"]'), h = document.querySelector("header h1");
+    return { titulo: document.title, h1: h.textContent, svg: !!h.querySelector("svg"), nomeVisivel: h.querySelector(".nomeApp").getBoundingClientRect().width, icone: l ? l.getAttribute("href").slice(0, 25) : "", gota: l ? /M32 8C32 8/.test(decodeURIComponent(l.getAttribute("href"))) : false,
+      toque: a ? a.getAttribute("href") : "", app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, antigo: /Doses — P/.test(document.documentElement.outerHTML) }; });
+  checa("título e cabeçalho com o nome Dose e Conduta", d.titulo === "Dose e Conduta" && /^Dose e Conduta/.test(d.h1.trim()) && d.svg && d.nomeVisivel > 80 && !d.antigo && d.app === "Dose e Conduta", JSON.stringify(d));
+  checa("ícone da aba embutido na página (a gota), sem depender de rede", d.icone === "data:image/svg+xml,%3Csvg" && d.gota, d.icone);
+  const arq = path.resolve(__dirname, "..", d.toque || "x");
+  const png = fs.existsSync(arq) ? fs.readFileSync(arq) : Buffer.alloc(0);
+  checa("ícone de atalho em PNG de 180 × 180", d.toque === "icone-180.png" && png.length > 500 && png.slice(1, 4).toString() === "PNG" && png.readUInt32BE(16) === 180 && png.readUInt32BE(20) === 180, d.toque + " " + png.length);
+  await page.close();
+  const p2 = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await p2.goto("file://" + path.resolve(__dirname, "..", "index.html"));
+  const e = await p2.evaluate(() => ({ busca: document.getElementById("busca").getBoundingClientRect().width, icone: document.querySelector("header h1 svg").getBoundingClientRect().width, larg: document.documentElement.scrollWidth, topo: document.querySelector(".topo").getBoundingClientRect().height }));
+  checa("em 1024 px o nome encolhe para o ícone e a busca da Pediatria segue com 200 px ou mais, numa linha só", e.busca >= 200 && e.icone >= 20 && e.larg <= 1024 && e.topo < 60, JSON.stringify(e));
+  await p2.close();
+  checa("nome e ícone sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias, testeMarcas, testeRevisaoE1, testeEscalas, testeMedsE2, testeRevisaoE2, testeNomeIcone];
 
 (async () => {
   const browser = await chromium.launch();

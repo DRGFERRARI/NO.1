@@ -383,3 +383,12 @@ Ficaram como estão:
 - **Lotes da receita de controle especial contam substâncias, não itens**: um bloco pode ter mais de 3 linhas se forem apresentações da mesma substância. O art. 57 fala em "substâncias constantes da lista C1 … ou medicamentos que as contenham"; a leitura por medicamento seria mais restritiva.
 - **Glasgow pediátrico, 9 a 12**: o texto segue a tabela lida ("≤ 12 sugere TCE grave") e acrescenta que, na classificação usual do adulto, 9 a 12 é moderado.
 - Não verificado pelo revisor: textos integrais de ESC 2024, SBC 2025, ESC 2019, ASAM 2020, ATLS e NICE (usou resumos); bulas além da do Hidantal injetável.
+
+# Entrega 3 de 11/12/2026 — nome e ícone
+
+Escolhidos pelo médico a partir de pranchas com as opções: nome **Dose e Conduta** e ícone da **gota com o sinal de mais, em fundo escuro** (degradê do azul do Adulto ao verde da Pediatria).
+
+- O nome aparece no título da aba e no topo do site; entre 980 e 1279 px de largura o topo mostra só o ícone, para não tirar espaço da busca.
+- O ícone da aba vai embutido na própria página (não depende de rede nem de outro arquivo). O arquivo `icone-180.png` serve ao atalho na tela de início do celular e no Dock do Mac; `icone.svg` é o desenho original.
+- Antes de propor nomes, uma busca simples mostrou que "Beira Leito", "Guia Básico de Plantão", "Salva Plantão PS" e "PS Digital" já são aplicativos médicos, e por isso ficaram fora. Não foi feita consulta a registro de marca (INPI) para "Dose e Conduta".
+- O endereço do site não muda: https://drgferrari.github.io/urgencia_emergencia/.
