@@ -777,6 +777,11 @@ async function testeRevisaoE1(browser) {
   checa("título da segunda parte visível sem rolar em 1366×625", v.baixo < v.alt, JSON.stringify(v));
   checa("botões de copiar dizem qual parte é", /1 de 2/.test(v.b0) && /2 de 2/.test(v.b1) && /Controle especial/.test(v.b1), JSON.stringify(v));
   checa("aviso de partes em destaque lista os receituários", /2 partes/.test(v.aviso) && /Controle especial/.test(v.aviso), v.aviso);
+  /* "Copiado ✓" marca a parte já copiada e some quando o texto dela é editado. */
+  await ctx.click("#copiarRx"); await ctx.waitForTimeout(400);
+  const c1 = await ctx.locator("#copiarRx").innerText();
+  await ctx.locator("#rxTexto").focus(); await ctx.keyboard.press("End"); await ctx.keyboard.type("x");
+  checa("'Copiado' some quando o texto copiado é editado", /Copiado/.test(c1) && /Copiar 1 de 2/.test(await ctx.locator("#copiarRx").innerText()), c1 + " → " + await ctx.locator("#copiarRx").innerText());
   await ctx.evaluate(() => { document.getElementById("limparRx").click(); });
   await ctx.close();
 

@@ -3877,7 +3877,10 @@ $("limparRx").onclick = () => {
 };
 /* Copia o texto de uma caixa e confirma no próprio botão. */
 function copiarDe(t, botao) {
-  const ok = () => { botao.textContent = "Copiado ✓"; };
+  const rot = /^Copiado/.test(botao.textContent) ? (botao.getAttribute("data-rot") || "Copiar") : botao.textContent;
+  botao.setAttribute("data-rot", rot);
+  /* "Copiado ✓" fica como marca do que já foi copiado; se o texto for editado depois, o botão volta ao rótulo. */
+  const ok = () => { botao.textContent = "Copiado ✓"; t.oninput = () => { botao.textContent = rot; t.oninput = null; }; };
   const antigo = () => { t.focus(); t.select(); try { document.execCommand("copy"); ok(); } catch (e) {} };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok, antigo); else antigo();
 }
