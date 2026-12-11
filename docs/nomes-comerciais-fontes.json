@@ -2030,5 +2030,91 @@
    "marca": "Salsep",
    "fonte": "https://consultaremedios.com.br/salsep/bula"
   }
+ ],
+ "Salbutamol spray (alta)": [
+  {
+   "marca": "Aerolin",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  },
+  {
+   "marca": "Aerogold",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  },
+  {
+   "marca": "Aerodini",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  }
+ ],
+ "Ipratrópio (alta)": [
+  {
+   "marca": "Atrovent",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  },
+  {
+   "marca": "Atrovent N",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  },
+  {
+   "marca": "Ipraneo",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  }
+ ],
+ "Tetraciclina pomada oftálmica": [
+  {
+   "marca": "Cinatrex",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  }
+ ],
+ "Hipromelose colírio": [
+  {
+   "marca": "GenTeal",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  },
+  {
+   "marca": "Filmcel",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  }
+ ],
+ "Colírio anestésico (uso na unidade)": [
+  {
+   "marca": "Anestalcon",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  }
+ ],
+ "Polimixina B + neomicina + fluocinolona + lidocaína": [
+  {
+   "marca": "Otosynalar",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  }
+ ],
+ "Enoxaparina — profilaxia de TEV": [
+  {
+   "marca": "Clexane",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  },
+  {
+   "marca": "Versa",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  },
+  {
+   "marca": "Enoxalow",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  }
+ ],
+ "Fenitoína — manutenção": [
+  {
+   "marca": "Hidantal",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  },
+  {
+   "marca": "Fenital",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  }
+ ],
+ "Pantoprazol injetável": [
+  {
+   "marca": "Pantozol",
+   "fonte": "bula lida no levantamento da entrega 2 (ver REVISAO.md) ou já conferida para o item de mesmo princípio ativo"
+  }
  ]
 }

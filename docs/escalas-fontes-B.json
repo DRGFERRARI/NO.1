@@ -1,0 +1,1741 @@
+[
+ {
+  "id": "curb65",
+  "nome": "CURB-65",
+  "sigla": "CURB-65",
+  "grupo": "Infecção",
+  "quando": "Adulto com pneumonia adquirida na comunidade avaliado no hospital/pronto-socorro: estima a mortalidade em 30 dias e orienta o local de tratamento.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Confusão mental nova",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Desorientação em pessoa, lugar ou tempo, ou Teste Mental Abreviado ≤ 8."
+   },
+   {
+    "rot": "Ureia > 42 mg/dL (> 7 mmol/L)",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Conta: 7 mmol/L × 6,006 = 42,0 mg/dL de UREIA. Não confundir com BUN (nitrogênio ureico): 7 mmol/L × 2,801 = BUN 19,6 mg/dL (fontes dos EUA arredondam para BUN > 19 ou > 20 mg/dL)."
+   },
+   {
+    "rot": "Frequência respiratória ≥ 30 irpm",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "PAS < 90 mmHg ou PAD ≤ 60 mmHg",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Idade ≥ 65 anos",
+    "tipo": "check",
+    "pts": 1
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 1,
+    "curta": "baixo risco",
+    "txt": "Mortalidade em 30 dias < 3% (0 ponto: 0,7%; 1 ponto: 2,1%). Pode ser adequado tratar em casa, considerando comorbidades e condição social."
+   },
+   {
+    "min": 2,
+    "max": 2,
+    "curta": "risco moderado",
+    "txt": "Mortalidade em 30 dias ≈ 9% (9,2%). Considerar internação curta ou tratamento ambulatorial supervisionado pelo hospital."
+   },
+   {
+    "min": 3,
+    "max": 5,
+    "curta": "alto risco",
+    "txt": "Mortalidade em 30 dias 15–40% (3: 14,5–17%; 4: 40–41,5%; 5: 57%). Internar e tratar como pneumonia grave; com 4–5 pontos, avaliar transferência para UTI/semi-intensiva."
+   }
+  ],
+  "obs": "Sempre interpretar com julgamento clínico: comorbidade descompensada e condição social podem indicar internação com escore baixo (a BTS cita, p. ex., jovem com FR > 40 irpm e escore 1). CRB-65 (sem ureia, para atenção primária; mesmos 4 critérios clínicos + idade): 0 = baixo risco (mortalidade 1,2%), em geral sem necessidade de internação; 1–2 = risco aumentado (1: 5,3%; 2: 12,2%), considerar encaminhar ao hospital; 3–4 = alto risco (até 33%), internação urgente (BTS 2009).",
+  "fonte": "Lim WS et al. Thorax 2003;58:377-82; PMID 12728155; doi:10.1136/thorax.58.5.377. Adotado por: BTS, Thorax 2009;64(Suppl 3):iii1-55 (doi:10.1136/thx.2009.121434) e IDSA/ATS, Clin Infect Dis 2007;44(Suppl 2):S27-72 (PMID 17278083).",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/12728155/ (resumo)",
+   "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009-update/ (PDF, seções 6.3-6.6 e recomendações 43-51)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7107997/ (IDSA/ATS 2007, seção 'Hospital admission decision')"
+  ],
+  "nao_verificado": [
+   "Texto integral de Lim 2003 não lido (PDF digitalizado no PMC inacessível): a figura original com mortalidade por grupo (habitualmente citada como 1,5% / 9,2% / 22%) e a tabela original do CRB-65 não foram conferidas; as faixas acima vêm da BTS 2009 e da IDSA/ATS 2007.",
+   "Divergência: o resumo do artigo no PubMed traz mortalidade por ponto de 0,7% / 3,2% / 3% (sic, provável erro de digitação de 13%) / 17% / 41,5% / 57%; BTS 2009 e IDSA/ATS 2007 citam 0,7% / 2,1% / 9,2% / 14,5% / 40% / 57%."
+  ]
+ },
+ {
+  "id": "qsofa",
+  "nome": "qSOFA (quick SOFA)",
+  "sigla": "qSOFA",
+  "grupo": "Infecção",
+  "quando": "Adulto com suspeita de infecção fora da UTI: identifica à beira do leito quem tem maior risco de morte ou de internação prolongada em UTI.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Frequência respiratória ≥ 22 irpm",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "PAS ≤ 100 mmHg",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Alteração do nível de consciência",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Qualquer Glasgow < 15."
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 1,
+    "curta": "qSOFA negativo",
+    "txt": "Não afasta sepse: menos de 2 critérios não deve adiar a investigação nem o tratamento da infecção (Sepsis-3)."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "curta": "qSOFA positivo (≥ 2)",
+    "txt": "Mortalidade hospitalar 3 a 14 vezes maior do que com qSOFA < 2. Investigar disfunção orgânica (SOFA, exames), iniciar ou escalonar o tratamento e considerar UTI ou monitorização mais frequente."
+   }
+  ],
+  "obs": "Não é definição de sepse nem deve ser a única triagem: a Surviving Sepsis Campaign 2021 recomenda NÃO usar o qSOFA como ferramenta única de rastreio, em comparação com SIRS, NEWS ou MEWS (recomendação forte, evidência moderada), por ser mais específico porém menos sensível. Derivado em bancos de dados de adultos, majoritariamente dos EUA.",
+  "fonte": "Seymour CW et al. JAMA 2016;315:762-74; PMID 26903335; doi:10.1001/jama.2016.0288. Singer M et al. JAMA 2016;315:801-10; PMID 26903338; doi:10.1001/jama.2016.0287. Evans L et al. (SSC 2021) Crit Care Med 2021;49:e1063-143; PMID 34605781; doi:10.1097/CCM.0000000000005337.",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/26903335/ (resumo)",
+   "PMC4968574 (Singer 2016, texto integral via PubMed/PMC)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/ (SSC 2021, recomendação 2 e justificativa)"
+  ],
+  "nao_verificado": []
+ },
+ {
+  "id": "mcisaac",
+  "nome": "Centor modificado (McIsaac)",
+  "sigla": "McIsaac",
+  "grupo": "Infecção",
+  "quando": "Paciente com 3 anos ou mais e dor de garganta aguda: estima a probabilidade de estreptococo do grupo A e orienta teste/antibiótico.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Febre: temperatura > 38 °C (aferida ou referida)",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Escore original (1998): > 38 °C; o texto da validação de 2000 escreve ≥ 38 °C."
+   },
+   {
+    "rot": "Ausência de tosse",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Linfonodos cervicais anteriores dolorosos",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Edema ou exsudato de amígdalas",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Idade",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "3 a 14 anos",
+      1
+     ],
+     [
+      "15 a 44 anos",
+      0
+     ],
+     [
+      "45 anos ou mais",
+      -1
+     ]
+    ]
+   }
+  ],
+  "interp": [
+   {
+    "min": -1,
+    "max": 0,
+    "curta": "risco ≈ 1%",
+    "txt": "Estreptococo em cerca de 1% (2/179). Original: não colher cultura nem dar antibiótico."
+   },
+   {
+    "min": 1,
+    "max": 1,
+    "curta": "risco ≈ 10%",
+    "txt": "Estreptococo em cerca de 10% (13/134). Original: não colher cultura nem dar antibiótico."
+   },
+   {
+    "min": 2,
+    "max": 2,
+    "curta": "risco ≈ 17%",
+    "txt": "Estreptococo em cerca de 17% (18/109). Original: colher cultura (hoje, teste rápido/cultura) e tratar só se positivo."
+   },
+   {
+    "min": 3,
+    "max": 3,
+    "curta": "risco ≈ 35%",
+    "txt": "Estreptococo em cerca de 35% (28/81). Original: colher cultura (hoje, teste rápido/cultura) e tratar só se positivo."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "curta": "risco ≈ 51%",
+    "txt": "Estreptococo em cerca de 51% (39/77). Original: iniciar antibiótico empírico OU colher cultura. A IDSA 2012 recomenda confirmar por teste antes de tratar."
+   }
+  ],
+  "obs": "IDSA 2012: a clínica isolada não distingue estreptococo de vírus; confirmar com teste rápido de antígeno e/ou cultura antes de tratar; não testar se o quadro sugere fortemente vírus (tosse, coriza, rouquidão, úlceras orais) nem, em geral, menores de 3 anos; em crianças e adolescentes, teste rápido negativo deve ser confirmado por cultura (em adultos, não de rotina). A IDSA rejeita o tratamento empírico de adultos por escore, e McIsaac 2004 mostrou alta taxa de antibiótico desnecessário ao tratar adultos com escore 3–4 sem teste. Probabilidades valem para a prevalência do estudo (atenção primária, Canadá).",
+  "fonte": "McIsaac WJ et al. CMAJ 1998;158:75-83; PMID 9475915 (derivação). McIsaac WJ et al. CMAJ 2000;163:811-5; PMID 11033707 (validação). McIsaac WJ et al. JAMA 2004;291:1587-95; PMID 15069046; doi:10.1001/jama.291.13.1587. Shulman ST et al. (IDSA) Clin Infect Dis 2012;55:e86-102; PMID 22965026; doi:10.1093/cid/cis629.",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/9475915/ (resumo)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC80502/ (McIsaac 2000, texto integral: critérios, risco por escore e conduta)",
+   "https://pubmed.ncbi.nlm.nih.gov/15069046/ (resumo)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7108032/ (IDSA 2012, recomendações 1, 2, 4, 5)"
+  ],
+  "nao_verificado": [
+   "Tabelas do artigo de derivação (McIsaac 1998, PDF digitalizado) não lidas; critérios, riscos e conduta foram lidos no estudo de validação de 2000 (tabelas eram imagens; dados extraídos do texto).",
+   "Faixas de risco do JAMA 2004 (citadas em fontes secundárias como 1–2,5% / 5–10% / 11–17% / 28–35% / 51–53%) não lidas no artigo (só o resumo).",
+   "Divergência: limiar de febre > 38 °C (como o escore costuma ser citado) versus ≥ 38 °C (texto de McIsaac 2000)."
+  ]
+ },
+ {
+  "id": "alvarado",
+  "nome": "Escore de Alvarado (MANTRELS)",
+  "sigla": "Alvarado",
+  "grupo": "Abdome",
+  "quando": "Paciente com dor abdominal e suspeita de apendicite aguda: estima a probabilidade e orienta alta, observação ou avaliação cirúrgica.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Migração da dor para a fossa ilíaca direita",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "Dor que começa no epigástrio/periumbilical e migra em horas."
+   },
+   {
+    "rot": "Anorexia",
+    "tipo": "check",
+    "pts": 1,
+    "ajuda": "No original: anorexia ou cetonúria."
+   },
+   {
+    "rot": "Náuseas ou vômitos",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Dor à palpação no quadrante inferior direito",
+    "tipo": "check",
+    "pts": 2
+   },
+   {
+    "rot": "Dor à descompressão brusca",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Temperatura oral ≥ 37,3 °C",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Leucocitose > 10.000/mm³",
+    "tipo": "check",
+    "pts": 2
+   },
+   {
+    "rot": "Desvio à esquerda (neutrófilos > 75%)",
+    "tipo": "check",
+    "pts": 1
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 4,
+    "curta": "apendicite improvável",
+    "txt": "Estrato de baixo risco (1–4). Ponto de corte < 5 tem sensibilidade ≈ 99% para afastar apendicite (Ohle 2011); o artigo original não define conduta abaixo de 5."
+   },
+   {
+    "min": 5,
+    "max": 6,
+    "curta": "compatível — observar",
+    "txt": "Compatível com apendicite aguda: observar e reexaminar a cada 4–6 h, de preferência no hospital; se o escore se mantiver ou subir, pode precisar de laparotomia (Alvarado 1986)."
+   },
+   {
+    "min": 7,
+    "max": 8,
+    "curta": "apendicite provável",
+    "txt": "Apendicite provável: no original, escore ≥ 7 'requer cirurgia' — solicitar avaliação cirúrgica."
+   },
+   {
+    "min": 9,
+    "max": 10,
+    "curta": "apendicite muito provável",
+    "txt": "Apendicite muito provável: no original, escore ≥ 7 'requer cirurgia' — avaliação cirúrgica imediata."
+   }
+  ],
+  "obs": "Derivado retrospectivamente em 305 pacientes internados (1986). Na dúvida sobre um sinal, o autor orienta considerá-lo presente. Revisão sistemática (Ohle 2011, 42 estudos): bom para AFASTAR (corte 5), fraco para INDICAR cirurgia (corte 7: especificidade 81%); bem calibrado em homens, inconsistente em crianças e superestima a probabilidade em mulheres.",
+  "fonte": "Alvarado A. Ann Emerg Med 1986;15:557-64; PMID 3963537; doi:10.1016/s0196-0644(86)80993-3. Ohle R et al. BMC Med 2011;9:139; PMID 22204638.",
+  "lido_em": [
+   "https://uhhospitals.org/-/media/files/services/emergency-services/medical-education/global-health-reading-materials/alvaraedo-practical-score-for-acute-appendicitis.pdf (artigo original, texto integral: Tabela 7 e Discussão)",
+   "https://pubmed.ncbi.nlm.nih.gov/22204638/ (resumo de Ohle 2011) e https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/"
+  ],
+  "nao_verificado": [
+   "Rótulo e conduta da faixa 0–4 não constam do artigo original (vêm dos estratos da revisão Ohle 2011)."
+  ]
+ },
+ {
+  "id": "blatchford",
+  "nome": "Escore de Glasgow-Blatchford",
+  "sigla": "GBS",
+  "grupo": "Abdome",
+  "quando": "Adulto com hemorragia digestiva alta no pronto-socorro, antes da endoscopia: identifica quem pode ter alta com endoscopia ambulatorial e quem precisa de manejo hospitalar.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Ureia sérica",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "< 39 mg/dL (< 6,5 mmol/L)",
+      0
+     ],
+     [
+      "39 a 47 mg/dL (6,5–7,9 mmol/L)",
+      2
+     ],
+     [
+      "48 a 59 mg/dL (8,0–9,9 mmol/L)",
+      3
+     ],
+     [
+      "60 a 149 mg/dL (10,0–24,9 mmol/L)",
+      4
+     ],
+     [
+      "≥ 150 mg/dL (≥ 25 mmol/L)",
+      6
+     ]
+    ],
+    "ajuda": "Conversão: ureia mg/dL = mmol/L × 6,006 → 6,5 = 39,0; 8,0 = 48,0; 10,0 = 60,1; 25 = 150,2 mg/dL. As tabelas dos EUA usam BUN (× 2,801): 18,2; 22,4; 28; 70 mg/dL — não digitar ureia nessas faixas."
+   },
+   {
+    "rot": "Hemoglobina",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "Homem ≥ 13,0 g/dL ou mulher ≥ 12,0 g/dL",
+      0
+     ],
+     [
+      "Homem 12,0–12,9 g/dL ou mulher 10,0–11,9 g/dL",
+      1
+     ],
+     [
+      "Homem 10,0–11,9 g/dL",
+      3
+     ],
+     [
+      "< 10,0 g/dL (homem ou mulher)",
+      6
+     ]
+    ]
+   },
+   {
+    "rot": "Pressão arterial sistólica",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "≥ 110 mmHg",
+      0
+     ],
+     [
+      "100–109 mmHg",
+      1
+     ],
+     [
+      "90–99 mmHg",
+      2
+     ],
+     [
+      "< 90 mmHg",
+      3
+     ]
+    ]
+   },
+   {
+    "rot": "Frequência cardíaca ≥ 100 bpm",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Melena",
+    "tipo": "check",
+    "pts": 1
+   },
+   {
+    "rot": "Síncope",
+    "tipo": "check",
+    "pts": 2
+   },
+   {
+    "rot": "Hepatopatia",
+    "tipo": "check",
+    "pts": 2,
+    "ajuda": "Não definida no original; estudo posterior: história conhecida ou evidência clínica/laboratorial de doença hepática aguda ou crônica."
+   },
+   {
+    "rot": "Insuficiência cardíaca",
+    "tipo": "check",
+    "pts": 2,
+    "ajuda": "Não definida no original; estudo posterior: história conhecida ou evidência clínica/ecocardiográfica."
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 1,
+    "curta": "muito baixo risco",
+    "txt": "Risco muito baixo de ressangramento, morte em 30 dias ou intervenção hospitalar: pode ter alta com endoscopia ambulatorial (ESGE 2021: GBS ≤ 1, recomendação forte; ACG 2021: GBS 0–1, recomendação condicional). O escore original e o critério mais conservador usam apenas GBS = 0."
+   },
+   {
+    "min": 2,
+    "max": 23,
+    "curta": "não é baixo risco",
+    "txt": "Manejo hospitalar: ressuscitação e endoscopia digestiva alta precoce (≤ 24 h após estabilização, ESGE 2021/ACG 2021). Quanto maior o escore, maior a chance de transfusão ou intervenção."
+   }
+  ],
+  "obs": "Pontuação de 0 a 23. Com GBS ≤ 1: sensibilidade 98,6% e especificidade 34,6% para sobrevida sem intervenção (Stanley 2017, citado pela ESGE). A alta deve considerar idade, comorbidades, suporte social e acesso a retorno; orientar sobre o risco de ressangramento e manter contato com o hospital (ESGE).",
+  "fonte": "Blatchford O, Murray WR, Blatchford M. Lancet 2000;356:1318-21; PMID 11073021; doi:10.1016/S0140-6736(00)02816-6. Gralnek IM et al. (ESGE) Endoscopy 2021;53:300-32; PMID 33567467; doi:10.1055/a-1369-5274. Laine L et al. (ACG) Am J Gastroenterol 2021;116:899-917; PMID 33929377; doi:10.14309/ajg.0000000000001245.",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/11073021/ (resumo)",
+   "https://docs.bvsalud.org/biblioref/2021/07/1281327/acg_clinical_guideline__upper_gastrointestinal_and14.pdf (ACG 2021, Tabela 2 em BUN mg/dL e recomendação 1)",
+   "https://www.esge.com/assets/downloads/pdfs/guidelines/2021_a_1369_5274.pdf (ESGE 2021, recomendações 2 e 4)",
+   "PMC10253886 (Orpen-Palmer & Stanley, J Clin Med 2023;12:3678 — Tabela 1 em mmol/L e g/L)",
+   "https://emergencymedicine.wustl.edu/app/uploads/2018/10/March2009AK1.pdf (avaliação crítica do artigo original)"
+  ],
+  "nao_verificado": [
+   "Tabela do artigo original (Lancet 2000) não lida — só o resumo. As faixas em mmol/L foram lidas na revisão de Orpen-Palmer & Stanley 2023 e conferidas com a Tabela 2 da ACG 2021 (BUN 18,2 / 22,4 / 28,0 / 70,0 mg/dL = 6,5 / 8 / 10 / 25 mmol/L × 2,8).",
+   "Divergências de rótulo entre fontes: a revisão de 2023 chama a variável de 'Blood Urea Nitrogen (mmol/L)' e escreve Hb 120–130 e 100–120 g/L (faixas sobrepostas); a ACG usa '12,0 a < 13,0' e '10,0 a < 12,0' g/dL (adotado aqui). Um resumo crítico (WUSTL) rotula as faixas de BUN como 'Blood urea (mg/dL)' — fonte clássica de erro de unidade."
+  ]
+ },
+ {
+  "id": "cockcroft_gault",
+  "nome": "Depuração de creatinina — Cockcroft-Gault",
+  "sigla": "ClCr (C-G)",
+  "grupo": "Rim",
+  "quando": "Adulto com creatinina estável: estima a depuração de creatinina (mL/min) para ajuste de dose de medicamentos cuja bula usa Cockcroft-Gault.",
+  "modo": "calc",
+  "itens": [
+   {
+    "rot": "Idade",
+    "tipo": "num",
+    "id": "idade",
+    "un": "anos"
+   },
+   {
+    "rot": "Peso",
+    "tipo": "num",
+    "id": "peso",
+    "un": "kg"
+   },
+   {
+    "rot": "Creatinina sérica",
+    "tipo": "num",
+    "id": "cr",
+    "un": "mg/dL"
+   },
+   {
+    "rot": "Sexo",
+    "tipo": "radio",
+    "id": "sexo",
+    "opcoes": [
+     [
+      "Masculino",
+      1
+     ],
+     [
+      "Feminino",
+      0.85
+     ]
+    ]
+   }
+  ],
+  "formula": "ClCr (mL/min) = [(140 − idade em anos) × peso em kg] ÷ [72 × creatinina sérica em mg/dL]; multiplicar por 0,85 se mulher. Resultado em mL/min (não indexado para 1,73 m²). Exemplo: homem, 60 anos, 70 kg, creatinina 1,0 mg/dL → (80 × 70) ÷ 72 = 77,8 mL/min; mulher com os mesmos dados → 66,1 mL/min.",
+  "obs": "Qual peso usar: a fórmula é escrita com o peso corporal; a FDA (guia de 2024) afirma que, em sobrepeso ou obesidade, usar peso ideal ou peso ajustado provavelmente estima melhor a função renal do que o peso real. Limitações (NKF): derivada em 249 homens, com o fator de 15% a menos para mulheres estimado (não medido); creatinina não padronizada na época (hoje a fórmula tende a superestimar); não vale com creatinina instável (lesão renal aguda). A NKF recomenda migrar para a TFGe CKD-EPI 2021 (desindexada pela superfície corporal) no ajuste de dose; a KDIGO 2024 aponta as mesmas limitações da fórmula.",
+  "fonte": "Cockcroft DW, Gault MH. Nephron 1976;16:31-41; PMID 1244564; doi:10.1159/000180580.",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/1244564/ (resumo — a fórmula aparece como 'see article')",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC2879308/ (Michels WM et al. Clin J Am Soc Nephrol 2010;5:1003-9 — fórmula por extenso e unidades)",
+   "https://www.fda.gov/media/78573/download (FDA, Pharmacokinetics in Patients with Impaired Renal Function, 2024 — peso em obesos)",
+   "https://www.kidney.org/professionals/kdoqi/gfr_calculatorCoc (NKF — limitações)",
+   "https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf (KDIGO 2024, cap. 4)"
+  ],
+  "nao_verificado": [
+   "Artigo original de 1976 não lido em texto integral (o resumo omite a fórmula); não foi conferido qual peso os autores usaram.",
+   "Fórmulas de peso ideal (Devine) e de peso ajustado (peso ideal + 0,4 × excesso) e o limiar de IMC para trocar o peso não foram lidos em fonte."
+  ]
+ },
+ {
+  "id": "ckd_epi_2021",
+  "nome": "TFG estimada — CKD-EPI 2021 (creatinina, sem raça)",
+  "sigla": "CKD-EPI 2021",
+  "grupo": "Rim",
+  "quando": "Adulto (18 anos ou mais) com creatinina estável: estima a taxa de filtração glomerular para diagnóstico e estadiamento de doença renal crônica.",
+  "modo": "calc",
+  "itens": [
+   {
+    "rot": "Idade",
+    "tipo": "num",
+    "id": "idade",
+    "un": "anos"
+   },
+   {
+    "rot": "Creatinina sérica",
+    "tipo": "num",
+    "id": "cr",
+    "un": "mg/dL"
+   },
+   {
+    "rot": "Sexo",
+    "tipo": "radio",
+    "id": "sexo",
+    "opcoes": [
+     [
+      "Masculino",
+      0
+     ],
+     [
+      "Feminino",
+      1
+     ]
+    ]
+   }
+  ],
+  "formula": "TFGe (mL/min/1,73 m²) = 142 × [min(Cr/κ; 1)]^α × [max(Cr/κ; 1)]^(−1,200) × 0,9938^idade × 1,012 (só se mulher). Cr = creatinina sérica em mg/dL; idade em anos; κ = 0,7 (mulher) ou 0,9 (homem); α = −0,241 (mulher) ou −0,302 (homem). Por faixa: MULHER, Cr ≤ 0,7: 142 × (Cr/0,7)^(−0,241) × 0,9938^idade × 1,012 | MULHER, Cr > 0,7: 142 × (Cr/0,7)^(−1,200) × 0,9938^idade × 1,012 | HOMEM, Cr ≤ 0,9: 142 × (Cr/0,9)^(−0,302) × 0,9938^idade | HOMEM, Cr > 0,9: 142 × (Cr/0,9)^(−1,200) × 0,9938^idade. Conferência: mulher, 60 anos, Cr 1,0 → 64,5; homem, 60 anos, Cr 1,0 → 86,2 mL/min/1,73 m².",
+  "coef": {
+   "intercepto": 142,
+   "kappa": {
+    "F": 0.7,
+    "M": 0.9
+   },
+   "alfa_cr_menor_igual_kappa": {
+    "F": -0.241,
+    "M": -0.302
+   },
+   "expoente_cr_maior_kappa": -1.2,
+   "base_idade": 0.9938,
+   "fator_feminino": 1.012,
+   "creatinina_un": "mg/dL",
+   "conversao": "µmol/L ÷ 88,4 = mg/dL"
+  },
+  "interp": [
+   {
+    "min": 90,
+    "max": 999,
+    "curta": "G1",
+    "txt": "≥ 90 mL/min/1,73 m²: normal ou aumentada (só é DRC se houver outro marcador de lesão renal)."
+   },
+   {
+    "min": 60,
+    "max": 89,
+    "curta": "G2",
+    "txt": "60–89: levemente diminuída."
+   },
+   {
+    "min": 45,
+    "max": 59,
+    "curta": "G3a",
+    "txt": "45–59: leve a moderadamente diminuída."
+   },
+   {
+    "min": 30,
+    "max": 44,
+    "curta": "G3b",
+    "txt": "30–44: moderada a gravemente diminuída."
+   },
+   {
+    "min": 15,
+    "max": 29,
+    "curta": "G4",
+    "txt": "15–29: gravemente diminuída."
+   },
+   {
+    "min": 0,
+    "max": 14,
+    "curta": "G5",
+    "txt": "< 15: falência renal."
+   }
+  ],
+  "obs": "Resultado indexado a 1,73 m²; para ajuste de dose, desindexar: TFGe × superfície corporal ÷ 1,73 (NKF/FDA). Desenvolvida em adultos ambulatoriais — os autores alertam que pode não valer em doentes agudos; não usar com creatinina instável. Cerca de 85–90% das estimativas ficam a ± 30% da TFG medida; se for preciso mais exatidão, usar a equação com cistatina C ou TFG medida (KDIGO 2024). Categoria G de DRC exige alteração por mais de 3 meses.",
+  "fonte": "Inker LA et al. N Engl J Med 2021;385:1737-49; PMID 34554658; doi:10.1056/NEJMoa2102953. Categorias G: KDIGO 2024, Kidney Int 2024;105(4S):S117-314.",
+  "lido_em": [
+   "PMC8822996 (Inker 2021, texto integral via PubMed/PMC: Tabela 2 e nota de rodapé com a fórmula)",
+   "https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf (categorias G1–G5)"
+  ],
+  "nao_verificado": [
+   "Calculadora on-line da NKF não conferida; os coeficientes foram lidos diretamente na Tabela 2 do artigo do NEJM."
+  ]
+ },
+ {
+  "id": "dengue_grupos",
+  "nome": "Dengue — classificação de risco (grupos A, B, C, D)",
+  "sigla": "Dengue A-D",
+  "grupo": "Infecção",
+  "quando": "Caso suspeito de dengue (adulto ou criança): define o grupo de estadiamento, o local de atendimento, a hidratação inicial e os exames.",
+  "modo": "regra",
+  "itens": [
+   {
+    "rot": "Taquicardia",
+    "tipo": "check",
+    "nivel": "D",
+    "ajuda": "Sinal de choque."
+   },
+   {
+    "rot": "Extremidades distais frias",
+    "tipo": "check",
+    "nivel": "D"
+   },
+   {
+    "rot": "Pulso fraco e filiforme",
+    "tipo": "check",
+    "nivel": "D"
+   },
+   {
+    "rot": "Enchimento capilar lento (> 2 segundos)",
+    "tipo": "check",
+    "nivel": "D"
+   },
+   {
+    "rot": "Pressão arterial convergente (PAS − PAD < 20 mmHg)",
+    "tipo": "check",
+    "nivel": "D"
+   },
+   {
+    "rot": "Taquipneia",
+    "tipo": "check",
+    "nivel": "D",
+    "ajuda": "Sinal de choque."
+   },
+   {
+    "rot": "Oligúria (< 1,5 mL/kg/h)",
+    "tipo": "check",
+    "nivel": "D",
+    "ajuda": "Valor como está no manual."
+   },
+   {
+    "rot": "Hipotensão arterial (fase tardia do choque)",
+    "tipo": "check",
+    "nivel": "D"
+   },
+   {
+    "rot": "Cianose (fase tardia do choque)",
+    "tipo": "check",
+    "nivel": "D"
+   },
+   {
+    "rot": "Acúmulo de líquidos com insuficiência respiratória",
+    "tipo": "check",
+    "nivel": "D"
+   },
+   {
+    "rot": "Sangramento grave",
+    "tipo": "check",
+    "nivel": "D",
+    "ajuda": "Ex.: hematêmese, melena, metrorragia volumosa, sangramento do SNC."
+   },
+   {
+    "rot": "Comprometimento grave de órgãos",
+    "tipo": "check",
+    "nivel": "D",
+    "ajuda": "Ex.: AST/ALT > 1.000, alteração de consciência, miocardite."
+   },
+   {
+    "rot": "Dor abdominal intensa (referida ou à palpação) e contínua",
+    "tipo": "check",
+    "nivel": "C"
+   },
+   {
+    "rot": "Vômitos persistentes",
+    "tipo": "check",
+    "nivel": "C"
+   },
+   {
+    "rot": "Acúmulo de líquidos (ascite, derrame pleural, derrame pericárdico)",
+    "tipo": "check",
+    "nivel": "C"
+   },
+   {
+    "rot": "Hipotensão postural e/ou lipotimia",
+    "tipo": "check",
+    "nivel": "C"
+   },
+   {
+    "rot": "Hepatomegalia > 2 cm abaixo do rebordo costal",
+    "tipo": "check",
+    "nivel": "C"
+   },
+   {
+    "rot": "Sangramento de mucosa",
+    "tipo": "check",
+    "nivel": "C"
+   },
+   {
+    "rot": "Letargia e/ou irritabilidade",
+    "tipo": "check",
+    "nivel": "C"
+   },
+   {
+    "rot": "Aumento progressivo do hematócrito",
+    "tipo": "check",
+    "nivel": "C"
+   },
+   {
+    "rot": "Sangramento espontâneo de pele (petéquias) ou induzido (prova do laço positiva)",
+    "tipo": "check",
+    "nivel": "B",
+    "ajuda": "Prova do laço: insuflar o manguito até (PAS + PAD) ÷ 2 e manter 5 min (adulto) ou 3 min (criança); positiva se ≥ 20 petéquias (adulto) ou ≥ 10 (criança) em quadrado de 2,5 cm de lado no antebraço. Costuma ser negativa na obesidade e no choque."
+   },
+   {
+    "rot": "Lactente (< 24 meses)",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Gestante",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Adulto com mais de 65 anos",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Hipertensão arterial ou outra doença cardiovascular grave",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Diabetes mellitus",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "DPOC",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Asma",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Obesidade",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Doença hematológica crônica",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Doença renal crônica",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Doença ácido-péptica",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Hepatopatia",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Doença autoimune",
+    "tipo": "check",
+    "nivel": "B"
+   },
+   {
+    "rot": "Risco social",
+    "tipo": "check",
+    "nivel": "B",
+    "ajuda": "O manual não define; considerar situações que impeçam hidratação oral em casa ou o retorno para reavaliação."
+   }
+  ],
+  "niveis": [
+   {
+    "nivel": "D",
+    "curta": "Grupo D — dengue grave (vermelho)",
+    "txt": "Emergência, atendimento imediato. SF 0,9% 20 mL/kg IV em até 20 min, em qualquer nível de complexidade e mesmo sem exames; repetir até 3 vezes. Reavaliar a cada 15–30 min e hematócrito a cada 2 h. Oxigênio. Leito de UTI até estabilizar (mínimo 48 h). Obrigatórios: hemograma, albumina, transaminases; recomendados: radiografia de tórax (PA, perfil, Laurell) e US de abdome. Se melhorar, seguir a expansão do grupo C. Choque persistente: hematócrito em alta → albumina 0,5–1 g/kg; hematócrito em queda → investigar hemorragia e coagulopatia."
+   },
+   {
+    "nivel": "C",
+    "curta": "Grupo C — sinal de alarme (amarelo)",
+    "txt": "Urgência. SF 0,9% 10 mL/kg IV na 1ª hora, em qualquer ponto de atenção e mesmo sem exames; reavaliar em 1 h (sinais vitais, PA, diurese desejável 1 mL/kg/h); manter 10 mL/kg/h na 2ª hora e dosar hematócrito em 2 h. Sem melhora: repetir a expansão até 3 vezes; persistindo, conduzir como grupo D. Com melhora: manutenção 25 mL/kg em 6 h e depois 25 mL/kg em 8 h. Leito de internação até estabilizar (mínimo 48 h). Obrigatórios: hemograma, albumina, transaminases; recomendados: radiografia de tórax e US de abdome."
+   },
+   {
+    "nivel": "B",
+    "curta": "Grupo B — sem alarme, com sangramento de pele ou condição de risco (verde)",
+    "txt": "Prioridade não urgente. Hemograma obrigatório (resultado em 2 h, no máximo 4 h). Manter em observação com hidratação oral (como no grupo A) até o resultado. Hematócrito normal: tratamento ambulatorial com reavaliação clínica e laboratorial diária até 48 h após a queda da febre. Hemoconcentração ou sinal de alarme: conduzir como grupo C."
+   }
+  ],
+  "negativo": {
+   "curta": "Grupo A — sem alarme e sem condição de risco (azul)",
+   "txt": "Atendimento por ordem de chegada; tratamento ambulatorial; exames a critério médico. Hidratação oral: adulto 60 mL/kg/dia (1/3 com soro de reidratação oral; 1/3 do volume nas primeiras 4–6 h); criança < 13 anos: até 10 kg 130 mL/kg/dia, de 10 a 20 kg 100 mL/kg/dia, acima de 20 kg 80 mL/kg/dia. Paracetamol e/ou dipirona; não usar salicilatos, anti-inflamatórios nem corticoide. Retorno no dia da melhora da febre (ou no 5º dia se a febre persistir) e imediato se houver sinal de alarme. Notificar e entregar o cartão de acompanhamento."
+  },
+  "obs": "Reclassificar a cada reavaliação — o paciente pode mudar de grupo em horas; os sinais de alarme costumam surgir na queda da febre (3º ao 7º dia). Iniciar a hidratação já na espera. Idosos, cardiopatas e renais crônicos: ajustar volumes caso a caso. Internar também se: recusa de líquidos e alimentos, comprometimento respiratório, impossibilidade de seguimento ou comorbidade descompensada. Ressalva do compilador (não do manual): o manual lista os sinais de choque sem dizer quantos são necessários — taquicardia ou taquipneia isoladas (p. ex., pela febre) exigem julgamento clínico antes de classificar como D.",
+  "fonte": "Brasil. Ministério da Saúde. Dengue: diagnóstico e manejo clínico — adulto e criança. 6ª ed. Brasília: MS, 2024. ISBN 978-65-5993-577-2.",
+  "lido_em": [
+   "/tmp/claude-0/s/424412603997/scratchpad/dengue/manual_raw.txt",
+   "/tmp/claude-0/s/424412603997/scratchpad/dengue/manual_layout.txt",
+   "/tmp/claude-0/s/424412603997/scratchpad/dengue/fluxo.txt"
+  ],
+  "nao_verificado": [
+   "Incoerências internas do manual, mantidas como estão: (1) o Quadro 1 lista 7 sinais de alarme, sem 'aumento progressivo do hematócrito', que aparece no fluxograma, no item 6.3.1 e na definição de caso (adotados os 8); (2) o item 6.2.1 caracteriza o grupo B só por 'sangramento espontâneo de pele ou induzido' — a lista de condições clínicas especiais/comorbidades/risco social vem da nota (*) do fluxograma; (3) 'oligúria < 1,5 mL/kg/h' é o valor impresso; (4) o fluxograma fala em 'seis' critérios de alta e o texto em 'cinco'.",
+   "O manual não define 'risco social' nem valores de taquicardia/taquipneia/hipotensão por idade nesta seção.",
+   "Leitura feita no texto extraído do PDF (não na imagem do fluxograma); a posição de alguns quadros do fluxograma foi inferida pelo texto em colunas."
+  ]
+ },
+ {
+  "id": "ottawa_tornozelo",
+  "nome": "Regras de Ottawa — tornozelo",
+  "sigla": "Ottawa tornozelo",
+  "grupo": "Trauma",
+  "quando": "Adulto com trauma fechado agudo de tornozelo e dor na região maleolar: decide se é preciso radiografia de tornozelo.",
+  "modo": "regra",
+  "itens": [
+   {
+    "rot": "Dor à palpação óssea nos 6 cm distais da borda posterior da tíbia ou na ponta do maléolo medial",
+    "tipo": "check",
+    "nivel": "rx"
+   },
+   {
+    "rot": "Dor à palpação óssea nos 6 cm distais da borda posterior da fíbula ou na ponta do maléolo lateral",
+    "tipo": "check",
+    "nivel": "rx"
+   },
+   {
+    "rot": "Incapaz de apoiar o peso e dar 4 passos logo após o trauma E no pronto-socorro",
+    "tipo": "check",
+    "nivel": "rx"
+   }
+  ],
+  "niveis": [
+   {
+    "nivel": "rx",
+    "curta": "radiografia de tornozelo indicada",
+    "txt": "Dor na zona maleolar com pelo menos um critério: solicitar radiografia de tornozelo."
+   }
+  ],
+  "negativo": {
+   "curta": "radiografia de tornozelo dispensável",
+   "txt": "Nenhum critério: fratura muito improvável (sensibilidade agrupada 97,6%; menos de 1,4% de fraturas após regra negativa com prevalência de 15%). Reavaliar se os sintomas não melhorarem em alguns dias."
+  },
+  "obs": "Pré-requisito: dor na zona maleolar. Palpar a BORDA POSTERIOR dos maléolos, não a face anterior. Estudos originais em adultos. Excluídos nos estudos de validação: politrauma, rebaixamento do nível de consciência, gestantes e retorno para reavaliação da mesma lesão. Em crianças a evidência é escassa (razão de verossimilhança negativa 0,07; probabilidade de fratura pós-regra negativa 1,2%). Não substitui o julgamento clínico (intoxicação, déficit sensitivo no membro, outras lesões que distraem).",
+  "fonte": "Stiell IG et al. Ann Emerg Med 1992;21:384-90 (PMID 1554175; doi:10.1016/s0196-0644(05)82656-3); JAMA 1993;269:1127-32 (PMID 8433468; doi:10.1001/jama.269.9.1127); JAMA 1994;271:827-32 (PMID 8114236). Bachmann LM et al. BMJ 2003;326:417 (PMID 12595378; doi:10.1136/bmj.326.7386.417).",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/1554175/ (Stiell 1992, resumo)",
+   "https://pubmed.ncbi.nlm.nih.gov/8433468/ (Stiell 1993, resumo)",
+   "https://pubmed.ncbi.nlm.nih.gov/8114236/ (Stiell 1994, resumo)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC149439/ (Bachmann 2003, revisão sistemática)",
+   "PMC4475341 (Meena & Gangary, Arch Trauma Res 2015 — redação da regra com '6 cm distais da borda posterior')",
+   "PMC8477123 (Acta Biomed 2021 — redação da regra)"
+  ],
+  "nao_verificado": [
+   "Artigos de Stiell (1992, 1993, 1994) lidos só em resumo; a redação refinada ('6 cm distais da borda posterior ou ponta do maléolo'; '4 passos logo após o trauma e no pronto-socorro') foi lida em estudos de validação e revisão que a reproduzem, não no JAMA 1993.",
+   "Lista de exclusões dos estudos originais (habitualmente citada: < 18 anos, gestantes, lesão só de pele, encaminhados já com radiografia, mais de 10 dias de trauma, retorno para reavaliação) não lida no original.",
+   "Site oficial (theottawarules.ca / ohri.ca) inacessível; ressalvas sobre intoxicação e déficit sensitivo não foram lidas em fonte.",
+   "Divergência histórica: a regra original de 1992 incluía idade ≥ 55 anos para o tornozelo e o cuboide para o pé; nenhum dos dois consta da versão refinada reproduzida nas fontes lidas."
+  ]
+ },
+ {
+  "id": "ottawa_pe",
+  "nome": "Regras de Ottawa — pé (mediopé)",
+  "sigla": "Ottawa pé",
+  "grupo": "Trauma",
+  "quando": "Adulto com trauma fechado agudo de tornozelo/pé e dor na região do mediopé: decide se é preciso radiografia do pé.",
+  "modo": "regra",
+  "itens": [
+   {
+    "rot": "Dor à palpação óssea na base do 5º metatarso",
+    "tipo": "check",
+    "nivel": "rx"
+   },
+   {
+    "rot": "Dor à palpação óssea no navicular",
+    "tipo": "check",
+    "nivel": "rx"
+   },
+   {
+    "rot": "Incapaz de apoiar o peso e dar 4 passos logo após o trauma E no pronto-socorro",
+    "tipo": "check",
+    "nivel": "rx"
+   }
+  ],
+  "niveis": [
+   {
+    "nivel": "rx",
+    "curta": "radiografia do pé indicada",
+    "txt": "Dor na zona do mediopé com pelo menos um critério: solicitar radiografia do pé."
+   }
+  ],
+  "negativo": {
+   "curta": "radiografia do pé dispensável",
+   "txt": "Nenhum critério: fratura do mediopé muito improvável (sensibilidade 1,0 na validação da regra refinada, IC 95% 0,83–1,0; probabilidade de fratura com regra negativa 0%, IC 95% 0–0,4%)."
+  },
+  "obs": "Pré-requisito: dor na zona do mediopé. A regra não avalia antepé (dedos) nem retropé (calcâneo). Estudos originais em adultos. Excluídos nos estudos de validação: politrauma, rebaixamento do nível de consciência, gestantes e retorno para reavaliação da mesma lesão. Em crianças a evidência é escassa (razão de verossimilhança negativa 0,07; probabilidade de fratura pós-regra negativa 1,2%). Não substitui o julgamento clínico (intoxicação, déficit sensitivo no membro, outras lesões que distraem).",
+  "fonte": "Stiell IG et al. Ann Emerg Med 1992;21:384-90 (PMID 1554175); JAMA 1993;269:1127-32 (PMID 8433468; doi:10.1001/jama.269.9.1127); JAMA 1994;271:827-32 (PMID 8114236). Bachmann LM et al. BMJ 2003;326:417 (PMID 12595378).",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/1554175/ (Stiell 1992, resumo)",
+   "https://pubmed.ncbi.nlm.nih.gov/8433468/ (Stiell 1993, resumo)",
+   "https://pubmed.ncbi.nlm.nih.gov/8114236/ (Stiell 1994, resumo)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC149439/ (Bachmann 2003, revisão sistemática)",
+   "PMC4475341 (Meena & Gangary, Arch Trauma Res 2015 — redação da regra com '6 cm distais da borda posterior')",
+   "PMC8477123 (Acta Biomed 2021 — redação da regra)"
+  ],
+  "nao_verificado": [
+   "Artigos de Stiell (1992, 1993, 1994) lidos só em resumo; a redação refinada ('6 cm distais da borda posterior ou ponta do maléolo'; '4 passos logo após o trauma e no pronto-socorro') foi lida em estudos de validação e revisão que a reproduzem, não no JAMA 1993.",
+   "Lista de exclusões dos estudos originais (habitualmente citada: < 18 anos, gestantes, lesão só de pele, encaminhados já com radiografia, mais de 10 dias de trauma, retorno para reavaliação) não lida no original.",
+   "Site oficial (theottawarules.ca / ohri.ca) inacessível; ressalvas sobre intoxicação e déficit sensitivo não foram lidas em fonte.",
+   "Divergência histórica: a regra original de 1992 incluía idade ≥ 55 anos para o tornozelo e o cuboide para o pé; nenhum dos dois consta da versão refinada reproduzida nas fontes lidas.",
+   "A frase 'não avalia antepé nem retropé' é inferência a partir da definição de mediopé; não foi lida em fonte."
+  ]
+ },
+ {
+  "id": "ottawa_joelho",
+  "nome": "Regra de Ottawa — joelho",
+  "sigla": "Ottawa joelho",
+  "grupo": "Trauma",
+  "quando": "Adulto com trauma agudo de joelho: decide se é preciso radiografia de joelho.",
+  "modo": "regra",
+  "itens": [
+   {
+    "rot": "Idade ≥ 55 anos",
+    "tipo": "check",
+    "nivel": "rx"
+   },
+   {
+    "rot": "Dor à palpação da cabeça da fíbula",
+    "tipo": "check",
+    "nivel": "rx"
+   },
+   {
+    "rot": "Dor à palpação isolada da patela",
+    "tipo": "check",
+    "nivel": "rx",
+    "ajuda": "Sem dor em outro ponto ósseo do joelho."
+   },
+   {
+    "rot": "Incapaz de fletir o joelho a 90°",
+    "tipo": "check",
+    "nivel": "rx"
+   },
+   {
+    "rot": "Incapaz de apoiar o peso e dar 4 passos logo após o trauma E no pronto-socorro",
+    "tipo": "check",
+    "nivel": "rx",
+    "ajuda": "Conta como capaz se der os 4 passos, mesmo mancando."
+   }
+  ],
+  "niveis": [
+   {
+    "nivel": "rx",
+    "curta": "radiografia de joelho indicada",
+    "txt": "Pelo menos um critério presente: solicitar radiografia de joelho."
+   }
+  ],
+  "negativo": {
+   "curta": "radiografia de joelho dispensável",
+   "txt": "Nenhum critério: fratura muito improvável — na validação prospectiva, sensibilidade 1,0 (IC 95% 0,94–1,0) para 63 fraturas clinicamente importantes e probabilidade de fratura com regra negativa de 0% (IC 95% 0–0,4%)."
+  },
+  "obs": "Estudos de derivação e validação em adultos. Excluídos nos estudos de validação: encaminhados já com radiografia, trauma há mais de 7 dias, retorno para reavaliação da mesma lesão, lesão só de pele, politrauma, gestantes, paraplégicos e rebaixamento do nível de consciência. Redução potencial de 28% das radiografias.",
+  "fonte": "Stiell IG et al. Ann Emerg Med 1995;26:405-13 (PMID 7574120; doi:10.1016/s0196-0644(95)70106-0); JAMA 1996;275:611-5 (PMID 8594242).",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/7574120/ (Stiell 1995, resumo — traz os 5 critérios)",
+   "https://pubmed.ncbi.nlm.nih.gov/8594242/ (Stiell 1996, resumo)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC3523897 (Beutel BG et al. West J Emerg Med 2012;13:366-72 — critérios e exclusões dos estudos de validação)"
+  ],
+  "nao_verificado": [
+   "Texto integral de Stiell 1995/1996 não lido; as exclusões foram lidas em Beutel 2012, que declara ter usado as dos estudos de validação.",
+   "Uso em menores de 18 anos não validado nos estudos originais (a regra é citada como aplicável a adultos); estudos pediátricos posteriores não foram lidos."
+  ]
+ },
+ {
+  "id": "parkland",
+  "nome": "Reposição volêmica no grande queimado — Parkland e variantes",
+  "sigla": "Parkland",
+  "grupo": "Trauma",
+  "quando": "Queimadura de 2º e 3º graus extensa (adulto > 20% da SCQ; fluidos IV já a partir de > 10%): calcula o volume inicial de Ringer lactato das primeiras 24 h.",
+  "modo": "calc",
+  "itens": [
+   {
+    "rot": "Peso",
+    "tipo": "num",
+    "id": "peso",
+    "un": "kg"
+   },
+   {
+    "rot": "Superfície corporal queimada (só 2º e 3º graus)",
+    "tipo": "num",
+    "id": "scq",
+    "un": "%"
+   },
+   {
+    "rot": "Tempo desde a queimadura",
+    "tipo": "num",
+    "id": "horas",
+    "un": "h"
+   },
+   {
+    "rot": "Volume já infundido desde a queimadura",
+    "tipo": "num",
+    "id": "infundido",
+    "un": "mL"
+   },
+   {
+    "rot": "Coeficiente",
+    "tipo": "radio",
+    "id": "coef",
+    "opcoes": [
+     [
+      "Parkland clássica — 4 mL/kg/%SCQ",
+      4
+     ],
+     [
+      "Adulto, taxa inicial reduzida (ABA 2023; ATLS 10ª ed.) — 2 mL/kg/%SCQ",
+      2
+     ],
+     [
+      "Criança < 14 anos ou < 30 kg (ATLS 10ª ed.) — 3 mL/kg/%SCQ",
+      3
+     ],
+     [
+      "Queimadura elétrica (ATLS 10ª ed.) — 4 mL/kg/%SCQ",
+      4
+     ]
+    ]
+   }
+  ],
+  "formula": "Volume em 24 h (mL de Ringer lactato) = coeficiente (mL) × peso (kg) × SCQ (%). Metade nas primeiras 8 h CONTADAS A PARTIR DA HORA DA QUEIMADURA (não da chegada ao hospital); a outra metade nas 16 h seguintes. Taxa nas primeiras 8 h (mL/h) = (volume de 24 h ÷ 2 − volume já infundido) ÷ (8 − horas decorridas); taxa das 16 h seguintes = (volume de 24 h ÷ 2) ÷ 16. Exemplo (Parkland, 4 mL): 100 kg, 50% SCQ → 20.000 mL em 24 h; 10.000 mL nas primeiras 8 h e 10.000 mL nas 16 h seguintes.",
+  "obs": "A fórmula é só o ponto de partida: titular a infusão pela diurese horária — meta 0,5 mL/kg/h no adulto e 1 mL/kg/h na criança com menos de 30 kg. Na SCQ entram apenas queimaduras de espessura parcial (2º grau) e total (3º grau); as superficiais (1º grau, só eritema) NÃO contam. Adulto: regra dos nove; criança: tabela de Lund-Browder; a mão inteira do paciente ≈ 1%. Criança: acrescentar soro de manutenção com glicose, calculado à parte (risco de hipoglicemia). A American Burn Association (2023) recomenda iniciar com 2 mL/kg/%SCQ em adultos com ≥ 20% de SCQ, em vez de 4 mL, para reduzir sobrecarga e edema. Usar Ringer lactato (grandes volumes de SF causam acidose hiperclorêmica).",
+  "fonte": "Fórmula de Parkland (Baxter CR, Shires T, 1968). American Burn Association Clinical Practice Guidelines on Burn Shock Resuscitation (Cartotto R et al., 2023; PMID 38051821). ATLS — Advanced Trauma Life Support, 10ª ed., American College of Surgeons, 2018, cap. Thermal Injuries.",
+  "lido_em": [
+   "https://www.msdmanuals.com/professional/injuries-poisoning/burns/burns (Manual MSD: Parkland, metade em 8 h a partir da queimadura, metas de diurese, o que conta na SCQ)",
+   "https://www.aafp.org/afp/2025/0800/practice-guidelines-resuscitation-patients-burns (resumo AAFP da diretriz ABA: 2 mL/kg/%SCQ, diurese 0,5 mL/kg/h)",
+   "https://www.vumc.org/burn/sites/default/files/public_files/Protocols/Acute-Burn-Resuscitation-2025-07.pdf (protocolo Vanderbilt: 1º grau não entra no cálculo)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC6488519/ (Ete G et al. Chin J Traumatol 2019 — Parkland 4 mL/kg/%SCQ, metade em 8 h desde o acidente)"
+  ],
+  "nao_verificado": [
+   "ATLS 10ª edição NÃO foi lido (manual não disponível em fonte aberta legítima): os coeficientes atribuídos a ele — 2 mL/kg/%SCQ em adultos, 3 mL/kg/%SCQ em crianças < 14 anos ou < 30 kg, 4 mL/kg/%SCQ na queimadura elétrica — e as metas de diurese do ATLS (0,5 mL/kg/h adulto; 1 mL/kg/h criança < 30 kg) vêm do enunciado da tarefa e de resumos de busca, sem conferência no texto. Conferir no manual antes de publicar.",
+   "Artigo original de Baxter & Shires (1968) não lido.",
+   "Diretriz ABA lida apenas pelo resumo da AAFP (2025), não no J Burn Care Res.",
+   "Meta de diurese específica para queimadura elétrica com mioglobinúria não conferida em diretriz (um protocolo institucional lido usa 1–2 mL/kg/h até a urina clarear)."
+  ]
+ },
+ {
+  "id": "glasgow_pediatrico",
+  "nome": "Escala de coma de Glasgow pediátrica (lactente / pré-verbal)",
+  "sigla": "ECG pediátrica",
+  "grupo": "Trauma",
+  "quando": "Lactente ou criança pré-verbal (< 2 anos) com trauma craniano ou rebaixamento do nível de consciência: quantifica o nível de consciência.",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Abertura ocular",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "4 — Espontânea",
+      4
+     ],
+     [
+      "3 — Ao estímulo verbal",
+      3
+     ],
+     [
+      "2 — Somente à dor",
+      2
+     ],
+     [
+      "1 — Ausente",
+      1
+     ]
+    ]
+   },
+   {
+    "rot": "Resposta verbal",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "5 — Balbucia, emite sons (arrulha)",
+      5
+     ],
+     [
+      "4 — Choro irritado",
+      4
+     ],
+     [
+      "3 — Chora à dor",
+      3
+     ],
+     [
+      "2 — Geme à dor",
+      2
+     ],
+     [
+      "1 — Ausente",
+      1
+     ]
+    ]
+   },
+   {
+    "rot": "Resposta motora",
+    "tipo": "radio",
+    "opcoes": [
+     [
+      "6 — Movimentos espontâneos e intencionais",
+      6
+     ],
+     [
+      "5 — Retira ao toque",
+      5
+     ],
+     [
+      "4 — Retira à dor",
+      4
+     ],
+     [
+      "3 — Flexão anormal à dor (decorticação)",
+      3
+     ],
+     [
+      "2 — Extensão anormal à dor (descerebração)",
+      2
+     ],
+     [
+      "1 — Ausente",
+      1
+     ]
+    ]
+   }
+  ],
+  "interp": [
+   {
+    "min": 13,
+    "max": 15,
+    "curta": "13 a 15",
+    "txt": "Sem critério de gravidade pela nota da tabela-fonte. No trauma craniano com 14–15, aplicar a regra PECARN para decidir tomografia."
+   },
+   {
+    "min": 9,
+    "max": 12,
+    "curta": "≤ 12: sugere TCE grave",
+    "txt": "Escore ≤ 12 sugere traumatismo craniano grave (nota da tabela do Manual MSD)."
+   },
+   {
+    "min": 3,
+    "max": 8,
+    "curta": "≤ 8: via aérea",
+    "txt": "Escore ≤ 8 sugere possível necessidade de intubação e ventilação e de monitorização da pressão intracraniana."
+   }
+  ],
+  "obs": "No paciente intubado, inconsciente ou pré-verbal, a resposta motora é a parte mais importante e deve ser avaliada com cuidado. Para crianças que já falam, usar os descritores verbais do adulto (5 orientado; 4 confuso; 3 palavras inapropriadas; 2 sons incompreensíveis; 1 ausente) e motor 6 = obedece a comandos, 5 = localiza a dor. Existem várias versões pediátricas com redações ligeiramente diferentes.",
+  "fonte": "Tabela 'Modified Glasgow Coma Scale for Infants and Children', Manual MSD (versão para profissionais), adaptada de James H et al. 1985, Morray JP et al. Crit Care Med 1984;12:1018 e outros. Referências históricas: James HE. Pediatr Ann 1986;15:16-22 (PMID 3951884; doi:10.3928/0090-4481-19860101-05); Reilly PL et al. Childs Nerv Syst 1988;4:30-3 (PMID 3135935; doi:10.1007/BF00274080).",
+  "lido_em": [
+   "https://www.msdmanuals.com/professional/multimedia/table/modified-glasgow-coma-scale-for-infants-and-children",
+   "https://pubmed.ncbi.nlm.nih.gov/3135935/ (Reilly 1988, resumo)",
+   "/tmp/claude-0/s/424412603997/scratchpad/e2/dlB/pecarn/kupp.pdf (Kuppermann 2009: escala pediátrica de James aplicada a crianças de até 2 anos)"
+  ],
+  "nao_verificado": [
+   "Descritores NÃO lidos em ATLS, PALS, James 1986 (sem resumo no PubMed) nem Reilly 1988 (só o resumo): foram lidos na tabela do Manual MSD, que os adapta de James e de Morray.",
+   "Classificação habitual 13–15 leve / 9–12 moderado / ≤ 8 grave não lida em fonte; a tabela lida diz apenas '≤ 12 sugere TCE grave' e '≤ 8 possível intubação'.",
+   "Tradução dos descritores ('coos and babbles' = balbucia/arrulha) é do compilador; não foi conferida com versão brasileira oficial (SBP/ATLS em português)."
+  ]
+ },
+ {
+  "id": "pecarn_menor2",
+  "nome": "PECARN — TCE leve em menores de 2 anos",
+  "sigla": "PECARN < 2 a",
+  "grupo": "Trauma",
+  "quando": "Criança com menos de 2 anos, até 24 h após trauma craniano fechado, com Glasgow 14–15: decide entre tomografia de crânio, observação ou alta sem imagem.",
+  "modo": "regra",
+  "itens": [
+   {
+    "rot": "Glasgow 14",
+    "tipo": "check",
+    "nivel": "alto"
+   },
+   {
+    "rot": "Outros sinais de alteração do estado mental",
+    "tipo": "check",
+    "nivel": "alto",
+    "ajuda": "Agitação, sonolência, perguntas repetitivas ou resposta lenta à comunicação verbal."
+   },
+   {
+    "rot": "Fratura de crânio palpável",
+    "tipo": "check",
+    "nivel": "alto",
+    "ajuda": "Inclui exame duvidoso por edema ou deformidade do couro cabeludo."
+   },
+   {
+    "rot": "Hematoma de couro cabeludo occipital, parietal ou temporal",
+    "tipo": "check",
+    "nivel": "intermediario",
+    "ajuda": "Hematoma frontal isolado não pontua."
+   },
+   {
+    "rot": "Perda de consciência por 5 segundos ou mais",
+    "tipo": "check",
+    "nivel": "intermediario"
+   },
+   {
+    "rot": "Mecanismo grave de trauma",
+    "tipo": "check",
+    "nivel": "intermediario",
+    "ajuda": "Mecanismo grave: acidente automobilístico com ejeção, morte de outro ocupante ou capotamento; pedestre ou ciclista sem capacete atingido por veículo motorizado; queda de mais de 0,9 m; ou cabeça atingida por objeto de alto impacto."
+   },
+   {
+    "rot": "Não está agindo normalmente, segundo os pais",
+    "tipo": "check",
+    "nivel": "intermediario"
+   }
+  ],
+  "niveis": [
+   {
+    "nivel": "alto",
+    "curta": "TC de crânio recomendada",
+    "txt": "Risco de lesão intracraniana clinicamente importante de 4,4% (13,9% das crianças ficam neste ramo)."
+   },
+   {
+    "nivel": "intermediario",
+    "curta": "Observação × TC",
+    "txt": "Risco de 0,9% (32,6% das crianças). Decidir entre observar no pronto-socorro ou fazer TC conforme: experiência do médico; achados múltiplos × isolados; piora dos sinais ou sintomas durante a observação; idade menor que 3 meses; preferência dos pais."
+   }
+  ],
+  "negativo": {
+   "curta": "TC não recomendada",
+   "txt": "Risco < 0,02% (53,5% das crianças), em geral menor que o risco de câncer induzido pela TC. Na validação: valor preditivo negativo 100% (IC 95% 99,7–100) e sensibilidade 100% (86,3–100)."
+  },
+  "obs": "Aplicar só a crianças com Glasgow 14–15 atendidas até 24 h após o trauma. Não se aplica a: mecanismo trivial (queda da própria altura ou choque contra objeto parado) sem sinais além de escoriação/laceração do couro cabeludo; trauma penetrante; tumor cerebral conhecido; doença neurológica prévia que dificulte a avaliação; derivação ventricular; distúrbio de coagulação; Glasgow < 14 (nesse caso o risco de lesão na TC passa de 20% e a TC é indicada). Desfecho (lesão clinicamente importante): morte por TCE, neurocirurgia, intubação por mais de 24 h ou internação por 2 noites ou mais. Achados ISOLADOS do ramo intermediário (perda de consciência, cefaleia ou vômito isolados; alguns hematomas isolados em maiores de 3 meses) têm risco bem abaixo de 1%.",
+  "fonte": "Kuppermann N et al. (PECARN). Lancet 2009;374:1160-70; PMID 19758692; doi:10.1016/S0140-6736(09)61558-0.",
+  "lido_em": [
+   "https://pecarn.org/studyDatasets/documents/Kuppermann_2009_The-Lancet_000.pdf (artigo original, texto integral: Figura 3, Tabela 1, Métodos)",
+   "https://pubmed.ncbi.nlm.nih.gov/19758692/ (resumo)"
+  ],
+  "nao_verificado": [
+   "Tempo de observação sugerido (habitualmente 4–6 h) não consta do artigo original e não foi lido em diretriz."
+  ]
+ },
+ {
+  "id": "pecarn_2oumais",
+  "nome": "PECARN — TCE leve em crianças de 2 anos ou mais",
+  "sigla": "PECARN ≥ 2 a",
+  "grupo": "Trauma",
+  "quando": "Criança ou adolescente de 2 a 17 anos, até 24 h após trauma craniano fechado, com Glasgow 14–15: decide entre tomografia de crânio, observação ou alta sem imagem.",
+  "modo": "regra",
+  "itens": [
+   {
+    "rot": "Glasgow 14",
+    "tipo": "check",
+    "nivel": "alto"
+   },
+   {
+    "rot": "Outros sinais de alteração do estado mental",
+    "tipo": "check",
+    "nivel": "alto",
+    "ajuda": "Agitação, sonolência, perguntas repetitivas ou resposta lenta à comunicação verbal."
+   },
+   {
+    "rot": "Sinais de fratura de base de crânio",
+    "tipo": "check",
+    "nivel": "alto",
+    "ajuda": "Equimose retroauricular (Battle), equimose periorbitária (guaxinim), hemotímpano, otorreia ou rinorreia de líquor."
+   },
+   {
+    "rot": "História de perda de consciência",
+    "tipo": "check",
+    "nivel": "intermediario"
+   },
+   {
+    "rot": "História de vômitos",
+    "tipo": "check",
+    "nivel": "intermediario"
+   },
+   {
+    "rot": "Mecanismo grave de trauma",
+    "tipo": "check",
+    "nivel": "intermediario",
+    "ajuda": "Mecanismo grave: acidente automobilístico com ejeção, morte de outro ocupante ou capotamento; pedestre ou ciclista sem capacete atingido por veículo motorizado; queda de mais de 1,5 m; ou cabeça atingida por objeto de alto impacto."
+   },
+   {
+    "rot": "Cefaleia intensa",
+    "tipo": "check",
+    "nivel": "intermediario"
+   }
+  ],
+  "niveis": [
+   {
+    "nivel": "alto",
+    "curta": "TC de crânio recomendada",
+    "txt": "Risco de lesão intracraniana clinicamente importante de 4,3% (14,0% das crianças ficam neste ramo)."
+   },
+   {
+    "nivel": "intermediario",
+    "curta": "Observação × TC",
+    "txt": "Risco de 0,9% (27,7% das crianças). Decidir entre observar no pronto-socorro ou fazer TC conforme: experiência do médico; achados múltiplos × isolados; piora dos sinais ou sintomas durante a observação; preferência dos pais."
+   }
+  ],
+  "negativo": {
+   "curta": "TC não recomendada",
+   "txt": "Risco < 0,05% (58,3% das crianças), em geral menor que o risco de câncer induzido pela TC. Na validação: valor preditivo negativo 99,95% (IC 95% 99,81–99,99) e sensibilidade 96,8% (89,0–99,6)."
+  },
+  "obs": "Aplicar só a crianças com Glasgow 14–15 atendidas até 24 h após o trauma. Não se aplica a: mecanismo trivial (queda da própria altura ou choque contra objeto parado) sem sinais além de escoriação/laceração do couro cabeludo; trauma penetrante; tumor cerebral conhecido; doença neurológica prévia que dificulte a avaliação; derivação ventricular; distúrbio de coagulação; Glasgow < 14 (nesse caso o risco de lesão na TC passa de 20% e a TC é indicada). Desfecho (lesão clinicamente importante): morte por TCE, neurocirurgia, intubação por mais de 24 h ou internação por 2 noites ou mais. Achados ISOLADOS do ramo intermediário (perda de consciência, cefaleia ou vômito isolados; alguns hematomas isolados em maiores de 3 meses) têm risco bem abaixo de 1%.",
+  "fonte": "Kuppermann N et al. (PECARN). Lancet 2009;374:1160-70; PMID 19758692; doi:10.1016/S0140-6736(09)61558-0.",
+  "lido_em": [
+   "https://pecarn.org/studyDatasets/documents/Kuppermann_2009_The-Lancet_000.pdf (artigo original, texto integral: Figura 3, Tabela 1, Métodos)",
+   "https://pubmed.ncbi.nlm.nih.gov/19758692/ (resumo)"
+  ],
+  "nao_verificado": [
+   "Tempo de observação sugerido (habitualmente 4–6 h) não consta do artigo original e não foi lido em diretriz."
+  ]
+ },
+ {
+  "id": "ciwa_ar",
+  "nome": "CIWA-Ar — abstinência alcoólica",
+  "sigla": "CIWA-Ar",
+  "grupo": "Álcool e drogas",
+  "quando": "Paciente com síndrome de abstinência alcoólica já diagnosticada e capaz de responder: quantifica a gravidade e guia a medicação (esquema guiado por sintomas).",
+  "modo": "soma",
+  "itens": [
+   {
+    "rot": "Náuseas e vômitos",
+    "tipo": "radio",
+    "ajuda": "Perguntar: 'Sente enjoo? Vomitou?' e observar.",
+    "opcoes": [
+     [
+      "0 — sem náusea nem vômito",
+      0
+     ],
+     [
+      "1 — náusea leve, sem vômito",
+      1
+     ],
+     [
+      "2 — entre 1 e 4",
+      2
+     ],
+     [
+      "3 — entre 1 e 4",
+      3
+     ],
+     [
+      "4 — náusea intermitente com ânsia de vômito",
+      4
+     ],
+     [
+      "5 — entre 4 e 7",
+      5
+     ],
+     [
+      "6 — entre 4 e 7",
+      6
+     ],
+     [
+      "7 — náusea constante, ânsias frequentes e vômitos",
+      7
+     ]
+    ]
+   },
+   {
+    "rot": "Tremor",
+    "tipo": "radio",
+    "ajuda": "Braços estendidos e dedos afastados.",
+    "opcoes": [
+     [
+      "0 — sem tremor",
+      0
+     ],
+     [
+      "1 — não visível, mas sentido ao tocar a ponta dos dedos",
+      1
+     ],
+     [
+      "2 — entre 1 e 4",
+      2
+     ],
+     [
+      "3 — entre 1 e 4",
+      3
+     ],
+     [
+      "4 — moderado, com os braços estendidos",
+      4
+     ],
+     [
+      "5 — entre 4 e 7",
+      5
+     ],
+     [
+      "6 — entre 4 e 7",
+      6
+     ],
+     [
+      "7 — intenso, mesmo sem estender os braços",
+      7
+     ]
+    ]
+   },
+   {
+    "rot": "Sudorese paroxística",
+    "tipo": "radio",
+    "ajuda": "Observação.",
+    "opcoes": [
+     [
+      "0 — sem suor visível",
+      0
+     ],
+     [
+      "1 — suor quase imperceptível, palmas úmidas",
+      1
+     ],
+     [
+      "2 — entre 1 e 4",
+      2
+     ],
+     [
+      "3 — entre 1 e 4",
+      3
+     ],
+     [
+      "4 — gotas de suor evidentes na testa",
+      4
+     ],
+     [
+      "5 — entre 4 e 7",
+      5
+     ],
+     [
+      "6 — entre 4 e 7",
+      6
+     ],
+     [
+      "7 — sudorese profusa (encharcado)",
+      7
+     ]
+    ]
+   },
+   {
+    "rot": "Ansiedade",
+    "tipo": "radio",
+    "ajuda": "Perguntar: 'Está nervoso?' e observar.",
+    "opcoes": [
+     [
+      "0 — sem ansiedade, tranquilo",
+      0
+     ],
+     [
+      "1 — levemente ansioso",
+      1
+     ],
+     [
+      "2 — entre 1 e 4",
+      2
+     ],
+     [
+      "3 — entre 1 e 4",
+      3
+     ],
+     [
+      "4 — moderadamente ansioso, ou na defensiva (ansiedade inferida)",
+      4
+     ],
+     [
+      "5 — entre 4 e 7",
+      5
+     ],
+     [
+      "6 — entre 4 e 7",
+      6
+     ],
+     [
+      "7 — equivalente a pânico agudo, como no delirium grave ou em reação esquizofrênica aguda",
+      7
+     ]
+    ]
+   },
+   {
+    "rot": "Agitação",
+    "tipo": "radio",
+    "ajuda": "Observação.",
+    "opcoes": [
+     [
+      "0 — atividade normal",
+      0
+     ],
+     [
+      "1 — atividade um pouco acima do normal",
+      1
+     ],
+     [
+      "2 — entre 1 e 4",
+      2
+     ],
+     [
+      "3 — entre 1 e 4",
+      3
+     ],
+     [
+      "4 — moderadamente inquieto",
+      4
+     ],
+     [
+      "5 — entre 4 e 7",
+      5
+     ],
+     [
+      "6 — entre 4 e 7",
+      6
+     ],
+     [
+      "7 — anda de um lado para outro durante quase toda a entrevista ou se debate o tempo todo",
+      7
+     ]
+    ]
+   },
+   {
+    "rot": "Distúrbios táteis",
+    "tipo": "radio",
+    "ajuda": "Perguntar por coceira, formigamento, queimação, dormência ou sensação de insetos andando sobre ou sob a pele.",
+    "opcoes": [
+     [
+      "0 — nenhum",
+      0
+     ],
+     [
+      "1 — coceira, formigamento, queimação ou dormência muito leves",
+      1
+     ],
+     [
+      "2 — coceira, formigamento, queimação ou dormência leves",
+      2
+     ],
+     [
+      "3 — coceira, formigamento, queimação ou dormência moderados",
+      3
+     ],
+     [
+      "4 — alucinações moderadamente graves",
+      4
+     ],
+     [
+      "5 — alucinações graves",
+      5
+     ],
+     [
+      "6 — alucinações extremamente graves",
+      6
+     ],
+     [
+      "7 — alucinações contínuas",
+      7
+     ]
+    ]
+   },
+   {
+    "rot": "Distúrbios auditivos",
+    "tipo": "radio",
+    "ajuda": "Perguntar: 'Os sons parecem mais altos ou ásperos? Assustam? Ouve algo que o perturba ou que sabe não existir?'",
+    "opcoes": [
+     [
+      "0 — ausentes",
+      0
+     ],
+     [
+      "1 — sons muito levemente ásperos ou assustadores",
+      1
+     ],
+     [
+      "2 — sons levemente ásperos ou assustadores",
+      2
+     ],
+     [
+      "3 — sons moderadamente ásperos ou assustadores",
+      3
+     ],
+     [
+      "4 — alucinações moderadamente graves",
+      4
+     ],
+     [
+      "5 — alucinações graves",
+      5
+     ],
+     [
+      "6 — alucinações extremamente graves",
+      6
+     ],
+     [
+      "7 — alucinações contínuas",
+      7
+     ]
+    ]
+   },
+   {
+    "rot": "Distúrbios visuais",
+    "tipo": "radio",
+    "ajuda": "Perguntar: 'A luz parece forte demais? A cor está diferente? Incomoda os olhos? Vê algo que o perturba ou que sabe não existir?'",
+    "opcoes": [
+     [
+      "0 — ausentes",
+      0
+     ],
+     [
+      "1 — sensibilidade à luz muito leve",
+      1
+     ],
+     [
+      "2 — sensibilidade à luz leve",
+      2
+     ],
+     [
+      "3 — sensibilidade à luz moderada",
+      3
+     ],
+     [
+      "4 — alucinações moderadamente graves",
+      4
+     ],
+     [
+      "5 — alucinações graves",
+      5
+     ],
+     [
+      "6 — alucinações extremamente graves",
+      6
+     ],
+     [
+      "7 — alucinações contínuas",
+      7
+     ]
+    ]
+   },
+   {
+    "rot": "Cefaleia ou sensação de cabeça cheia",
+    "tipo": "radio",
+    "ajuda": "Perguntar: 'Sente a cabeça diferente? Como uma faixa apertando?' Não pontuar tontura.",
+    "opcoes": [
+     [
+      "0 — ausente",
+      0
+     ],
+     [
+      "1 — muito leve",
+      1
+     ],
+     [
+      "2 — leve",
+      2
+     ],
+     [
+      "3 — moderada",
+      3
+     ],
+     [
+      "4 — moderadamente intensa",
+      4
+     ],
+     [
+      "5 — intensa",
+      5
+     ],
+     [
+      "6 — muito intensa",
+      6
+     ],
+     [
+      "7 — extremamente intensa",
+      7
+     ]
+    ]
+   },
+   {
+    "rot": "Orientação e turvação do sensório",
+    "tipo": "radio",
+    "ajuda": "Perguntar: 'Que dia é hoje? Onde você está? Quem sou eu?'",
+    "opcoes": [
+     [
+      "0 — orientado e faz somas seriadas",
+      0
+     ],
+     [
+      "1 — não faz somas seriadas ou tem dúvida sobre a data",
+      1
+     ],
+     [
+      "2 — erra a data em até 2 dias",
+      2
+     ],
+     [
+      "3 — erra a data em mais de 2 dias",
+      3
+     ],
+     [
+      "4 — desorientado quanto ao lugar e/ou à pessoa",
+      4
+     ]
+    ]
+   }
+  ],
+  "interp": [
+   {
+    "min": 0,
+    "max": 9,
+    "curta": "abstinência leve",
+    "txt": "Leve (ASAM 2020: < 10; revisão NIAAA 1998: ≤ 8). Em geral não precisa de medicação adicional (nota da própria escala); suporte, ambiente calmo e reavaliação — p. ex., a cada 4–8 h até manter escore < 8–10 por 24 h. Se houver risco de piora, pode-se medicar."
+   },
+   {
+    "min": 10,
+    "max": 18,
+    "curta": "abstinência moderada",
+    "txt": "Moderada (ASAM 2020: 10–18): tratar com medicação; benzodiazepínico é a primeira linha. No esquema guiado por sintomas, medicar quando o escore for ≥ 8–10 e reavaliar a cada hora. Escore ≥ 15 já indica risco aumentado de confusão e convulsões (NIAAA 1998)."
+   },
+   {
+    "min": 19,
+    "max": 67,
+    "curta": "abstinência grave",
+    "txt": "Grave (ASAM 2020: ≥ 19; os autores da escala sugeriam > 20): benzodiazepínico (primeira linha) e ambiente com monitorização. Convulsão, alucinação de início recente ou sinais de delirium = abstinência complicada, qualquer que seja o escore."
+   }
+  ],
+  "obs": "Total de 0 a 67 (nove itens de 0–7 e orientação de 0–4); leva cerca de 5 minutos; domínio público. A escala não faz o diagnóstico de abstinência e depende de o paciente conseguir responder. Segundo a ASAM, a CIWA-Ar em si não define faixas de gravidade: os cortes variam entre fontes (leve ≤ 8 a < 10; grave ≥ 15 a > 20). Nas opções 2, 3, 5 e 6 dos cinco primeiros itens o instrumento original não traz descritor (valores intermediários).",
+  "fonte": "Sullivan JT et al. Br J Addict 1989;84:1353-7; PMID 2597811; doi:10.1111/j.1360-0443.1989.tb00737.x. Faixas: The ASAM Clinical Practice Guideline on Alcohol Withdrawal Management, 2020 (Tabela 1); Saitz R. Introduction to alcohol withdrawal. Alcohol Health Res World 1998;22:5-12; PMID 15706727.",
+  "lido_em": [
+   "https://pubmed.ncbi.nlm.nih.gov/2597811/ (resumo)",
+   "https://umem.org/files/uploads/1104212257_CIWA-Ar.pdf (reprodução do instrumento, com os descritores e a nota '< 10')",
+   "https://www.asam.org/docs/default-source/quality-science/the_asam_clinical_practice_guideline_on_alcohol-1.pdf (Tabela 1 e recomendações IV.16, IV.17, V.17)",
+   "PMC6761824 (Saitz 1998, texto integral)"
+  ],
+  "nao_verificado": [
+   "Artigo original de Sullivan 1989 não lido em texto integral (só o resumo); os descritores foram lidos em reprodução do instrumento que cita o artigo.",
+   "Consenso brasileiro sobre síndrome de abstinência do álcool (Laranjeira et al., Rev Bras Psiquiatr 2000) inacessível (SciELO bloqueou o acesso): faixas e tradução oficial em português não conferidas — a tradução dos descritores é do compilador.",
+   "Doses e esquemas de benzodiazepínico não foram extraídos."
+  ]
+ }
+]
