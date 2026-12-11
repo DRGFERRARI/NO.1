@@ -8,15 +8,35 @@
 <meta name="theme-color" content="#18212a">
 <meta name="robots" content="noindex">
 <title>Doses — Pronto-Socorro</title>
+<script>
+/* Tema: o escolhido neste navegador ou, sem escolha, o do computador. Fica antes do estilo para a página já abrir certa. */
+(function () {
+  var t = null;
+  try { t = window.localStorage.getItem("tema"); } catch (e) {}
+  if (t !== "claro" && t !== "escuro") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+  document.documentElement.setAttribute("data-tema", t);
+})();
+</script>
 <style>
-  /* Tema escuro único. A cor de destaque muda com o modo: Adulto azul, Pediatria verde-água. */
+  /* Dois temas, escuro e claro. A cor de destaque muda com o modo: Adulto azul, Pediatria verde-água. */
   :root {
     --bg: #0e1318; --card: #18212a; --card-2: #1f2a35; --text: #e7edf3; --muted: #97a6b5;
     --line: #27323e; --accent: #6db3ff; --accent-soft: #1a3048; --on-accent: #08131d;
     --warn-bg: #3d3210; --warn-text: #ffdf8a; --danger-bg: #4a1c1c; --danger-text: #ffb3b3;
+    --hover-line: #3a4857; --ph: #6f7f8f; --cuid: #b9c5d1; --sombra: 0 1px 2px rgba(0, 0, 0, .35); --veu: rgba(0, 0, 0, .6);
+    --vo-bg: #143524; --vo: #8fe0ac; --im-bg: #3d2c12; --im: #ffc47a; --iv-bg: #3a1f3f; --iv: #e3a8ef;
     --hh: 110px; color-scheme: dark;
   }
   body.ped { --accent: #5fd4c4; --accent-soft: #15322f; }
+  html[data-tema="claro"] {
+    --bg: #f1f4f8; --card: #ffffff; --card-2: #eef2f6; --text: #14202b; --muted: #55636f;
+    --line: #d5dde6; --accent: #0b5cab; --accent-soft: #e3eefb; --on-accent: #ffffff;
+    --warn-bg: #fff4d6; --warn-text: #6b4a00; --danger-bg: #fde5e5; --danger-text: #8f1717;
+    --hover-line: #aebccb; --ph: #6b7885; --cuid: #33414e; --sombra: 0 1px 2px rgba(16, 24, 40, .08); --veu: rgba(16, 24, 40, .45);
+    --vo-bg: #e2f4e8; --vo: #1c6b3a; --im-bg: #fdebd3; --im: #8a4b00; --iv-bg: #f3e6f7; --iv: #7a2a8f;
+    color-scheme: light;
+  }
+  html[data-tema="claro"] body.ped { --accent: #0a7a70; --accent-soft: #dcf2ef; }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
@@ -40,13 +60,15 @@
   .modo .btn:first-child { border-radius: 10px 0 0 10px; }
   .modo .btn:last-child { border-radius: 0 10px 10px 0; }
   .modo .btn + .btn { border-left: 0; }
+  .extras { display: flex; order: 2; margin: 3px 0 3px 6px; }
+  .extras .btn { margin: 0 0 0 6px; padding: 6px 10px; white-space: nowrap; }
   .inputs { display: flex; flex-wrap: wrap; order: 3; flex: 1 1 100%; margin: 3px -4px 0; }
   .field {
     display: flex; align-items: center; flex: 1 1 120px; min-width: 0; margin: 3px 4px;
     background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 4px 0 10px;
     transition: border-color .15s ease, box-shadow .15s ease;
   }
-  .field:hover { border-color: #3a4857; }
+  .field:hover { border-color: var(--hover-line); }
   .field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
   .field label { font-size: 12.5px; color: var(--muted); margin: 0 4px 0 0; white-space: nowrap; }
   .field.busca { flex-basis: 100%; }
@@ -63,9 +85,9 @@
   }
   select { cursor: pointer; }
   option { background: var(--card); color: var(--text); }
-  input:hover, select:hover, textarea:hover { border-color: #3a4857; }
+  input:hover, select:hover, textarea:hover { border-color: var(--hover-line); }
   input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-  input::placeholder, textarea::placeholder { color: #6f7f8f; }
+  input::placeholder, textarea::placeholder { color: var(--ph); }
   #peso { font-size: 17px; font-weight: 700; }
   #idadeUn { width: auto; flex: 0 0 auto; }
   /* Filtros: no Adulto, um seletor de grupo (pronto-socorro geral ou emergência) e as classes do grupo. */
@@ -85,7 +107,7 @@
     border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; margin-right: 6px;
     transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .1s ease;
   }
-  .chip:hover { background: var(--card-2); border-color: #3a4857; }
+  .chip:hover { background: var(--card-2); border-color: var(--hover-line); }
   .chip:active { transform: scale(.97); }
   .chip:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -115,15 +137,15 @@
   .alert.warn { background: var(--warn-bg); color: var(--warn-text); }
   .alert.danger { background: var(--danger-bg); color: var(--danger-text); }
   h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 2px 8px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--sombra); }
   .card h3 { margin: 0 0 6px; font-size: 16px; }
   .via {
     display: inline-block; font-size: 11px; font-weight: 700; background: var(--accent-soft);
     color: var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: 2px; white-space: nowrap;
   }
-  .via.vo { background: #143524; color: #8fe0ac; }
-  .via.im { background: #3d2c12; color: #ffc47a; }
-  .via.iv { background: #3a1f3f; color: #e3a8ef; }
+  .via.vo { background: var(--vo-bg); color: var(--vo); }
+  .via.im { background: var(--im-bg); color: var(--im); }
+  .via.iv { background: var(--iv-bg); color: var(--iv); }
   .card select { margin: 2px 0 6px; padding: 7px 8px; font-size: 14px; }
   .apres { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
   .res { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
@@ -164,7 +186,6 @@
   .card .btn.abrecat { display: inline-block; margin: 8px 8px 0 0; }
   ul.ref .btn { font-size: 12px; padding: 3px 8px; margin: 4px 0 0; display: block; }
   footer { font-size: 12px; color: var(--muted); margin-top: 22px; }
-  #impressao { display: none; }
 
   /* Lista de medicamentos (esquerda) e detalhe do item escolhido (direita). */
   #rol { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
@@ -201,7 +222,7 @@
   .bloco select { margin: 0 0 6px; }
   .bloco .nota { font-size: 13px; color: var(--muted); }
   .cuid { margin-top: 12px; background: var(--card-2); border-radius: 12px; padding: 12px 14px; }
-  .cuid .obs { margin-top: 0; font-size: 13.5px; line-height: 1.5; color: #b9c5d1; }
+  .cuid .obs { margin-top: 0; font-size: 13.5px; line-height: 1.5; color: var(--cuid); }
 
   /* Receita: no celular é uma folha que sobe; no computador é um painel lateral fixo. */
   #barra {
@@ -212,7 +233,7 @@
   #barra .btn { width: 100%; padding: 12px; font-size: 16px; }
   body.temrx #barra { display: block; }
   body.temrx .layout { padding-bottom: 100px; }
-  #painel { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(0,0,0,.6); display: none; }
+  #painel { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--veu); display: none; }
   #painel.aberto { display: flex; align-items: flex-end; justify-content: center; }
   #painel .folha {
     background: var(--card); width: 100%; max-height: 92vh; display: flex; flex-direction: column;
@@ -223,13 +244,25 @@
   #rxTexto { font: 14px/1.45 Menlo, Consolas, monospace; flex: 1 1 auto; min-height: 42vh; resize: none; }
   #painel .acoes { display: flex; margin: 6px -4px 0; flex-wrap: wrap; }
   #painel .acoes .btn { flex: 1 1 auto; margin: 4px; }
+  /* Partes da receita: o título aparece só na tela; o texto copiado não leva aviso. */
+  .rxTit { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 4px; }
+  .rxTit:empty { display: none; }
+  .rxParte { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
+  .rxParte textarea { font: 14px/1.45 Menlo, Consolas, monospace; resize: vertical; }
+  .rxParte .btn { margin-top: 6px; width: 100%; }
+  #painel.multi #rxTexto { flex: 0 0 auto; min-height: 0; height: auto; resize: vertical; }
 
   @media (min-width: 980px) {
     .topo { flex-wrap: nowrap; }
-    .filtros { flex-wrap: nowrap; }
-    .chips { flex: 1 1 auto; }
+    /* No computador as classes quebram em linhas, sem rolagem lateral; o seletor de grupo fica à esquerda da primeira linha. */
+    .filtros { display: block; }
+    .filtros::after { content: ""; display: block; clear: both; }
+    #grupos { float: left; margin: 5px 10px 0 0; }
+    .chips { display: block; overflow: visible; padding: 5px 0 0; }
+    .chip { display: inline-block; margin: 0 5px 5px 0; padding: 3px 10px; font-size: 12.5px; }
     .inputs { flex-wrap: nowrap; order: 2; flex: 1 1 auto; margin: 0 10px; }
     .modo { order: 3; margin: 0; }
+    .extras { order: 4; margin: 0 0 0 4px; }
     .field { flex: 0 0 132px; margin: 0 4px; }
     #campoIdade { flex: 0 0 176px; }
     .field.busca { flex: 1 1 auto; }
@@ -245,17 +278,12 @@
     }
     #painel .folha {
       border: 1px solid var(--line); border-radius: 12px; padding: 14px;
-      max-height: calc(100vh - var(--hh) - 24px); box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+      max-height: calc(100vh - var(--hh) - 24px); box-shadow: var(--sombra); overflow-y: auto;
     }
     #rxTexto { min-height: 0; height: calc(100vh - var(--hh) - 196px); }
     #fecharRx { display: none; }
   }
   @media (min-width: 1280px) { h1 small { display: inline; } }
-  @media print {
-    body > * { display: none !important; }
-    body > #impressao { display: block !important; white-space: pre-wrap; font: 12pt/1.5 Georgia, serif; color: #000; margin: 2cm; }
-    body { background: #fff; }
-  }
 </style>
 </head>
 <body class="ped">
@@ -267,6 +295,10 @@
         <button class="btn on" id="modoPed" type="button">Pediatria</button>
         <button class="btn" id="modoAdu" type="button">Adulto</button>
         <button class="btn" id="modoFicha" type="button">Ficha</button>
+      </div>
+      <div class="extras">
+        <button class="btn" id="novoPac" type="button" title="Limpa peso, idade, busca, receita e ficha">Novo paciente</button>
+        <button class="btn" id="tema" type="button"></button>
       </div>
       <div class="inputs">
       <div class="field">
@@ -309,18 +341,18 @@
     <div class="folha">
       <h2 id="painelTitulo">Receita</h2>
       <p id="rxInfo"></p>
-      <textarea id="rxTexto" spellcheck="false" placeholder="Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir."></textarea>
+      <div class="rxTit" id="rxTit0"></div>
+      <textarea id="rxTexto" spellcheck="false" placeholder="Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar."></textarea>
       <div class="acoes">
         <button class="btn solid" id="copiarRx" type="button">Copiar</button>
-        <button class="btn" id="imprimirRx" type="button">Imprimir</button>
         <button class="btn" id="limparRx" type="button">Limpar</button>
         <button class="btn" id="fecharRx" type="button">Fechar</button>
       </div>
+      <div id="rxExtras"></div>
     </div>
   </aside>
 </div>
 <div id="barra"><button class="btn solid" id="abrirRx" type="button">Ver receita</button></div>
-<pre id="impressao"></pre>
 
 <script>
 "use strict";
@@ -2697,12 +2729,9 @@ const RX_ADULTO = {
   "Prednisona|0": { nome: "Prednisona 20 mg, comprimido", txt: "Tomar 2 comprimidos (40 mg) por via oral 1 vez ao dia por 5 dias." },
   "Prednisona|1": { nome: "Prednisona 5 mg, comprimido", txt: "Tomar 8 comprimidos (40 mg) por via oral 1 vez ao dia por 5 dias." },
 };
-/* Receituários próprios (RDC 471/2021 e Portaria 344/1998, com a RDC 1.000/2025): cada um sai em bloco separado na receita. */
-const CTRL_ROT = {
-  atm: null,   // antibióticos: bloco separado, sem cabeçalho (o receituário do hospital já sai em duas vias)
-  c1: "RECEITA DE CONTROLE ESPECIAL — 2 VIAS (1ª VIA RETIDA NA FARMÁCIA), COM CPF DO PACIENTE — VÁLIDA POR 30 DIAS",
-  b1: "NOTIFICAÇÃO DE RECEITA B (AZUL) — PREENCHER A NOTIFICAÇÃO NUMERADA, 1 MEDICAMENTO POR NOTIFICAÇÃO — VÁLIDA POR 30 DIAS",
-};
+/* Receituários próprios (RDC 471/2021 e Portaria 344/1998). Antimicrobianos vão junto dos comuns (RDC 471, art. 8º);
+   controle especial e benzodiazepínicos saem em partes separadas. O título é só para a tela: o texto copiado não leva aviso. */
+const CTRL_ROT = { atm: null, c1: "Controle especial", b1: "Notificação B" };
 ADULTO.forEach(m => {
   if (PS_ADULTO[m.nome]) m.ps = PS_ADULTO[m.nome];
   if (PS_INF[m.nome] && m.inf) m.inf.ps = PS_INF[m.nome];
@@ -2947,7 +2976,6 @@ function itemReceita(m, w, i) {
 }
 
 const selecionados = {};   // nome -> true
-let rxTemAtm = false;      // a última receita gerada tem antibiótico (bloco separado)?
 const opSel = {};          // chave do medicamento -> índice da opção de receita escolhida
 
 /* No adulto, a receita é marcada por apresentação: assim a ampola usada na unidade e o comprimido da alta convivem. */
@@ -2955,16 +2983,17 @@ function chaveRx(m0, k) { return chave(m0) + (modoApp !== "ped" && m0.aps ? "|" 
 /* Instrução da receita do item (já fundido por `efetivo`): opção escolhida, texto fixo ou função do peso. */
 function instrucaoRx(m, ch) { const rx = m.rx; return rx.opc ? (rx.opc[opSel[ch] || 0] || rx.opc[0])[1] : rx.txt; }
 
-function gerarReceita(w, i) {
-  const ordem = ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"], grupos = {}, especiais = {};
-  ordem.forEach(g => { grupos[g] = []; });
+/* Partes da receita, na ordem em que são coladas no sistema do hospital: a comum (com os antimicrobianos),
+   a de controle especial e uma para cada benzodiazepínico. Cada parte: { id, titulo (só para a tela), texto }. */
+function partesReceita(w, i) {
+  const ordem = ["ORAL", "INALATÓRIO", "NASAL", "OFTÁLMICO", "OTOLÓGICO", "TÓPICO", "VAGINAL", "RETAL"], comuns = [], c1 = [], b1 = [];
   MEDS.forEach(m0 => {
     if (!m0.rx || !selecionados[m0.nome]) return;
     const m = efetivo(m0), it = itemReceita(m, w, i);
     if (m.idadeMin && i != null && i < m.idadeMin) it.texto += "\n   [ATENÇÃO: abaixo da idade mínima (" + idadeTxt(m.idadeMin) + ")]";
-    grupos[m.rx.uso || "ORAL"].push(it);
+    it.uso = m.rx.uso || "ORAL"; comuns.push(it);
   });
-  TOPICOS.forEach(t => { if (selecionados[t[0]]) grupos[t[2]].push({ titulo: t[0], texto: t[3] }); });
+  TOPICOS.forEach(t => { if (selecionados[t[0]]) comuns.push({ titulo: t[0], texto: t[3], uso: t[2] }); });
   ADULTO.forEach(m0 => {
     if (!m0.rx) return;
     (m0.aps ? m0.aps.map((ap, k) => k) : [null]).forEach(k => {
@@ -2972,31 +3001,21 @@ function gerarReceita(w, i) {
       if (!selecionados[ch]) return;
       const m = efetivo(m0, k), rx = m.rx;
       if (!rx.nome) return;
-      const t = instrucaoRx(m, ch), it = { titulo: rx.nome, texto: typeof t === "function" ? (w ? t(w) : "[informe o peso para calcular]") : t };
-      it.uso = rx.uso || "ORAL";
-      if (rx.ctrl) (especiais[rx.ctrl] = especiais[rx.ctrl] || []).push(it); else (grupos[rx.uso || "ORAL"] = grupos[rx.uso || "ORAL"] || []).push(it);
+      const t = instrucaoRx(m, ch), it = { titulo: rx.nome, texto: typeof t === "function" ? (w ? t(w) : "[informe o peso para calcular]") : t, uso: rx.uso || "ORAL" };
+      (rx.ctrl === "c1" ? c1 : rx.ctrl === "b1" ? b1 : comuns).push(it);
     });
   });
-  const lista = (itens, de) => itens.map((it, k) => (de + k) + ") " + it.titulo + "\n   " + it.texto).join("\n\n");
-  let n = 1;
+  const monta = itens => { let n = 1; const sub = [];
+    ordem.forEach(g => { const its = itens.filter(it => it.uso === g); if (!its.length) return;
+      sub.push("USO " + g + "\n\n" + its.map((it, k) => (n + k) + ") " + it.titulo + "\n   " + it.texto).join("\n\n")); n += its.length; });
+    return sub.join("\n\n\n"); };
   const partes = [];
-  ordem.forEach(g => {
-    if (!grupos[g].length) return;
-    partes.push("USO " + g + "\n\n" + lista(grupos[g], n));
-    n += grupos[g].length;
-  });
-  /* Receituário próprio: bloco separado, com numeração própria. */
-  rxTemAtm = !!especiais.atm;
-  Object.keys(CTRL_ROT).forEach(c => {
-    if (!especiais[c]) return;
-    if (CTRL_ROT[c]) { partes.push(CTRL_ROT[c] + "\n\n" + lista(especiais[c], 1)); return; }
-    /* Sem cabeçalho de receituário: o bloco traz só a via de uso de cada grupo. */
-    let k = 1; const sub = [];
-    ordem.forEach(g => { const its = especiais[c].filter(it => it.uso === g); if (!its.length) return; sub.push("USO " + g + "\n\n" + lista(its, k)); k += its.length; });
-    partes.push(sub.join("\n\n"));
-  });
-  return partes.join("\n\n\n");
+  if (comuns.length) partes.push({ id: "comum", titulo: "Receita", texto: monta(comuns) });
+  if (c1.length) partes.push({ id: "c1", titulo: CTRL_ROT.c1, texto: monta(c1) });
+  b1.forEach((it, k) => partes.push({ id: "b1-" + k, titulo: CTRL_ROT.b1 + (b1.length > 1 ? " (" + (k + 1) + " de " + b1.length + ")" : ""), texto: monta([it]) }));
+  return partes;
 }
+function gerarReceita(w, i) { return partesReceita(w, i).map(p => p.texto).join("\n\n\n"); }
 
 /* ====================================================================
    FICHA DE ATENDIMENTO — monta o texto para colar no prontuário.
@@ -3140,7 +3159,7 @@ function atualizarFicha() {
   $("painelTitulo").textContent = "Ficha de atendimento";
   $("abrirRx").textContent = "Ver ficha";
   $("rxTexto").placeholder = "Preencha os campos ao lado. O texto da ficha aparece aqui, pronto para copiar.";
-  $("rxTexto").value = t;
+  $("rxTexto").value = t; $("rxTit0").textContent = ""; desenharPartes([]);
   $("rxInfo").textContent = "Só entra na ficha o que você preencher. Edite este texto por último: ele é refeito quando você muda um campo.";
   $("copiarRx").textContent = "Copiar";
   rotuloFicha();
@@ -3567,11 +3586,14 @@ function render() {
   $("painelTitulo").textContent = "Receita";
   $("rxTexto").placeholder = "Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir.";
   $("abrirRx").textContent = "Ver receita (" + n + ")";
-  $("rxTexto").value = n ? gerarReceita(w, i) : "";
+  const partes = n ? partesReceita(w, i) : [];
+  $("rxTexto").value = partes.length ? partes[0].texto : "";
+  $("rxTit0").textContent = partes.length && (partes.length > 1 || partes[0].id !== "comum") ? partes[0].titulo : "";
+  desenharPartes(partes.slice(1));
   const comIdade = i != null && (ped || MEDS.some(m => selecionados[m.nome]));   // a idade só importa para itens pediátricos
   $("rxInfo").textContent = n ? "Calculada para " + (w ? fmt(w) + " kg" : "peso não informado") + (comIdade ? ", " + idadeTxt(i) : "") +
     ". Revise doses, duração e quantidades. Edite o texto por último: ele é refeito quando você muda o peso ou os itens." +
-    (rxTemAtm ? " Os antibióticos vêm em bloco separado, no fim, para colar no receituário de duas vias." : "")
+    (partes.length > 1 ? " A receita está em " + partes.length + " partes: copie cada uma no receituário correspondente." : "")
     : "Nenhum item marcado.";
   $("copiarRx").textContent = "Copiar";
 }
@@ -3584,13 +3606,47 @@ $("limparRx").onclick = () => {
   if (modoApp === "ficha") { ficha = fichaNova(ficha.caixa); $("peso").value = ""; montarFicha(); atualizarFicha(); return; }   // paciente novo: o peso também sai
   Object.keys(selecionados).forEach(k => { delete selecionados[k]; }); render();
 };
-$("copiarRx").onclick = () => {
-  const t = $("rxTexto");
-  const ok = () => { $("copiarRx").textContent = "Copiado ✓"; };
+/* Copia o texto de uma caixa e confirma no próprio botão. */
+function copiarDe(t, botao) {
+  const ok = () => { botao.textContent = "Copiado ✓"; };
   const antigo = () => { t.focus(); t.select(); try { document.execCommand("copy"); ok(); } catch (e) {} };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok, antigo); else antigo();
+}
+$("copiarRx").onclick = () => copiarDe($("rxTexto"), $("copiarRx"));
+/* As partes seguintes da receita (controle especial, benzodiazepínicos), cada uma com a sua caixa e o seu botão. */
+function desenharPartes(extras) {
+  const box = $("rxExtras"); box.textContent = "";
+  $("painel").className = ($("painel").className.replace(/\s*multi/g, "") + (extras.length ? " multi" : "")).trim();
+  const linhas = t => t.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 38)), 1);   // conta também as quebras de linhas longas
+  $("rxTexto").rows = extras.length ? Math.max(4, Math.min(14, linhas($("rxTexto").value))) : 2;
+  extras.forEach(p => {
+    const d = el("div", "rxParte"), t = el("textarea"), b = el("button", "btn solid", "Copiar " + p.titulo.toLowerCase());
+    d.appendChild(el("div", "rxTit", p.titulo)); t.value = p.texto; t.rows = Math.max(3, Math.min(10, linhas(p.texto))); t.spellcheck = false;
+    b.type = "button"; b.onclick = () => copiarDe(t, b);
+    d.appendChild(t); d.appendChild(b); box.appendChild(d);
+  });
+}
+
+/* Tema claro ou escuro: o botão troca e a escolha fica guardada neste navegador (só a preferência, nada do paciente). */
+function pintarTema() { const escuro = document.documentElement.getAttribute("data-tema") === "escuro";
+  $("tema").textContent = escuro ? "☀ Claro" : "☾ Escuro"; $("tema").title = escuro ? "Usar o tema claro" : "Usar o tema escuro"; }
+$("tema").onclick = () => {
+  const novo = document.documentElement.getAttribute("data-tema") === "escuro" ? "claro" : "escuro";
+  document.documentElement.setAttribute("data-tema", novo);
+  try { window.localStorage.setItem("tema", novo); } catch (e) {}
+  pintarTema();
 };
-$("imprimirRx").onclick = () => { $("impressao").textContent = $("rxTexto").value; window.print(); };
+pintarTema();
+
+/* Novo paciente: limpa tudo o que é do atendimento (peso, idade, busca, receita, ficha e escolhas), mantendo modo, grupo e tema. */
+$("novoPac").onclick = () => {
+  if ((contaSel() || textoFicha()) && !window.confirm("Limpar peso, receita e ficha para um novo paciente?")) return;
+  $("peso").value = ""; $("idade").value = ""; $("idadeUn").value = "a"; $("busca").value = "";
+  [selecionados, apSel, durSel, alvoSel, infSel, psSel, opSel, selItem].forEach(o => { Object.keys(o).forEach(k => { delete o[k]; }); });
+  ficha = fichaNova(ficha.caixa); catAtual = "Todos"; listaNova = true; $("painel").className = "";
+  if (modoApp === "ficha") montarFicha(); else montarChips();
+  render(); medirCabecalho(); window.scrollTo(0, 0); $("peso").focus();
+};
 
 function medirCabecalho() {
   document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px");
