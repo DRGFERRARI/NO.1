@@ -338,7 +338,7 @@ async function testeFase2Emergencia(browser) {
     };
   });
   checa("só ficam sem linha os itens de dose não verificada ou variável", r.semLinha.sort().join("|") === ["Bicarbonato de sódio 8,4%", "Dexametasona injetável", "Manitol 20%", "Protamina"].join("|"), r.semLinha.join(", "));
-  checa("etomidato: dose arredondada ao mL e tempo da bula", r.eto[0] === "ETOMIDATO 22 MG (11 ML; 0,3 MG/KG) EV LENTO EM 30–60 S" && r.eto.length === 2, JSON.stringify(r.eto));
+  checa("etomidato: dose arredondada ao mL e tempo da bula", r.eto[0] === "ETOMIDATO 20 MG (10 ML; 0,3 MG/KG) EV LENTO EM 30–60 S" && r.eto.length === 2, JSON.stringify(r.eto));
   checa("linha por kg não aparece sem peso", r.semPeso.length === 0, JSON.stringify(r.semPeso));
   checa("fenobarbital nunca passa de 50 mg/min", r.feno120[1] === "FENOBARBITAL 2.400 MG (24 ML; 20 MG/KG) EV LENTO EM 50 MIN (MÁX. 50 MG/MIN)" && r.feno70[0] === "FENOBARBITAL 1.050 MG (10,5 ML; 15 MG/KG) EV LENTO EM 30 MIN (MÁX. 50 MG/MIN)", JSON.stringify([r.feno120, r.feno70]));
   checa("fenitoína: diluição a pelo menos 5 mg/mL e no máximo 50 mg/min", r.feni70[0] === "FENITOÍNA 1.400 MG (28 ML) + SF 0,9% 150 ML EV EM 30 MIN (MÁX. 50 MG/MIN)" && r.feni45[0] === "FENITOÍNA 900 MG (18 ML) + SF 0,9% 100 ML EV EM 20 MIN (MÁX. 50 MG/MIN)", JSON.stringify([r.feni70, r.feni45]));
@@ -347,8 +347,8 @@ async function testeFase2Emergencia(browser) {
   checa("sulfato de magnésio: toda linha diz a indicação", r.mg.length === 4 && r.mg.every(l => /\((ASMA GRAVE|ECLÂMPSIA[^)]*|TORSADES[^)]*)\)$/.test(l)) && /ASMA GRAVE/.test(r.mg[0]), JSON.stringify(r.mg));
   checa("potássio: só a linha periférica, com velocidade máxima", r.kcl.length === 1 && r.kcl[0] === "KCL 19,1% 16 ML (40 MEQ) + SF 0,9% 1.000 ML EV EM BIC A ATÉ 250 ML/H (MÁX. 10 MEQ/H)", JSON.stringify(r.kcl));
   checa("dipirona injetável: diluente e tempo da bula", r.dip[0] === "DIPIRONA 1 G (1 AMP) + SF 0,9% 18 ML EV LENTO, EM 5 MIN" && r.dip.length === 3, JSON.stringify(r.dip));
-  checa("succinilcolina informa o número de frascos", r.sux0[0] === "SUCCINILCOLINA 110 MG (11 ML DA SOLUÇÃO DE 10 MG/ML = 2 FR; 1,5 MG/KG) EV EM BÓLUS", JSON.stringify(r.sux0));
-  checa("dextrocetamina: menor dose primeiro, mg e mL coerentes", r.dex[0] === "DEXTROCETAMINA 50 MG (1 ML; 0,5 MG/KG) EV EM 60 S" && r.dex[1] === "DEXTROCETAMINA 95 MG (1,9 ML; 1 MG/KG) EV EM 60 S", JSON.stringify(r.dex));
+  checa("succinilcolina informa o número de frascos", r.sux0[0] === "SUCCINILCOLINA 100 MG (10 ML DA SOLUÇÃO DE 10 MG/ML = 1 FR; 1,5 MG/KG) EV EM BÓLUS", JSON.stringify(r.sux0));
+  checa("dextrocetamina: menor dose primeiro, mg e mL coerentes", r.dex[0] === "DEXTROCETAMINA 45 MG (0,9 ML; 0,5 MG/KG) EV EM 60 S" && r.dex[1] === "DEXTROCETAMINA 95 MG (1,9 ML; 1 MG/KG) EV EM 60 S", JSON.stringify(r.dex));
   checa("salina a 3% com preparo executável", r.nacl[0] === "NACL 3% (SF 0,9% 445 ML + NACL 20% 55 ML) 150 ML EV EM 20 MIN (BIC A 450 ML/H)", JSON.stringify(r.nacl));
   checa("linhas de emergência sem erro de JavaScript", erros.length === 0, erros.join(" | "));
   await page.close();
@@ -412,7 +412,7 @@ async function testeRevisaoFinal(browser) {
   const res = async (peso, busca) => { await page.fill("#peso", peso); await page.fill("#f-busca-med", busca); await page.waitForTimeout(100); return (await page.locator("#f-res").innerText()); };
   const f700 = await res("700", "rocuronio"), f12 = await res("12", "enoxaparina"), f1200 = await res("1.200", "rocuronio"), f70 = await res("70", "rocuronio");
   checa("Ficha: peso fora de 30–300 kg não calcula linha por kg", !/ROCURÔNIO \d/.test(f700) && !/ENOXAPARINA \d/.test(f12) && !/ROCURÔNIO \d/.test(f1200) && /30 a 300 kg/.test(f700), JSON.stringify([f700, f12, f1200]));
-  checa("Ficha: mostra o peso usado no cálculo", /ROCURÔNIO 85 MG/.test(f70) && /calculad[ao]s? para 70 kg/i.test(f70), JSON.stringify(f70));
+  checa("Ficha: mostra o peso usado no cálculo", /ROCURÔNIO 80 MG/.test(f70) && /calculad[ao]s? para 70 kg/i.test(f70), JSON.stringify(f70));
 
   /* 4. Busca da Ficha agrupada por item. */
   const fa = await res("70", "alteplase");
@@ -679,7 +679,43 @@ async function testeNovoPaciente(browser) {
   await page.close();
 }
 
-const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente];
+/* ---------- Entrega 1: pendências menores ---------- */
+async function testePendencias(browser) {
+  const { page, erros } = await abrir(browser, 1366);
+  await page.click("#modoAdu");
+  await page.fill("#peso", "350");
+  checa("aviso de peso do Adulto cita o limite certo", /acima de 300 kg/.test(await page.locator("#alertas").innerText()), await page.locator("#alertas").innerText());
+  await page.fill("#peso", "70");
+  const d = await page.evaluate(() => {
+    const item = (nome, ap) => { const m0 = ADULTO.filter(x => x.nome === nome)[0]; return efetivo(m0, ap); };
+    const todas = []; ADULTO.forEach(m0 => (m0.aps ? m0.aps.map((a, k) => k) : [null]).forEach(k => [35, 50, 64, 70, 95, 120].forEach(w => linhasPS(efetivo(m0, k), w).forEach(l => todas.push(l)))));
+    const acima = [];   // linhas "X MG (...; K MG/KG)" em que X passa de K × peso
+    ADULTO.forEach(m0 => (m0.aps ? m0.aps.map((a, k) => k) : [null]).forEach(k => [35, 50, 64, 70, 95, 120].forEach(w => linhasPS(efetivo(m0, k), w).forEach(l => {
+      const m = l.match(/ ([\d.,]+) MG \([^)]*; ([\d,]+) MG\/KG\)/); if (!m) return;
+      const mg = parseFloat(m[1].replace(/\./g, "").replace(",", ".")), kg = parseFloat(m[2].replace(",", "."));
+      if (mg > kg * w + 0.01) acima.push(w + " kg: " + l); }))));
+    return { acima: acima, milhar: todas.filter(l => /\b\d{4,} ML/.test(l)), enema: linhasPS(item("Enema de fosfato de sódio"), 70), vanco: linhasPS(item("Vancomicina"), 120)[0],
+      alt: calcular(item("Alteplase — IAM com supra"), 70, null).linhas.map(l => l[0]).join(" | "), nacl: JSON.stringify(item("Cloreto de sódio hipertônico 3%").fx) };
+  });
+  checa("nenhuma dose por kg arredonda para cima do que o rótulo diz", d.acima.length === 0, d.acima.slice(0, 4).join(" || "));
+  checa("volumes de mil ou mais com ponto de milhar", d.milhar.length === 0 && /1\.000 ML/.test(d.vanco), JSON.stringify([d.milhar.slice(0, 2), d.vanco]));
+  checa("textos coerentes: enema, alteplase e salina a 3%", d.enema[0] === "ENEMA DE FOSFATO DE SÓDIO 100 ML VIA RETAL, DOSE ÚNICA" && /65 kg/.test(d.alt) && !/133,5/.test(d.nacl), JSON.stringify([d.enema, d.alt, d.nacl]));
+  /* Busca: vários termos; indicação casa pelo início da palavra. */
+  await page.fill("#busca", "amoxicilina clavulanato"); await page.waitForTimeout(300);
+  checa("busca com dois termos acha a associação", /^Amoxicilina \+ clavulanato/.test(await page.locator("#det h3").innerText()) && (await page.locator("#rol .it").count()) === 1, await page.locator("#rol").innerText());
+  const fb = await page.evaluate(() => ({ dor: buscarPS("dor", 70).map(x => x.item), muitos: buscarPS("a", 70).length, mais: buscarPS("di", 70).mais }));
+  checa("busca da Ficha: 'dor' não traz vasodilatador", fb.dor.indexOf("Esmolol") < 0 && fb.dor.length > 0, fb.dor.join(", "));
+  await page.fill("#busca", ""); await page.waitForTimeout(300);
+  await page.click("#modoFicha"); await page.fill("#f-busca-med", "di"); await page.waitForTimeout(150);
+  checa("busca da Ficha avisa quando há mais resultados", fb.mais === true && /mais resultados/i.test(await page.locator("#f-res").innerText()), (await page.locator("#f-res").innerText()).slice(-80));
+  await page.click("#modoAdu");
+  await page.locator("#chips .chip", { hasText: /^Alergia$/ }).focus(); await page.keyboard.press("Enter");
+  checa("o foco fica na classe escolhida", await page.evaluate(() => document.activeElement.classList.contains("chip") && document.activeElement.classList.contains("on") && document.activeElement.textContent === "Alergia"));
+  checa("pendências sem erro de JavaScript", erros.length === 0, erros.join(" | "));
+  await page.close();
+}
+
+const testes = [testeBase, testePS, testeConduta, testeMarcar, testeReceitaAdulto, testeDesempenho, testeFase2Dados, testeFase2Tela, testeFase2Emergencia, testeRevisaoFinal, testeDengue, testeRedesenho, testeRevisaoRedesenho, testeGruposAdulto, testeTema, testeReceitaPartes, testeNovoPaciente, testePendencias];
 
 (async () => {
   const browser = await chromium.launch();

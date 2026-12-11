@@ -1275,7 +1275,7 @@ const ADULTO = [
     ] },
   { cat: "Cardiovascular", nome: "Alteplase — IAM com supra", via: "IV", apres: "Frasco 50 mg + 50 mL de diluente (1 mg/mL)", kg: true,
     fn: w => { const a = altIam(w)[0], b = altIam(w)[1];
-      return [["Bólus", "15 mg (15 mL)"], ["Em 30 min (0,75 mg/kg; máx. 50 mg)", fmt(a) + " mg, a " + fmt(a * 2) + " mL/h"], ["Em 60 min (0,5 mg/kg; máx. 35 mg)", fmt(b) + " mg, a " + fmt(b) + " mL/h"], ["Total (máx. 100 mg)", fmt(15 + a + b) + " mg"]]; },
+      return [["Bólus", "15 mg (15 mL)"], ["Em 30 min (0,75 mg/kg; 50 mg a partir de 65 kg)", fmt(a) + " mg, a " + fmt(a * 2) + " mL/h"], ["Em 60 min (0,5 mg/kg; 35 mg a partir de 65 kg)", fmt(b) + " mg, a " + fmt(b) + " mL/h"], ["Total (máx. 100 mg)", fmt(15 + a + b) + " mg"]]; },
     ind: "IAM com supra de ST até 12 h, quando a angioplastia primária não é possível em até 120 min.",
     obs: "Esquema acelerado; a bula o reserva para até 6 h do início (entre 6 e 12 h: 10 mg + 50 mg em 1 h + 40 mg em 2 h). Contraindicações absolutas: AVC hemorrágico prévio, AVC isquêmico nos últimos 3 meses (6 meses pela bula), neoplasia ou malformação vascular intracraniana, sangramento ativo ou diátese hemorrágica, suspeita de dissecção de aorta, TCE ou trauma facial grave nos últimos 3 meses. Associar AAS, clopidogrel e anticoagulante.",
     sus: "fora da RENAME; custeada no SUS por procedimento hospitalar (SIGTAP).", fonte: "Bula Actilyse (cópia); SBC 2015." },
@@ -1447,7 +1447,7 @@ const ADULTO = [
       { rot: "MgSO₄ 10% (1 g = 10 mL)", fx: [["Torsades / PCR", "2 g (20 mL) IV em 1–2 min; repetir em 5–10 min"], ["Asma grave", "2 g (20 mL) em 100 mL de SF, em 20 min, dose única"], ["Eclâmpsia — ataque", "4 g (40 mL) IV em 5–15 min"], ["Eclâmpsia — manutenção", "1–2 g/h: 50 mL (5 g) + 200 mL de SF, a 50 mL/h = 1 g/h"], ["Nova convulsão", "mais 2 g IV"], ["Hipomagnesemia", "6 g (60 mL) em 500 mL, em 24 h"]] },
     ] },
   { cat: "Metabólico e eletrólitos", nome: "Cloreto de sódio hipertônico 3%", via: "IV", apres: "Preparo: 445 mL de SF 0,9% + 55 mL de NaCl 20% = 500 mL a 3%",
-    fx: [["Hiponatremia grave sintomática", "150 mL em 20 min; dosar o sódio e repetir até 2 vezes, ou até subir 5 mEq/L"], ["Preparo de um bólus", "133,5 mL de SF 0,9% + 16,5 mL de NaCl 20% = 150 mL"], ["Hipertensão intracraniana", "250 mL em 15–30 min"]],
+    fx: [["Hiponatremia grave sintomática", "150 mL em 20 min; dosar o sódio e repetir até 2 vezes, ou até subir 5 mEq/L"], ["Bólus", "preparar os 500 mL a 3% e infundir 150 mL"], ["Hipertensão intracraniana", "250 mL em 15–30 min"]],
     ind: "Hiponatremia com convulsão, coma ou sinais de herniação; hipertensão intracraniana.",
     obs: "Limites de correção: 10 mEq/L nas primeiras 24 h e 8 mEq/L a cada 24 h seguintes (desmielinização osmótica). Dosar o sódio após cada bólus. Preferir acesso central em infusão prolongada.",
     sus: "o SF 0,9% e o NaCl 20% constam na RENAME 2024 (Básico); a solução a 3% pronta não.", fonte: "Diretriz europeia de hiponatremia 2014.", nv: "Dose na hipertensão intracraniana." },
@@ -1859,7 +1859,7 @@ const ADULTO_PS = [
     ind: "Constipação e fecaloma; preparo de reto.",
     fx: [["Dose", "100 mL por via retal, dose única em 24 h (o frasco de 130 mL contém mais que a dose)"]],
     obs: "Contraindicado na insuficiência renal, na insuficiência cardíaca, na obstrução ou perfuração intestinal, no megacólon, na doença inflamatória intestinal ativa, na ascite, na desidratação, com náusea, vômito ou dor abdominal a esclarecer e em menores de 12 anos. Risco de distúrbio hidroeletrolítico em idosos.",
-    ps: ["Enema de fosfato de sódio 100 mL (1 fr) via retal, dose única"] },
+    ps: ["Enema de fosfato de sódio 100 mL via retal, dose única"] },
   { cat: "Gastrointestinal", nome: "Supositório de glicerina", via: "Retal", apres: "Supositório adulto",
     sus: SUS_B, fonte: "bulas de supositório de glicerina (cópias, pouco detalhadas).", nv: "número máximo de aplicações por dia.",
     ind: "Constipação com fezes no reto.",
@@ -2084,8 +2084,8 @@ const ADULTO_PS = [
     ind: "Infecção grave por estafilococo resistente à meticilina; meningite bacteriana (associada à ceftriaxona); sepse com suspeita de Gram-positivo resistente.",
     fx: [["Ataque", "25–30 mg/kg de peso real (faixa do consenso: 20–35 mg/kg), dose única; máx. 3.000 mg"], ["Manutenção", "15–20 mg/kg a cada 8–12 h, ajustada por nível sérico e função renal"]],
     obs: "Diluir a no máximo 5 mg/mL e infundir a no máximo 10 mg/min (pelo menos 60 min por grama): infusão rápida causa rubor e hipotensão (síndrome do homem vermelho). Nefrotóxica e ototóxica.",
-    ps: [w => { const d = Math.min(Math.round(25 * w / 250) * 250, 3000), v = d <= 1250 ? 250 : d <= 2500 ? 500 : 1000; return "Vancomicina " + fmt(d) + " mg (ataque de 25 mg/kg) + SF 0,9% " + v + " mL EV em " + Math.max(60, Math.ceil(d / 10 / 30) * 30) + " min"; },
-         w => { const d = Math.min(Math.round(15 * w / 250) * 250, 2000), v = d <= 1250 ? 250 : 500; return "Vancomicina " + fmt(d) + " mg (15 mg/kg) + SF 0,9% " + v + " mL EV em " + Math.max(60, Math.ceil(d / 10 / 30) * 30) + " min, de 12/12 h"; }] },
+    ps: [w => { const d = Math.min(Math.round(25 * w / 250) * 250, 3000), v = d <= 1250 ? 250 : d <= 2500 ? 500 : 1000; return "Vancomicina " + fmt(d) + " mg (ataque de 25 mg/kg) + SF 0,9% " + fmt(v) + " mL EV em " + Math.max(60, Math.ceil(d / 10 / 30) * 30) + " min"; },
+         w => { const d = Math.min(Math.round(15 * w / 250) * 250, 2000), v = d <= 1250 ? 250 : 500; return "Vancomicina " + fmt(d) + " mg (15 mg/kg) + SF 0,9% " + fmt(v) + " mL EV em " + Math.max(60, Math.ceil(d / 10 / 30) * 30) + " min, de 12/12 h"; }] },
   { cat: "Antibióticos injetáveis", nome: "Oxacilina", via: "IV", apres: "Frasco 500 mg (pó)",
     sus: "não consta na RENAME 2024; compra hospitalar.", fonte: "bula de oxacilina sódica (cópia).", nv: "infusão diluída em 100 mL (hábito comum; fora da faixa de concentração da bula lida).",
     ind: "Infecção por estafilococo sensível à meticilina: celulite grave, abscesso, osteomielite, endocardite.",
@@ -2601,10 +2601,12 @@ ADULTO.forEach(m => { m.chave = "A:" + m.nome; });
    ==================================================================== */
 /* Auxiliares das linhas por peso: dose arredondada para um volume que se mede na seringa. */
 const dKg = (w, k, passo, teto) => Math.min(Math.round(k * w / passo) * passo, teto || Infinity);
-const psKg = (nome, k, passo, conc, fim, teto) => w => { const d = dKg(w, k, passo, teto); return nome + " " + fmt(d) + " mg (" + fmt(d / conc) + " mL; " + fmt(k) + " mg/kg) " + fim; };
-const psSux = (k, passo, conc) => w => { const d = dKg(w, k, passo); return "Succinilcolina " + fmt(d) + " mg (" + fmt(d / conc) + " mL da solução de " + conc + " mg/mL" + (conc === 10 ? " = " + Math.ceil(d / 100) + " fr" : "") + "; " + fmt(k) + " mg/kg) EV em bólus"; };
-const psRoc = k => w => { const d = dKg(w, k, 5); return "Rocurônio " + fmt(d) + " mg (" + fmt(d / 10) + " mL = " + Math.ceil(d / 50) + " fr; " + fmt(k) + " mg/kg) EV em bólus"; };
-const psFeno = k => w => { const d = dKg(w, k, 50); return "Fenobarbital " + fmt(d) + " mg (" + fmt(d / 100) + " mL; " + k + " mg/kg) EV lento em " + Math.max(30, Math.ceil(d / 50 / 5) * 5) + " min (máx. 50 mg/min)"; };
+/* Como dKg, mas arredondando para baixo: a linha nunca passa da dose por kg que o rótulo anuncia. */
+const dPiso = (w, k, passo, teto) => Math.min(Math.max(passo, Math.floor(k * w / passo + 1e-9) * passo), teto || Infinity);
+const psKg = (nome, k, passo, conc, fim, teto) => w => { const d = dPiso(w, k, passo, teto); return nome + " " + fmt(d) + " mg (" + fmt(d / conc) + " mL; " + fmt(k) + " mg/kg) " + fim; };
+const psSux = (k, passo, conc) => w => { const d = dPiso(w, k, passo); return "Succinilcolina " + fmt(d) + " mg (" + fmt(d / conc) + " mL da solução de " + conc + " mg/mL" + (conc === 10 ? " = " + Math.ceil(d / 100) + " fr" : "") + "; " + fmt(k) + " mg/kg) EV em bólus"; };
+const psRoc = k => w => { const d = dPiso(w, k, 5); return "Rocurônio " + fmt(d) + " mg (" + fmt(d / 10) + " mL = " + Math.ceil(d / 50) + " fr; " + fmt(k) + " mg/kg) EV em bólus"; };
+const psFeno = k => w => { const d = dPiso(w, k, 50); return "Fenobarbital " + fmt(d) + " mg (" + fmt(d / 100) + " mL; " + k + " mg/kg) EV lento em " + Math.max(30, Math.ceil(d / 50 / 5) * 5) + " min (máx. 50 mg/min)"; };
 const psEnox = (fim) => w => "Enoxaparina " + fmt(dKg(w, 1, 10, 150)) + " mg SC " + fim;
 const altIam = w => w >= 65 ? [50, 35] : [0.75 * w, 0.5 * w];   // bula: dose cheia a partir de 65 kg
 const tnk = w => w < 60 ? "30 mg (6 mL)" : w < 70 ? "35 mg (7 mL)" : w < 80 ? "40 mg (8 mL)" : w < 90 ? "45 mg (9 mL)" : "50 mg (10 mL)";
@@ -3111,10 +3113,10 @@ function buscarPS(texto, w) {
   const q = semAcento((texto || "").trim()), out = [];
   if (q.length < 2) return out;
   /* Primeiro os que casam pelo nome; depois os achados pela apresentação ou pela indicação. */
-  const porNome = m0 => semAcento(m0.nome).indexOf(q) >= 0;
-  const achados = ADULTO.filter(m0 => temPS(m0) && semAcento(m0.nome + " " + (m0.apres || "") + " " + (m0.ind || "") + " " + (m0.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0);
+  const porNome = m0 => casaBusca(q, m0.nome, "");
+  const achados = ADULTO.filter(m0 => temPS(m0) && casaBusca(q, m0.nome, textoItem(m0)));
   achados.filter(porNome).concat(achados.filter(m0 => !porNome(m0))).forEach(m0 => {
-    if (out.length >= 12) return;
+    if (out.length >= 12) { out.mais = true; return; }   // há mais resultados do que cabem
     const guarda = apSel[chave(m0)];
     for (let k = 0; k < (m0.aps ? m0.aps.length : 1) && out.length < 12; k++) {
       apSel[chave(m0)] = k;
@@ -3181,6 +3183,7 @@ function resultadosPS() {
     b.onclick = () => { addConduta(r.linha); };
     box.appendChild(b);
   });
+  if (res.mais) box.appendChild(el("div", "apres", "Há mais resultados: digite mais letras para refinar a busca."));
 }
 
 function campoFicha(c) {
@@ -3269,6 +3272,15 @@ function el(tag, cls, txt) {
   return e;
 }
 function semAcento(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+/* A busca aceita vários termos, e todos precisam casar. No nome o termo vale em qualquer posição;
+   na apresentação e na indicação, só no início de uma palavra ("dor" não acha "vasodilatador"). */
+function casaBusca(q, nome, resto) {
+  const termos = q.split(/\s+/).map(t => t.replace(/[^a-z0-9,.%]/g, "")).filter(Boolean);
+  if (!termos.length) return true;
+  const n = semAcento(nome), r = " " + semAcento(resto || "").replace(/[^a-z0-9,.%]+/g, " ");
+  return termos.every(t => n.indexOf(t) >= 0 || r.indexOf(" " + t) >= 0);
+}
+const textoItem = m => (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ");
 function contaSel() { return Object.keys(selecionados).length; }
 
 function lerEntradas() {
@@ -3296,7 +3308,7 @@ function montarChips() {
   cats().forEach(c => {
     const b = el("button", "chip" + (c === catAtual ? " on" : ""), c);
     b.type = "button";
-    b.onclick = () => escolherCat(c);
+    b.onclick = () => { escolherCat(c); const on = document.querySelector("#chips .chip.on"); if (on) on.focus(); };   // o foco acompanha a classe escolhida
     box.appendChild(b);
   });
 }
@@ -3305,7 +3317,7 @@ function seletor(opcoes, atual, rotulo, aoMudar) {
   const s = el("select");
   s.setAttribute("aria-label", rotulo);
   opcoes.forEach((t, k) => { const o = el("option", null, t); o.value = k; s.appendChild(o); });
-  s.value = atual;
+  s.value = atual; s.title = opcoes[atual] || "";   // o texto inteiro aparece ao parar o cursor, se a caixa cortar
   s.onchange = () => aoMudar(+s.value);
   return s;
 }
@@ -3323,7 +3335,7 @@ function blocoInfusao(m, w, pesoOk) {
   const inf = m.inf, box = el("div", "res inf"), k = chave(m);
   const linha = (a, b, big) => { const ln = el("div", "line" + (big ? " big" : "")); ln.appendChild(el("span", "k", a)); ln.appendChild(el("span", "v", b)); box.appendChild(ln); return ln; };
   linha("Preparo", inf.prep).className += " fx";
-  if (precisaPesoInf(inf) && !pesoOk) { linha("Infusão", fmt(inf.min) + "–" + fmt(inf.max) + " " + inf.un); box.appendChild(el("span", "tag warn", "Digite o peso para calcular a vazão")); return box; }
+  if (precisaPesoInf(inf) && !pesoOk) { linha("Infusão", (inf.min === inf.max ? fmt(inf.min) : fmt(inf.min) + "–" + fmt(inf.max)) + " " + inf.un); box.appendChild(el("span", "tag warn", "Digite o peso para calcular a vazão")); return box; }
   const tetoV = inf.tetoH ? inf.tetoH / inf.sol : Infinity;             // teto absoluto por hora, em mL/h
   const vMin = Math.min(vazao(inf, inf.min, w), tetoV), vMax = Math.min(vazao(inf, inf.max, w), tetoV);
   linha(inf.min === inf.max ? "Vazão (" + fmt(inf.min) + " " + inf.un + ")" : "Faixa (" + fmt(inf.min) + "–" + fmt(inf.max) + " " + inf.un + ")", faixa(vMin, vMax, "mL/h"), true);
@@ -3371,7 +3383,7 @@ function cartao(m0, w, i, pesoOk) {
   card.appendChild(h);
   const r = regra(m, i);
   if (m0.aps && m0.aps.length > 1) {
-    card.appendChild(seletor(m0.aps.map(a => a.rot), apSel[chave(m)] || 0, "Apresentação de " + m.nome, k => { apSel[chave(m)] = k; durSel[m.nome] = 0; render(); }));
+    card.appendChild(seletor(m0.aps.map(a => a.rot), apSel[chave(m)] || 0, "Apresentação de " + m.nome, k => { apSel[chave(m)] = k; if (modoApp === "ped") durSel[m.nome] = 0; render(); }));
     if (r) card.appendChild(el("div", "apres", r));
   } else card.appendChild(el("div", "apres", m.apres + (r ? " — " + r : "")));
 
@@ -3381,7 +3393,7 @@ function cartao(m0, w, i, pesoOk) {
     m.fx.forEach((l, k) => { const ln = el("div", "line fx" + (k === 0 ? " big" : "")); ln.appendChild(el("span", "k", l[0])); ln.appendChild(el("span", "v", l[1])); box.appendChild(ln); });
     card.appendChild(box);
   }
-  if (precisaPeso(m) && !pesoOk && modoApp === "adu") card.appendChild(el("span", "tag warn", "Digite o peso para calcular o bólus"));
+  if (precisaPeso(m) && !pesoOk && modoApp === "adu") card.appendChild(el("span", "tag warn", "Digite o peso para calcular a dose"));
   if (pesoOk && (modoApp === "ped" || precisaPeso(m))) {
     const res = calcular(m, w, i);
     const box = el("div", "res");
@@ -3472,7 +3484,7 @@ function render() {
   const alertas = $("alertas");
   alertas.textContent = "";
   if ($("peso").value.trim() && w == null) alertas.appendChild(el("div", "alert danger", "Peso inválido."));
-  if (w != null && w > (modoApp === "ped" ? 150 : 300)) alertas.appendChild(el("div", "alert danger", "Peso acima de 150 kg: confira o valor digitado."));
+  if (w != null && w > (modoApp === "ped" ? 150 : 300)) alertas.appendChild(el("div", "alert danger", "Peso acima de " + (modoApp === "ped" ? 150 : 300) + " kg: confira o valor digitado."));
   if (modoApp === "ped" && w != null && w < 3) alertas.appendChild(el("div", "alert danger", "Peso < 3 kg: provável neonato ou prematuro — esta calculadora não se aplica."));
   if (modoApp === "ped" && i != null && i < 1) alertas.appendChild(el("div", "alert danger", "Neonato: doses e intervalos são diferentes — esta calculadora não se aplica."));
   const ped = modoApp === "ped";
@@ -3513,7 +3525,7 @@ function render() {
   if (!soCategorias) catsMed().forEach(cat => {
     if (catAtual !== "Todos" && catAtual !== DOMI && catAtual !== cat) return;
     const itens = listaAtual().filter(m => m.cat === cat && (catAtual !== DOMI || m.rx) &&
-      (!q || semAcento(m.nome + " " + (m.apres || "") + " " + (m.ind || "") + " " + (m.aps || []).map(x => x.rot).join(" ")).indexOf(q) >= 0));
+      (!q || casaBusca(q, m.nome, textoItem(m))));
     if (itens.length) grupos.push({ cat: cat, itens: itens.map(m => ({ id: chave(m), m: m })) });
   });
   const topicos = ped && (catAtual === "Todos" || catAtual === DOMI || catAtual === "Tópicos") ? TOPICOS.filter(t => !q || semAcento(t[0] + " " + t[1]).indexOf(q) >= 0) : [];
@@ -3584,7 +3596,7 @@ function render() {
   const n = contaSel();
   document.body.className = (ped ? "ped " : "adulto ") + (n ? "temrx" : "");
   $("painelTitulo").textContent = "Receita";
-  $("rxTexto").placeholder = "Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar ou imprimir.";
+  $("rxTexto").placeholder = "Marque “+ Receita” nos medicamentos de uso domiciliar. O texto aparece aqui, pronto para copiar.";
   $("abrirRx").textContent = "Ver receita (" + n + ")";
   const partes = n ? partesReceita(w, i) : [];
   $("rxTexto").value = partes.length ? partes[0].texto : "";
